@@ -1,0 +1,142 @@
+import { TextSelection } from 'prosemirror-state';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEditor, type Edit2Editor } from '../src';
+
+let container: HTMLElement;
+
+function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Edit2Editor {
+  return createEditor({
+    target: container,
+    content: '<p>Hello</p>',
+    ...config,
+  });
+}
+
+function selectAll(editor: Edit2Editor) {
+  const { state } = editor.view;
+  editor.view.dispatch(
+    state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
+  );
+}
+
+beforeEach(() => {
+  container = document.createElement('div');
+  container.innerHTML = '<div id="editor"></div>';
+  document.body.append(container);
+});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('createEditor', () => {
+  it('mounts an editable surface and renders initial content', () => {
+    const editor = mount();
+
+    expect(container.querySelector('.e2-editor')).not.toBeNull();
+    expect(container.querySelector('.e2-prosemirror')).not.toBeNull();
+    expect(container.querySelector('p')?.textContent).toBe('Hello');
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('resolves a selector target', () => {
+    const editor = createEditor({ target: '#editor', content: '<p>Selector</p>' });
+
+    expect(container.querySelector('p')?.textContent).toBe('Selector');
+
+    editor.destroy();
+  });
+
+  it('replaces content with setHTML', () => {
+    const editor = mount();
+
+    editor.setHTML('<h2>Updated</h2><p>Body</p>');
+
+    expect(editor.getHTML()).toBe('<h2>Updated</h2><p>Body</p>');
+    expect(container.querySelector('h2')?.textContent).toBe('Updated');
+
+    editor.destroy();
+  });
+
+  it('sanitizes unsafe content on setHTML', () => {
+    const editor = mount();
+
+    editor.setHTML('<p>Safe</p><script>alert(1)</script>');
+
+    expect(editor.getHTML()).toBe('<p>Safe</p>');
+
+    editor.destroy();
+  });
+
+  it('runs toolbar commands against the current selection', () => {
+    const editor = mount();
+
+    selectAll(editor);
+    expect(editor.run('bold')).toBe(true);
+
+    expect(editor.getHTML()).toBe('<p><strong>Hello</strong></p>');
+
+    editor.destroy();
+  });
+
+  it('updates toolbar active state after commands', () => {
+    const editor = mount();
+
+    selectAll(editor);
+    editor.run('italic');
+
+    const italic = container.querySelector<HTMLButtonElement>('button[data-command="italic"]');
+    expect(italic?.getAttribute('aria-pressed')).toBe('true');
+
+    editor.destroy();
+  });
+
+  it('emits change events with html and json', () => {
+    const onChange = vi.fn();
+    const editor = mount({ onChange });
+
+    selectAll(editor);
+    editor.run('bold');
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const payload = onChange.mock.calls[0]?.[0];
+    expect(payload.html).toBe('<p><strong>Hello</strong></p>');
+    expect(payload.json).toMatchObject({ type: 'doc' });
+
+    editor.destroy();
+  });
+
+  it('toggles read-only mode', () => {
+    const editor = mount();
+
+    editor.setReadOnly(true);
+    expect(editor.view.editable).toBe(false);
+
+    editor.setReadOnly(false);
+    expect(editor.view.editable).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('hides the toolbar when disabled', () => {
+    const editor = mount({ toolbar: false });
+
+    expect(container.querySelector('.e2-toolbar')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('removes its DOM on destroy', () => {
+    const editor = mount();
+
+    editor.destroy();
+
+    expect(container.querySelector('.e2-editor')).toBeNull();
+  });
+
+  it('throws a helpful error for a missing target', () => {
+    expect(() => createEditor({ target: '#missing' })).toThrow(/target "#missing" was not found/);
+  });
+});

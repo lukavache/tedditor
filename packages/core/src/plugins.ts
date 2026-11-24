@@ -1,0 +1,104 @@
+import { baseKeymap } from 'prosemirror-commands';
+import { history } from 'prosemirror-history';
+import {
+  ellipsis,
+  emDash,
+  InputRule,
+  inputRules,
+  smartQuotes,
+  textblockTypeInputRule,
+  wrappingInputRule,
+} from 'prosemirror-inputrules';
+import { keymap } from 'prosemirror-keymap';
+import type { MarkType } from 'prosemirror-model';
+import type { Plugin } from 'prosemirror-state';
+import {
+  insertHardBreak,
+  liftListItemCommand,
+  redoCommand,
+  setHeading,
+  sinkListItemCommand,
+  splitListItemCommand,
+  toggleBlockquote,
+  toggleBold,
+  toggleBulletList,
+  toggleItalic,
+  toggleOrderedList,
+  toggleUnderline,
+  undoCommand,
+} from './commands';
+import { schema } from './schema';
+
+/**
+ * Applies a mark to text wrapped in a trigger, e.g. `**bold**` or `` `code` ``.
+ * `prosemirror-inputrules` does not ship this helper, so we keep a local copy.
+ */
+function markInputRule(regexp: RegExp, markType: MarkType): InputRule {
+  return new InputRule(regexp, (state, match, start, end) => {
+    const { tr } = state;
+    const captured = match[1];
+
+    if (captured) {
+      const textStart = start + match[0].indexOf(captured);
+      const textEnd = textStart + captured.length;
+
+      if (textEnd < end) tr.delete(textEnd, end);
+      if (textStart > start) tr.delete(start, textStart);
+
+      tr.addMark(start, start + captured.length, markType.create());
+    }
+
+    tr.removeStoredMark(markType);
+    return tr;
+  });
+}
+
+function buildInputRules() {
+  const rules = [
+    textblockTypeInputRule(/^(#{1,6})\s$/, schema.nodes.heading!, (match) => ({
+      level: match[1]?.length ?? 1,
+    })),
+    wrappingInputRule(/^\s*>\s$/, schema.nodes.blockquote!),
+    wrappingInputRule(/^\s*([-+*])\s$/, schema.nodes.bullet_list!),
+    wrappingInputRule(
+      /^(\d+)\.\s$/,
+      schema.nodes.ordered_list!,
+      (match) => ({ order: Number(match[1]) }),
+      (match, node) => node.childCount + Number(node.attrs.order) === Number(match[1]),
+    ),
+    textblockTypeInputRule(/^```$/, schema.nodes.code_block!),
+    markInputRule(/(?:\*\*|__)([^*_]+)(?:\*\*|__)$/, schema.marks.strong!),
+    markInputRule(/(?:\*|_)([^*_]+)(?:\*|_)$/, schema.marks.em!),
+    markInputRule(/(?:`)([^`]+)(?:`)$/, schema.marks.code!),
+    ...smartQuotes,
+    ellipsis,
+    emDash,
+  ];
+
+  return inputRules({ rules });
+}
+
+function buildKeymap() {
+  return keymap({
+    'Mod-b': toggleBold,
+    'Mod-i': toggleItalic,
+    'Mod-u': toggleUnderline,
+    'Mod-z': undoCommand,
+    'Shift-Mod-z': redoCommand,
+    'Mod-y': redoCommand,
+    'Mod-Alt-1': setHeading(1),
+    'Mod-Alt-2': setHeading(2),
+    'Mod-Alt-3': setHeading(3),
+    'Mod-Shift-8': toggleBulletList,
+    'Mod-Shift-7': toggleOrderedList,
+    'Mod-Shift-9': toggleBlockquote,
+    'Shift-Enter': insertHardBreak,
+    Enter: splitListItemCommand,
+    Tab: sinkListItemCommand,
+    'Shift-Tab': liftListItemCommand,
+  });
+}
+
+export function buildPlugins(): Plugin[] {
+  return [history(), buildInputRules(), buildKeymap(), keymap(baseKeymap)];
+}

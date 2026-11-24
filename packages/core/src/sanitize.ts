@@ -1,0 +1,56 @@
+import DOMPurify, { type DOMPurify as DOMPurifyInstance, type WindowLike } from 'dompurify';
+
+const ALLOWED_TAGS = [
+  'p',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'strike',
+  'del',
+  'code',
+  'pre',
+  'a',
+  'blockquote',
+  'hr',
+  'br',
+  'ul',
+  'ol',
+  'li',
+];
+
+const ALLOWED_ATTR = ['href', 'title', 'target', 'rel'];
+
+let purifier: DOMPurifyInstance | undefined;
+
+function getPurifier(): DOMPurifyInstance {
+  if (typeof window === 'undefined') {
+    throw new Error(
+      '@edit2/core requires a DOM. Run it in the browser or provide a DOM implementation such as jsdom.',
+    );
+  }
+
+  if (!purifier) {
+    purifier = DOMPurify(window as unknown as WindowLike);
+  }
+
+  return purifier;
+}
+
+export function sanitizeHtml(html: string): string {
+  return getPurifier().sanitize(html, {
+    ALLOWED_TAGS,
+    ALLOWED_ATTR,
+    ALLOW_ARIA_ATTR: false,
+    ALLOW_DATA_ATTR: false,
+    KEEP_CONTENT: true,
+  });
+}

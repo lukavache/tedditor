@@ -1,0 +1,163 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #070b14;
+  color: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% 0%, rgb(37 99 235 / 25%), transparent 32rem),
+    radial-gradient(circle at 85% 10%, rgb(14 165 233 / 16%), transparent 30rem), #070b14;
+}
+
+.page {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 4rem 0 3rem;
+}
+
+.hero {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #60a5fa;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.lede {
+  max-width: 42rem;
+  margin: 1.25rem 0 0;
+  color: #94a3b8;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.card,
+.output-card {
+  overflow: hidden;
+  background: rgb(15 23 42 / 82%);
+  border: 1px solid rgb(148 163 184 / 18%);
+  border-radius: 1rem;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(18px);
+}
+
+.card-header,
+.output-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid rgb(148 163 184 / 14%);
+}
+
+.card-header h2,
+.output-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.card-header p {
+  margin: 0.25rem 0 0;
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actions button {
+  padding: 0.55rem 0.8rem;
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: rgb(148 163 184 / 10%);
+  border: 1px solid rgb(148 163 184 / 20%);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background: rgb(96 165 250 / 16%);
+  border-color: rgb(96 165 250 / 40%);
+}
+
+#editor .e2-editor {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.output-card {
+  margin-top: 1.5rem;
+}
+
+.badge {
+  padding: 0.2rem 0.5rem;
+  color: #86efac;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgb(34 197 94 / 12%);
+  border: 1px solid rgb(34 197 94 / 24%);
+  border-radius: 999px;
+}
+
+#output {
+  max-height: 22rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  overflow: auto;
+  color: #bfdbfe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  padding-top: 2rem;
+  color: #64748b;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 2.5rem;
+  }
+
+  .card-header,
+  .output-header {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,1186 @@
+# Edit2 — Step-by-Step Build Plan
+
+**Status:** Phase 0 in progress · **Date:** 2026-11-19 · **Owner:** Luka
+
+**Goal:** An MIT-licensed, framework-agnostic, npm-published rich text editor that is easier to set up than Jodit/TinyMCE/CKEditor, and noticeably better at images, tables, spacing, file management, and source editing.
+
+---
+
+## 0. One-Page Summary
+
+- **Engine:** ProseMirror (MIT) as the internal editing engine, wrapped by Edit2's own stable API.
+- **UI:** Vanilla TypeScript + Web Components. No React/Vue dependency in the host app.
+- **Source mode:** CodeMirror 6 + VS Code HTML/CSS language services for Monaco-like completion, linting and formatting. Monaco is an optional adapter.
+- **Audience:** CMS/admin panels first (P0), then docs/wiki, LMS and general-purpose (P1), with email builder as a dedicated preset after v1.0 (P2).
+- **Packages:** Headless core, DOM/UI layer, feature packages, framework wrappers, presets. Published as `edit2` and `@edit2/*`.
+- **License:** MIT. No open-core paywall.
+- **Timeline:** at ~40 h/week, MVP/alpha in ~6–9 weeks and `1.0.0` in ~20 weeks. At 20 h/week, roughly 9–10 months; at 10 h/week, roughly 18–20 months.
+- **Main differentiators:** first-class file-manager adapters, IDE-grade source mode, responsive spacing/breakpoints, clean stable HTML, typed plugin API, framework-native wrappers without lock-in.
+- **Name availability:** `edit2`, `edit2-editor`, `@edit2/core` were unclaimed on npm when checked on 2026-11-19. Reserve early.
+
+---
+
+## 1. Product Definition
+
+### 1.1 Vision
+
+> **The editor you can actually own.**
+> MIT-licensed, framework-agnostic, batteries included, and designed around the things real products need: media libraries, tables, responsive layout, and source-level control.
+
+### 1.2 Target Users (Priority Order)
+
+**P0 — Primary: CMS & admin panels**
+
+- Product teams building content management, internal tools, dashboards and form-heavy apps.
+- Agencies and freelancers who need self-hosted editing without per-seat licensing.
+- Teams with existing file storage (S3, Cloudinary, Supabase, Laravel, Django, custom) that must be reused.
+- Requirements: clean HTML, forms/validation, roles/permissions, sanitization, tables, images, responsive content and SSR.
+
+**P1 — Secondary: docs/wiki, LMS, general-purpose**
+
+- Docs/wiki teams that need headings/TOC, anchors, code blocks, Markdown, slash menu and paste from docs.
+- LMS teams that need media embeds, accessible content, custom blocks (quiz, callout) and mobile support.
+- General apps that need a dependable all-round editor.
+- Developers who occasionally need to fix markup, CSS or embedded content directly.
+
+**P2 — Specialized: email builder**
+
+- Marketing teams building email templates with table layouts, inline CSS and client-compatible HTML.
+- Important: email is a constrained rendering target, not just "rich text". It gets a dedicated preset and export pipeline after v1.0 (see 1.6 and Phase 10).
+
+### 1.3 Jobs To Be Done
+
+1. Drop an editor into any framework in under 10 minutes.
+2. Upload, browse and reuse images/attachments from existing storage.
+3. Build and edit tables without fighting the browser.
+4. Control spacing and layout responsively, not with hand-written CSS.
+5. Fix or inspect generated markup in an IDE-quality source view.
+6. Extend the editor without forking it.
+7. Self-host everything with no license keys or seat counts.
+
+### 1.4 Non-Goals For v1.0
+
+- Real-time collaboration, comments and track changes (plugin territory later).
+- Full page builder or website builder.
+- DOCX/PDF export, email-builder preset.
+- AI writing features.
+- Native mobile apps.
+- A paid plugin marketplace or open-core model.
+- Being a CMS or file-storage service.
+- IE11 or older evergreen browsers.
+- Pixel-perfect Microsoft Word fidelity.
+- Server-side rendering of the editable surface itself (SSR of the host page is supported).
+
+### 1.5 Success Criteria For v1.0
+
+- `npm i edit2` → working editor in under 10 lines of code.
+- React, Vue, Angular and vanilla examples pass CI.
+- Core bundle ≤ 100 KB gzip; full preset ≤ 200 KB gzip; source mode lazy-loaded.
+- WCAG 2.2 AA target, zero critical `axe` violations.
+- HTML in → HTML out is stable and idempotent.
+- File-manager adapter demoed with at least three backends.
+- Source mode supports format, lint, completion and breakpoint helpers.
+- Documentation covers setup, API, plugins, theming, file managers and migration.
+- No paid features, no telemetry, no required cloud service.
+
+### 1.6 Audience Fit & Presets
+
+One core, several presets:
+
+| Audience                    | Preset                       | Additional needs                                                                        |
+| --------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| CMS/admin (P0)              | Default (`edit2`)            | Forms, validation, RBAC/audit docs, file manager, tables, sanitization, SSR             |
+| General-purpose (P1)        | Default                      | —                                                                                       |
+| Docs/wiki (P1)              | `@edit2/preset-docs` (v1.1)  | TOC, anchors, code highlighting, Markdown, slash menu, footnotes                        |
+| LMS (P2)                    | Default + custom nodes       | Quiz/callout/video nodes, accessibility, mobile                                         |
+| Email builder (specialized) | `@edit2/preset-email` (v1.2) | Table layout blocks, inline CSS, constrained schema, client-compat lint, export/preview |
+
+**Why email is separate:** email clients (Outlook, Gmail, Apple Mail) do not support the full web feature set. A normal rich-text document with flexbox, `<style>` blocks or JavaScript will break in many clients. An email preset needs:
+
+- A constrained schema: tables, images, text, buttons, spacers, columns.
+- Table-based layout and inline CSS.
+- A compatibility linter (unsupported CSS, missing `alt`, width overflow, dark-mode issues).
+- An exporter that produces client-safe HTML and plain text.
+- Preview/testing integrations and a link/UTM helper.
+
+That is a different product surface, so it should not block the core editor's v1.0. It can share `@edit2/core` and the serializer, but it needs its own schema, UI blocks and export pipeline.
+
+---
+
+## 2. Product Principles & Differentiators
+
+1. **Own your stack.** MIT, fully self-hostable, no open-core traps, no vendor lock-in.
+2. **File manager as a first-class port.** Not just an upload URL — browse, upload, resolve URLs, metadata and custom UI.
+3. **IDE-grade source mode without Monaco's weight.** CodeMirror 6 + VS Code language services, with Monaco as an opt-in adapter.
+4. **Responsive by default.** Per-block spacing, widths and breakpoints using container queries, with RTL support.
+5. **Clean, stable HTML.** Semantic output, deterministic serializer, no vendor class soup.
+6. **Framework-native, framework-agnostic.** One custom element + thin wrappers for React, Vue and Angular.
+7. **Typed plugin API with UI slots.** Extend commands, nodes, toolbar, menus, dialogs and options.
+8. **Accessibility and mobile are requirements,** not afterthoughts.
+9. **Predictable bundle.** Core is lean; heavy features load on demand.
+10. **Documentation that respects your time.** Copy-paste examples, live playground, honest comparisons.
+
+---
+
+## 3. Key Technical Decisions
+
+| Area          | Recommendation                                                                  | Alternatives Considered                 | Why                                                                     |
+| ------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
+| Editor engine | **ProseMirror**                                                                 | Lexical, Tiptap, custom contenteditable | Mature schema, transactions, IME, tables, undo, collaboration path; MIT |
+| UI layer      | **Vanilla TS + Web Components**                                                 | React/Preact internally, Svelte         | No framework in host apps; small; `<edit2-editor>` for CDN/vanilla      |
+| Source mode   | **CodeMirror 6 + `vscode-html-languageservice` / `vscode-css-languageservice`** | Monaco only, Ace, custom                | Monaco-like completion/lint at a fraction of the size; lazy-loaded      |
+| Styling       | **CSS custom properties + `@layer` + container queries**                        | Tailwind, CSS-in-JS                     | Easy overrides, no build coupling, responsive layout                    |
+| Public API    | **Typed command bus + plugin registry**                                         | Raw ProseMirror API, event-only API     | Stable surface; escape hatch to engine internals                        |
+| Build         | **pnpm + Turborepo + tsup + Vite**                                              | Nx, unbuild, plain Rollup               | ESM + CJS + types, fast, simple                                         |
+| Docs          | **Astro Starlight + TypeDoc**                                                   | VitePress, Docusaurus                   | Strong OSS docs, search, versioning                                     |
+| Tests         | **Vitest + Playwright + axe + size-limit**                                      | Jest, Cypress                           | Real-browser coverage plus fast unit tests                              |
+| License       | **MIT**                                                                         | Apache-2.0, MPL-2.0                     | Maximum adoption; simple                                                |
+| Package names | **`edit2` + `@edit2/*`**                                                        | `edit2-editor`                          | Checked available 2026-11-19; reserve early                             |
+
+### 3.1 Why ProseMirror
+
+**ProseMirror is not a ready-made editor like Jodit, TinyMCE or CKEditor.** It is an editor _toolkit/engine_: a document model and schema, state and transactions, a contenteditable view, undo, input rules, and building blocks for tables and collaboration. It deliberately does not ship a toolbar, dialogs, file manager, themes or source mode. Tiptap is a product built on top of ProseMirror; Edit2 would be another, with its own UI, API and feature set.
+
+- Handles the hard contenteditable problems: composition/IME, selection, clipboard, undo, input rules.
+- A schema guarantees clean, valid HTML rather than browser-generated markup.
+- `prosemirror-tables` is mature; `y-prosemirror` gives a future collaboration path.
+- Framework-agnostic by design; MIT licensed.
+- **Trade-off:** steep learning curve. We keep ProseMirror internal and expose Edit2's own API; advanced users get `editor.engine` as an escape hatch.
+
+#### Does ProseMirror limit us?
+
+For the CMS/admin scope, no. The constraints it imposes are the ones we want. The table below lists the usual concerns and how they are handled:
+
+| Concern                                   | Impact                                                                         | Mitigation                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Schema-based model rejects arbitrary HTML | Cannot store any wild markup in the WYSIWYG document                           | Extend the schema; add a sanitized raw-HTML block; use source mode for edge cases |
+| No built-in UI                            | Toolbar, dialogs, menus and file manager must be built                         | That is Edit2's product layer, not an engine gap                                  |
+| Tables                                    | `prosemirror-tables` covers standard tables; complex layouts need custom nodes | Use it, add custom table UI; email layout is a separate preset                    |
+| Pagination/page breaks                    | Not built in                                                                   | Add a custom node/plugin if a CMS needs print pagination                          |
+| Arbitrary inline styles                   | Schema constrains them                                                         | Allowlisted style attributes only; this improves security and output quality      |
+| Email HTML                                | Not a good fit for full email-client compatibility                             | Dedicated `@edit2/preset-email` with table layout and inline-CSS exporter         |
+| Very large documents                      | Needs measurement                                                              | Benchmark, lazy-load features, optimize; ProseMirror powers large editors         |
+| Collaboration                             | Not built in                                                                   | `y-prosemirror` plugin path                                                       |
+| Bundle size                               | Engine has a cost                                                              | Tree-shake, lazy-load features, enforce budgets                                   |
+
+**Decision:** use ProseMirror. Revisit only if a required feature cannot be expressed as a schema extension or a custom node/view after a time-boxed spike. A from-scratch engine would cost months before matching ProseMirror's IME, undo, paste and table behavior.
+
+**Why not a custom contenteditable engine:** it is a multi-year project before it matches ProseMirror's edge-case coverage, and browser quirks are not the product differentiator.
+
+**Why not Tiptap:** excellent DX, but it adds another abstraction and some extensions are commercial. We want our own UI, API and licensing story. Revisit only if schedule pressure demands it.
+
+**Why not Lexical:** strong engine, but a more React-centric ecosystem and less mature vanilla/multi-framework story for this scope.
+
+### 3.2 Why Vanilla UI + Web Components
+
+- Host apps should not ship a second React/Vue runtime because of the editor.
+- A custom element gives CDN users and non-framework users a first-class path.
+- The same DOM/UI layer powers all framework wrappers, reducing drift.
+- Complex widgets use small focused primitives (popover, dialog, menu) rather than a full UI framework.
+
+### 3.3 Why CodeMirror 6 + VS Code Language Services
+
+- CodeMirror 6 is modular, mobile-friendly and far smaller than Monaco.
+- `vscode-html-languageservice` and `vscode-css-languageservice` provide real completion, hover, diagnostics and document symbols — the same engines Monaco uses.
+- Emmet support is available via `@emmetio/codemirror-plugin`.
+- Formatting runs in a Web Worker to avoid blocking typing.
+- Monaco remains available through `@edit2/monaco` for teams that want the full IDE.
+
+### 3.4 Styling Strategy
+
+- Prefix all runtime classes with `e2-`.
+- CSS layers: `@layer e2.tokens, e2.base, e2.components, e2.theme;` so host styles win predictably.
+- Theme tokens as CSS variables (`--e2-color-primary`, `--e2-radius-md`, etc.).
+- Light, dark, auto and high-contrast themes.
+- Logical properties (`margin-inline-start`, etc.) for RTL.
+- Container queries for editor-width breakpoints, not just viewport breakpoints.
+- No CSS reset leakage: everything is scoped under `.e2-editor`.
+
+### 3.5 Public API Principles
+
+- One config object per editor; no hundred-prop explosion.
+- Everything the UI can do is a command; the UI is just a consumer of the public API.
+- Typed events with payloads; no DOM event soup.
+- Declarative wrappers, imperative escape hatches.
+- Stable HTML contract, versioned serializer.
+- Plugin-first for non-core features.
+
+### 3.6 Tooling Baseline
+
+- Node 20/22 LTS, pnpm workspaces, Turborepo.
+- TypeScript strict, ESM-first, dual ESM/CJS builds + `.d.ts`.
+- `tsup` for packages; Vite for playground/docs; Lightning CSS for CSS processing.
+- ESLint + Prettier (or Biome as an alternative), Conventional Commits, Changesets.
+- GitHub Actions: typecheck, lint, unit, build, Playwright, size-limit, `publint`, `attw`, CodeQL.
+- `pkg.pr.new` preview packages for pull requests.
+
+### 3.7 License, Naming & Legal
+
+- **Code:** MIT. Use DCO sign-off, not a CLA, to keep contributions frictionless.
+- **Dependencies:** ProseMirror (MIT), CodeMirror (MIT), Floating UI (MIT), DOMPurify (Apache-2.0/MPL-2.0), VS Code language services (MIT). Add a license audit in CI.
+- **Avoid:** GPL/commercial-only editor dependencies.
+- **Name:** check trademark before launch; reserve `edit2` on npm, the `@edit2` scope, a GitHub org and a domain.
+- **Third-party notices:** generate `THIRD_PARTY_NOTICES.md` and an SBOM per release.
+
+## 4. Architecture
+
+### 4.1 Layers
+
+```
+Host app (React / Vue / Angular / vanilla / CDN)
+        │
+        ├── @edit2/react / @edit2/vue / @edit2/angular   (thin wrappers)
+        │                     │
+        └──────────────► <edit2-editor>  (custom element)
+                              │
+                        @edit2/dom  (UI shell, toolbar, dialogs, theming)
+                              │
+        ┌───────────────┬─────┴─────────┬────────────────┐
+   @edit2/table    @edit2/image   @edit2/source-code  @edit2/i18n
+        └───────────────┴─────┬─────────┴────────────────┘
+                              │
+                        @edit2/core
+           (schema, state, commands, plugins, serializer)
+                              │
+                        ProseMirror (MIT)
+
+  @edit2/preset-full = dom + table + image + file-manager + source-code + i18n
+```
+
+### 4.2 Data Flow
+
+```
+config ──► createEditor ──► plugin registry ──► schema ──► EditorState
+                                                              │
+toolbar click ──► command ──► transaction ──► new state ──► view update
+                                                              │
+                                        serializer ◄──────────┘
+                                            │
+                                      change event ──► host app
+external value ──► setContent (no emit) ──► transaction ──► view
+source mode ──► serialize ──► CodeMirror ──► sanitize/parse ──► setContent
+file manager ──► browse/upload ──► insert image or link
+```
+
+### 4.3 Package Map
+
+| Package               | Purpose                                                                                                               | Depends on        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `@edit2/core`         | Headless engine: schema builder, commands, history, input/paste rules, serializer, sanitizer, plugin registry, events | ProseMirror       |
+| `@edit2/dom`          | Mounting, contenteditable view, toolbar, menus, dialogs, tooltips, theming runtime, `<edit2-editor>`                  | core              |
+| `@edit2/table`        | Table schema, commands, toolbar and context menu UI                                                                   | core, dom         |
+| `@edit2/image`        | Image node, upload pipeline, resize handles, caption, file-manager picker                                             | core, dom         |
+| `@edit2/file-manager` | Adapter types, default upload adapter, browse modal, URL helpers                                                      | core, dom         |
+| `@edit2/source-code`  | Source mode with CodeMirror 6, HTML/CSS services, formatting, lint                                                    | core, dom         |
+| `@edit2/monaco`       | Optional Monaco adapter for source mode                                                                               | core, source-code |
+| `@edit2/themes`       | Light/dark/high-contrast themes, tokens, print styles                                                                 | none              |
+| `@edit2/i18n`         | Message catalogs, locale registration, RTL helpers                                                                    | core              |
+| `@edit2/preset-full`  | Bundles core + dom + table + image + file-manager + source-code + i18n                                                | all               |
+| `@edit2/react`        | React wrapper                                                                                                         | dom               |
+| `@edit2/vue`          | Vue 3 wrapper                                                                                                         | dom               |
+| `@edit2/angular`      | Angular standalone component + ControlValueAccessor                                                                   | dom               |
+| `edit2`               | Meta package: full preset + styles + `define` entry                                                                   | preset-full       |
+
+Internal, unpublished: `@edit2/shared` (utils), `@edit2/test-utils`, config packages.
+
+**Planned presets:** `@edit2/preset-docs` (v1.1) and `@edit2/preset-email` (v1.2). The default `edit2` preset is optimized for CMS/admin and general-purpose use. See 1.6.
+
+### 4.4 HTML Output Contract
+
+- Semantic tags only: `<p>`, `<h1>`–`<h6>`, `<ul>`, `<ol>`, `<blockquote>`, `<pre><code>`, `<table>`, `<figure>`, `<img>`, `<a>`.
+- Runtime classes use the `e2-` namespace and are not part of the content contract.
+- Stable attribute order for snapshot tests.
+- Captioned images use `<figure><img …><figcaption>…</figcaption></figure>`.
+- Table column widths use `<colgroup><col style="width: …">`.
+- Links default to safe `rel` values when `target="_blank"`.
+- Plugin state uses `data-e2-*` attributes, documented per plugin.
+- The serializer must be idempotent: `parse(serialize(doc))` produces an equivalent doc.
+- Layout styles are the only inline styles allowed, and only after value validation; a CSP-safe mode emits scoped styles instead.
+
+### 4.5 Responsive Spacing & Breakpoints
+
+**Data model**
+
+```ts
+type SpacingUnit = 'px' | 'rem' | 'em' | '%';
+type SpacingValue = { value: number; unit: SpacingUnit } | 'auto';
+
+interface BoxSpacing {
+  blockStart?: SpacingValue;
+  blockEnd?: SpacingValue;
+  inlineStart?: SpacingValue;
+  inlineEnd?: SpacingValue;
+}
+
+interface ResponsiveSpacing {
+  base: BoxSpacing;
+  sm?: Partial<BoxSpacing>;
+  md?: Partial<BoxSpacing>;
+  lg?: Partial<BoxSpacing>;
+  xl?: Partial<BoxSpacing>;
+}
+```
+
+**Rendering**
+
+- Node attrs store `spacing`, `blockWidth`, `align` and optional per-breakpoint overrides.
+- A per-editor stylesheet is generated and scoped by editor instance ID.
+- Values become CSS custom properties; container queries switch breakpoints based on **editor width**, not viewport width.
+- Static fallback uses viewport media queries when container queries are unavailable.
+- RTL works automatically because logical properties are used.
+- CSP mode: generated stylesheet with a nonce instead of inline `style` attributes.
+
+**UI**
+
+- Box-model editor with linked/unlinked sides.
+- Units, presets, reset, arrow-key nudging.
+- Breakpoint tabs with "inherits from base" indicators.
+- Live preview inside the canvas and a read-only preview toggle.
+
+### 4.6 File Manager Contract
+
+The file manager is a port, not a fixed upload form.
+
+```ts
+export interface FileItem {
+  id: string;
+  name: string;
+  url: string;
+  mime: string;
+  size?: number;
+  width?: number;
+  height?: number;
+  alt?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface FileManagerAdapter {
+  browse?(ctx: BrowseContext): Promise<FileItem | FileItem[] | null>;
+  upload?(file: File, ctx: UploadContext): Promise<FileItem>;
+  list?(query: ListQuery): Promise<FileItem[]>;
+  remove?(item: FileItem): Promise<void>;
+  resolveUrl?(item: FileItem, variant?: UrlVariant): string;
+  getMetadata?(item: FileItem): Promise<FileMetadata>;
+}
+```
+
+- `browse` lets the host open its own modal and resolve with a selection.
+- The built-in browser modal is optional and adapter-driven.
+- `resolveUrl` supports thumbnails, transformed variants and responsive `srcset`.
+- Upload supports progress, cancel, retry, MIME/size hints and error events.
+- The same adapter powers image insertion and attachment/link picking.
+- Default adapter: configurable upload endpoint with request/response mapping.
+
+### 4.7 Source Mode Model
+
+- Toggle between WYSIWYG and source without losing undo history where possible.
+- **Enter source mode:** serialize current document to formatted HTML.
+- **Edit:** CodeMirror 6 with syntax highlighting, bracket matching, search, Emmet, completion and lint.
+- **HTML intelligence:** `vscode-html-languageservice` for tags, attributes, hover and diagnostics.
+- **CSS intelligence:** `vscode-css-languageservice` for properties, values and breakpoint blocks.
+- **Format document:** Prettier standalone or `js-beautify` in a Web Worker (size-aware).
+- **Live preview:** optional split pane; scripts never execute in preview.
+- **Apply:** parse → sanitize → validate → replace document in a transaction; show a lossy-content warning when unsupported markup is dropped.
+- **Advanced escape hatch:** a sanitized "raw HTML" block for markup the schema cannot represent.
+- **Monaco adapter:** same interface, opt-in package.
+
+### 4.8 Plugin Model
+
+```ts
+export interface Edit2Plugin<O = unknown> {
+  name: string;
+  nodes?: Record<string, NodeSpec>;
+  marks?: Record<string, MarkSpec>;
+  commands?: Record<string, Command>;
+  toolbar?: ToolbarContribution[];
+  menus?: MenuContribution[];
+  keymap?: KeyBinding[];
+  inputRules?: InputRule[];
+  pasteRules?: PasteRule[];
+  options?: OptionSchema<O>;
+  setup?(ctx: PluginContext, options: O): void | Cleanup;
+}
+```
+
+- `definePlugin()` helper for inference and docs generation.
+- UI slots: toolbar start/end, bubble menu, slash menu, status bar, image toolbar, table menu, dialogs, source-mode header.
+- Conflict detection for duplicate names and overlapping keymaps.
+- Escape hatch: `enginePlugins` for raw ProseMirror plugins.
+- Every non-essential feature ships as a plugin, including tables, images and source mode.
+
+### 4.9 Public API Sketches
+
+**Vanilla**
+
+```ts
+import { createEditor } from 'edit2';
+import 'edit2/style.css';
+
+const editor = createEditor({
+  target: '#editor',
+  content: '<p>Hello <strong>world</strong></p>',
+  toolbar: 'full',
+  fileManager: {
+    upload: async (file) => ({
+      id: crypto.randomUUID(),
+      name: file.name,
+      url: await upload(file),
+      mime: file.type,
+    }),
+  },
+  image: { resize: true, caption: true },
+  spacing: { enabled: true },
+  sourceCode: { enabled: true },
+  onChange: ({ html }) => console.log(html),
+});
+
+editor.commands.toggleBold();
+editor.getHTML();
+editor.destroy();
+```
+
+**Custom element**
+
+```html
+<edit2-editor name="body" placeholder="Start writing…"></edit2-editor>
+<script type="module">
+  import 'edit2/define';
+  import 'edit2/style.css';
+  const el = document.querySelector('edit2-editor');
+  el.config = { toolbar: 'full' };
+  el.addEventListener('edit2:change', (e) => console.log(e.detail.html));
+</script>
+```
+
+**React**
+
+```tsx
+import { Edit2 } from '@edit2/react';
+import '@edit2/themes/light.css';
+
+<Edit2 value={html} onChange={setHtml} config={{ toolbar: 'full' }} />;
+```
+
+**Vue**
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Edit2 } from '@edit2/vue';
+const html = ref('<p>Hello</p>');
+</script>
+
+<template>
+  <Edit2 v-model="html" :config="{ toolbar: 'full' }" />
+</template>
+```
+
+**Angular**
+
+```ts
+@Component({
+  standalone: true,
+  imports: [Edit2Component],
+  template: `<edit2-editor formControlName="body" [config]="config" />`,
+})
+export class ArticleForm {}
+```
+
+**Config shape (abridged)**
+
+```ts
+interface Edit2Config {
+  content?: string | JSONContent;
+  target?: Element | string;
+  toolbar?: ToolbarItem[] | 'full' | 'minimal' | false;
+  bubbleMenu?: boolean | ToolbarItem[];
+  slashMenu?: boolean;
+  plugins?: Edit2Plugin[];
+  fileManager?: FileManagerAdapter | FileManagerConfig;
+  image?: ImageConfig;
+  table?: TableConfig;
+  link?: LinkConfig;
+  spacing?: SpacingConfig;
+  breakpoints?: Breakpoint[];
+  sourceCode?: SourceCodeConfig | false;
+  theme?: 'light' | 'dark' | 'auto' | ThemeConfig;
+  i18n?: { locale: string; messages?: Record<string, string> };
+  readOnly?: boolean;
+  placeholder?: string;
+  name?: string;
+  required?: boolean;
+  sanitize?: SanitizeConfig;
+  shortcuts?: Record<string, string | false>;
+  classNames?: Partial<Record<SlotName, string>>;
+  onChange?: (payload: ChangePayload) => void;
+  onReady?: (editor: Edit2Editor) => void;
+  onError?: (error: Edit2Error) => void;
+}
+```
+
+### 4.10 Repository Layout
+
+```
+edit2/
+├─ package.json                 # private root
+├─ pnpm-workspace.yaml
+├─ turbo.json
+├─ tsconfig.base.json
+├─ .changeset/
+├─ packages/
+│  ├─ core/
+│  ├─ dom/
+│  ├─ table/
+│  ├─ image/
+│  ├─ file-manager/
+│  ├─ source-code/
+│  ├─ monaco/
+│  ├─ themes/
+│  ├─ i18n/
+│  ├─ preset-full/
+│  ├─ react/
+│  ├─ vue/
+│  ├─ angular/
+│  └─ shared/                   # internal
+├─ apps/
+│  ├─ docs/                     # Astro Starlight
+│  ├─ playground/               # feature lab
+│  └─ e2e/                      # Playwright
+├─ examples/
+│  ├─ vanilla/
+│  ├─ react/
+│  ├─ vue/
+│  └─ angular/
+├─ tests/
+│  └─ fixtures/                 # paste, HTML, XSS, tables
+└─ .github/workflows/
+```
+
+## 5. Roadmap
+
+Estimates assume **one full-time developer** — about 40 hours per week dedicated to Edit2. "Part-time" means whatever hours you can consistently give alongside other work; calendar time scales roughly inversely with weekly hours:
+
+| Hours/week | Approx. time to v1.0 |
+| ---------: | -------------------: |
+|         40 | ~5 months (20 weeks) |
+|         20 |         ~9–10 months |
+|         10 |        ~18–20 months |
+
+Add a 25–30% buffer for browser bugs, reviews and release work. The phase order stays the same; only the dates move.
+
+### Feature Scope At A Glance
+
+| Feature                                         | MVP (week 9) | v1.0 (week 20) | Post-1.0                          |
+| ----------------------------------------------- | ------------ | -------------- | --------------------------------- |
+| Basic formatting, headings, lists, quotes, code | ✅           | Stable         | —                                 |
+| Links and link dialog                           | ✅           | Stable         | —                                 |
+| Undo/redo, shortcuts, paste handling            | ✅           | Stable         | —                                 |
+| Images, upload, resize, caption, alt            | ✅           | Stable         | Crop/filters                      |
+| File-manager adapter + browse modal             | ✅           | Stable         | Cloud presets                     |
+| Tables                                          | Basic        | Advanced       | CSV import, spreadsheet formulas  |
+| Responsive spacing/breakpoints                  | ✅           | Stable         | Visual theme designer             |
+| Source mode (CodeMirror, lint, completion)      | —            | ✅             | Monaco parity, full-document mode |
+| CSS breakpoint helpers                          | —            | ✅             | Visual responsive inspector       |
+| React/Vue/Angular/custom element                | React/Vue    | All            | Svelte/Solid                      |
+| Plugin API + UI slots                           | Internal     | Public         | Community marketplace             |
+| i18n/RTL, themes, a11y                          | Basic        | Complete       | More locales                      |
+| Collaboration, comments, track changes          | —            | —              | Yjs plugin                        |
+| AI, DOCX/PDF, email preset                      | —            | —              | Plugins                           |
+| Markdown, math, diagrams, mentions              | —            | —              | Plugins                           |
+
+### Phase 0 — Foundation & De-Risking (Week 1)
+
+**Goal:** A working monorepo, locked decisions, and spikes that prove the risky parts.
+
+**Tasks**
+
+- [x] Finalize the product brief, personas, non-goals and success criteria in this document.
+- [ ] Check the `Edit2` name/trademark; reserve npm `edit2`, the `@edit2` scope, a GitHub org and a domain.
+  - npm availability was checked on 2026-11-19: `edit2`, `edit2-editor` and `@edit2/core` were unclaimed. Registering them is still pending.
+- [x] Add `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`. `SUPPORT.md` is still missing.
+- [x] Scaffold the monorepo: pnpm workspaces, Turborepo, TypeScript strict, Biome (lint + format), Vitest, Playwright, Changesets.
+  - `size-limit` and `publint`/`attw` are not wired up yet.
+- [x] Set up CI with typecheck, lint, unit tests, build and a Playwright job.
+  - Bundle-size and package-publishing checks are still to be added.
+- [x] Write ADRs 0001–0005 (engine, vanilla UI, source mode, styling, package boundaries).
+- [ ] Run four spikes:
+  1. ProseMirror + `prosemirror-tables` + spacing attrs + container-query stylesheet.
+  2. CodeMirror 6 + `vscode-html-languageservice` completion/lint + formatter worker.
+  3. `<edit2-editor>` custom element with form association + React/Vue wrappers.
+  4. HTML round-trip corpus + sanitizer allowlist.
+  - Spike 4 has a first version: the HTML round-trip and sanitizer tests in `packages/core/test/document.test.ts`.
+- [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
+- [ ] Freeze the HTML output contract and event names for alpha.
+
+**Current Phase 0 state (walking skeleton)**
+
+- `@edit2/core`: ProseMirror schema, sanitized parse/serialize, commands, input rules, keymap.
+- `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, read-only, destroy.
+- `edit2`: meta package re-exporting core and dom.
+- Playground at `http://localhost:5173` with live HTML output.
+- 25 unit tests and 4 Playwright tests passing.
+- `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
+- Known gaps: no custom element yet, no tables/images/file manager, no source mode, no Starlight docs.
+
+**Next in Phase 0:** spike 1 (tables + spacing), spike 2 (source mode), spike 3 (custom element), publish/CI hardening.
+
+**Deliverables:** repo, ADRs, four spike demos, CI green, docs skeleton.
+
+**Exit criteria:** spikes prove feasibility and rough bundle sizes; build/test/dev commands work; API RFC reviewed.
+
+---
+
+### Phase 1 — Core MVP (Weeks 2–4)
+
+**Goal:** A genuinely usable editor with a stable API, toolbar and clean output.
+
+**Core (`@edit2/core`)**
+
+- [ ] Schema builder from plugins; base schema for paragraphs, headings, lists, links, marks.
+- [ ] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`).
+- [ ] History/undo-redo with sensible grouping.
+- [ ] Keyboard shortcuts and configurable keymap.
+- [ ] Input rules (markdown-style shortcuts) and paste rules.
+- [ ] HTML serializer/parser with deterministic output.
+- [ ] Sanitizer with allowlist and URL protocol checks.
+- [ ] Typed event emitter (`ready`, `change`, `selection`, `focus`, `blur`, `error`).
+- [ ] Options merge/validation and plugin registry.
+
+**Features**
+
+- [ ] Marks: bold, italic, underline, strikethrough, inline code, superscript, subscript.
+- [ ] Blocks: paragraph, H1–H6, blockquote, code block, horizontal rule.
+- [ ] Lists: bullet, ordered, task list.
+- [ ] Alignment: left, center, right, justify.
+- [ ] Links: insert/edit/remove, autolink, target/rel handling, validation.
+- [ ] Text color and highlight (basic palette).
+- [ ] Clear formatting, select all, paste as plain text, drop handling.
+- [ ] Placeholder, read-only, autofocus.
+- [ ] Hidden input for form submission; `required` support.
+
+**DOM/UI (`@edit2/dom`)**
+
+- [ ] Mount/unmount lifecycle and multiple instances per page.
+- [ ] Toolbar renderer with groups, separators, dropdowns and overflow menu.
+- [ ] Toggle/button state via selector-based subscriptions (no per-keystroke re-render).
+- [ ] Bubble menu for text selection.
+- [ ] Link dialog with keyboard and focus management.
+- [ ] Tooltips, roving tabindex, ARIA toolbar semantics.
+- [ ] Base light/dark theme and tokens.
+- [ ] Responsive toolbar via `ResizeObserver`.
+
+**Quality**
+
+- [ ] Unit tests for commands, serializer, sanitizer and schema.
+- [ ] Playwright smoke suite in Chromium/Firefox/WebKit.
+- [ ] Paste fixture corpus v1 (plain text, HTML, Word, Google Docs).
+- [ ] Bundle budget enforced in CI.
+- [ ] Vanilla example and docs quick start.
+
+**Deliverables:** `edit2@0.1.0-alpha` (core + dom + basic preset).
+
+**Exit criteria:** 10-line vanilla example works; editing, formatting, links, lists, undo and paste are reliable; output is sanitized and stable; CI green.
+
+---
+
+### Phase 2 — Images & File Manager (Weeks 5–6)
+
+**Goal:** Real media workflows, not just an image URL field.
+
+**Image feature (`@edit2/image`)**
+
+- [ ] Image node/view with src, alt, title, width, height, alignment, link, caption.
+- [ ] Insert via file picker, drag-and-drop, paste and URL.
+- [ ] Upload placeholder with progress, cancel, retry and error states.
+- [ ] Resize handles with aspect-ratio lock and keyboard nudging.
+- [ ] Align/float and caption via `<figure>/<figcaption>`.
+- [ ] Replace image while preserving attributes.
+- [ ] Optional `srcset`/`sizes` and lazy loading.
+- [ ] Alt-text prompt/warning for accessibility.
+- [ ] Image toolbar with size, align, link, replace, delete.
+
+**File manager (`@edit2/file-manager`)**
+
+- [ ] `FileManagerAdapter` types and runtime validation.
+- [ ] Default upload adapter with configurable endpoint, headers, field name and response mapping.
+- [ ] Built-in browse modal: grid/list, search, breadcrumbs, upload, drag-drop, selection.
+- [ ] "Use my own modal" handoff via promise-based `browse`.
+- [ ] Attachment/link picker using the same adapter.
+- [ ] URL transforms for thumbnails/variants.
+- [ ] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
+- [ ] Example adapters: local Express upload, S3 presigned URL, Cloudinary.
+
+**Quality**
+
+- [ ] Upload/paste/drag tests with a mock server (MSW).
+- [ ] XSS tests for image URLs and SVG handling.
+- [ ] File-manager docs and recipes.
+
+**Deliverables:** `0.2.0-alpha` with image + file-manager packages.
+
+**Exit criteria:** a host app can plug its own storage in under 30 minutes; images upload, browse, resize, caption and insert links correctly; errors are recoverable.
+
+---
+
+### Phase 3 — Tables & Responsive Layout (Weeks 7–9)
+
+**Goal:** The two areas where most editors feel clumsy.
+
+**Tables (`@edit2/table`)**
+
+- [ ] Table schema + `prosemirror-tables` integration.
+- [ ] Insert-table grid picker (hover to choose rows/columns).
+- [ ] Add/remove row/column, delete table, header row/column toggle.
+- [ ] Merge/split cells, cell selection, copy/paste cells.
+- [ ] Column resizing and "distribute widths".
+- [ ] Cell alignment (horizontal/vertical), background and border controls.
+- [ ] Table caption, striped/bordered presets.
+- [ ] Floating table menu + context menu.
+- [ ] Keyboard navigation and ARIA table semantics.
+- [ ] Paste from Excel/Google Sheets with fixture tests.
+- [ ] CSV import (optional v1.0 stretch).
+
+**Responsive layout**
+
+- [ ] Spacing attributes and commands (margin/padding, logical sides, units).
+- [ ] Box-model UI with linked sides, presets and reset.
+- [ ] Breakpoints config and per-breakpoint overrides.
+- [ ] Container-query stylesheet generation scoped per editor.
+- [ ] CSP-safe stylesheet mode with nonce.
+- [ ] Width, max-width and alignment controls.
+- [ ] RTL behavior verified.
+- [ ] Visual regression tests for spacing at multiple widths.
+
+**Quality**
+
+- [ ] Table fixture suite: Word, Google Docs, Excel, Notion, hand-written HTML.
+- [ ] Large-table performance check.
+- [ ] Mobile table UX pass.
+
+**Deliverables:** `0.5.0-beta.1`.
+
+**Exit criteria:** tables survive real paste sources; spacing/breakpoints work without global CSS collisions; visual regression is clean.
+
+---
+
+### Phase 4 — Source Mode (Weeks 10–11)
+
+**Goal:** A source editor developers actually want to use.
+
+**Core source mode (`@edit2/source-code`)**
+
+- [ ] Mode toggle with serialize/parse/apply flow.
+- [ ] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
+- [ ] HTML syntax highlighting and Emmet.
+- [ ] `vscode-html-languageservice`: tag/attribute completion, hover, diagnostics.
+- [ ] `vscode-css-languageservice`: property/value completion and diagnostics for `<style>` and inline style editing.
+- [ ] Class-name and CSS-variable completion from the current document and theme.
+- [ ] Format document in a Web Worker (Prettier standalone or `js-beautify` fallback).
+- [ ] Lint rules: unclosed tags, unknown attributes, `javascript:` URLs, inline event handlers, missing `alt`, duplicate IDs.
+- [ ] Split view with live, sandboxed preview.
+- [ ] Apply/cancel, error markers, lossy-content warning.
+- [ ] Sanitize on apply; never execute scripts.
+- [ ] Lazy-load the entire feature.
+
+**CSS/breakpoint conveniences**
+
+- [ ] Breakpoint manager for `@media` snippets.
+- [ ] CSS property/value autocomplete.
+- [ ] Theme token hints.
+- [ ] Optional "insert breakpoint block" command.
+
+**Optional Monaco adapter (`@edit2/monaco`)**
+
+- [ ] Same `SourceCodeEditorAdapter` interface.
+- [ ] Worker setup documented; lazy-loaded.
+- [ ] Feature parity for format, lint and completion.
+
+**Quality**
+
+- [ ] Round-trip fixture tests: HTML → doc → HTML.
+- [ ] Source-mode E2E tests for apply/cancel/error paths.
+- [ ] Bundle/size check for the lazy chunk.
+
+**Deliverables:** `0.6.0-beta.2`.
+
+**Exit criteria:** users can inspect, format, fix and apply markup confidently; unsupported markup is handled explicitly; scripts cannot execute.
+
+---
+
+### Phase 5 — Framework Wrappers & Custom Element (Weeks 12–13)
+
+**Goal:** Framework-native ergonomics with one shared implementation.
+
+- [ ] `<edit2-editor>` custom element:
+  - [ ] Attributes and properties (`value`, `config`, `readonly`, `name`, `placeholder`).
+  - [ ] `edit2:*` DOM CustomEvents with typed `detail`.
+  - [ ] Form-associated custom element via `ElementInternals`.
+  - [ ] SSR-safe import and `connectedCallback` guards.
+  - [ ] CDN/IIFE build for `<script type="module">` usage.
+- [ ] React wrapper (`@edit2/react`):
+  - [ ] Controlled/uncontrolled `value`, `onChange`, `onReady`, `ref` imperative API.
+  - [ ] StrictMode double-mount safe; config updates without recreating the editor.
+  - [ ] SSR placeholder; no `window` access at import.
+- [ ] Vue wrapper (`@edit2/vue`):
+  - [ ] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
+  - [ ] SSR/Nuxt-safe.
+- [ ] Angular wrapper (`@edit2/angular`):
+  - [ ] Standalone component, `ControlValueAccessor`, validators.
+  - [ ] `NgZone.runOutsideAngular` for typing performance.
+  - [ ] `provideEdit2()` global config; SSR-safe.
+- [ ] Shared conformance suite run against all wrappers.
+- [ ] Examples: React (Vite/Next), Vue (Vite/Nuxt), Angular CLI, vanilla CDN.
+- [ ] Publish `0.7.0-beta.3`.
+
+**Exit criteria:** the same document and config behave identically in all four environments; forms submit correctly; SSR frameworks render without crashing; no duplicate editors in StrictMode.
+
+---
+
+### Phase 6 — Extensibility, i18n, Theming & Accessibility (Weeks 14–15)
+
+**Goal:** Make Edit2 a platform, not a fixed feature set.
+
+**Plugin API**
+
+- [ ] `definePlugin()` with typed options and defaults.
+- [ ] Plugin lifecycle (`setup`, cleanup) and registration order.
+- [ ] UI slots: toolbar start/end, bubble menu, slash menu, status bar, image/table menus, dialogs, source header.
+- [ ] Custom toolbar buttons/dropdowns with DOM render callbacks.
+- [ ] Custom node views with a DOM-first API.
+- [ ] Conflict detection and helpful errors.
+- [ ] Raw ProseMirror escape hatch.
+- [ ] Reference plugins: word count, autosave, find/replace, emoji, mentions (basic), code highlighting.
+
+**Commands & events**
+
+- [ ] Documented command catalogue; every UI action available as a command.
+- [ ] Chainable commands, dry-run `can()`, active-state queries.
+- [ ] Typed event catalogue and unsubscribe functions.
+- [ ] `setOptions()` for runtime config changes.
+- [ ] Imperative methods: `getHTML`, `getJSON`, `getText`, `setContent`, `insertContent`, `focus`, `destroy`.
+
+**i18n & RTL**
+
+- [ ] Message catalogs and locale registration (`@edit2/i18n`).
+- [ ] Lazy-loaded locales; English default.
+- [ ] RTL layout and logical-property audit.
+- [ ] Documentation for community translations.
+
+**Theming**
+
+- [ ] Token reference and CSS variable overrides.
+- [ ] Light/dark/auto/high-contrast themes.
+- [ ] Per-instance theme and `classNames` overrides.
+- [ ] Print stylesheet.
+- [ ] `@layer` ordering documented.
+
+**Accessibility**
+
+- [ ] Keyboard map for every action; configurable shortcuts.
+- [ ] ARIA toolbar, menus, dialogs, tooltips and live announcements.
+- [ ] Focus trap/restore for dialogs.
+- [ ] Visible focus, reduced motion, forced-colors support.
+- [ ] `axe` tests in Playwright; manual NVDA/VoiceOver pass.
+- [ ] Documented accessibility conformance.
+
+**Deliverables:** `0.8.0-rc.1`.
+
+**Exit criteria:** a third-party plugin can add a node, command, toolbar item and option without patching core; all UI strings translatable; no critical a11y violations.
+
+---
+
+### Phase 7 — Hardening & Beta (Weeks 16–18)
+
+**Goal:** Production confidence and a frozen API.
+
+- [ ] API freeze candidate; semver and deprecation policy published.
+- [ ] Browser matrix: Chrome/Edge, Firefox, Safari, iOS Safari, Android Chrome.
+- [ ] Mobile pass: virtual keyboard, sticky toolbar, touch selection, larger targets.
+- [ ] IME/composition tests (Japanese, Korean, Chinese), emoji and combining characters.
+- [ ] Paste corpus expanded: Word, Google Docs, Excel, Notion, web pages, malformed HTML.
+- [ ] XSS/sanitizer fuzz tests (`fast-check`) and security review.
+- [ ] CSP/Trusted Types documentation and verification.
+- [ ] Performance benchmarks: 1 MB document, 5k blocks, 100 tables; input latency and memory after destroy.
+- [ ] Bundle budgets verified for core, full preset and lazy chunks.
+- [ ] Dependency/license audit, SBOM and third-party notices.
+- [ ] Docs coverage audit; every public API documented.
+- [ ] Migration guides from Jodit, TinyMCE, CKEditor 5 and Tiptap.
+- [ ] Open beta feedback period; triage and fix blockers.
+- [ ] Publish `1.0.0-rc.2`.
+
+**Exit criteria:** no release-blocking bugs; all quality gates green; docs complete; security and accessibility sign-off.
+
+---
+
+### Phase 8 — v1.0 Launch (Weeks 19–20)
+
+- [ ] Publish `1.0.0` for core, dom, table, image, file-manager, source-code, themes, i18n, preset, React, Vue and Angular.
+- [ ] npm provenance, signed tags, GitHub release notes.
+- [ ] Deploy docs, playground and comparison pages.
+- [ ] Publish launch article and short demo video/GIFs.
+- [ ] Post in relevant communities (framework forums, Reddit, Hacker News, dev.to) with honest positioning.
+- [ ] Open roadmap discussions and "good first issue" backlog.
+- [ ] Post-launch: collaboration (Yjs), comments, track changes, AI plugin, DOCX import/export, email preset, math/diagrams.
+
+**Exit criteria:** installs work from npm in all four examples; docs live; support channels open; no known critical issues.
+
+---
+
+### Phase 9 — v1.1 Docs/Wiki Preset (2–3 weeks after 1.0)
+
+**Goal:** Make Edit2 excellent for documentation and knowledge bases without bloating the default preset.
+
+- [ ] `@edit2/preset-docs` package.
+- [ ] Heading anchors, linkable headings and auto-generated table of contents.
+- [ ] Code blocks with language picker, syntax highlighting, copy button and line numbers.
+- [ ] Markdown import/export and Markdown paste rules.
+- [ ] Callouts/admonitions, footnotes and definition lists.
+- [ ] Slash menu and keyboard-first navigation.
+- [ ] Docs theme and typography tokens.
+- [ ] Example: docs site with sidebar/TOC integration.
+
+**Exit criteria:** a docs site can render and edit its content with TOC, anchors, code highlighting and Markdown round-trip.
+
+---
+
+### Phase 10 — v1.2 Email Preset (3–5 weeks after docs, if prioritized)
+
+**Goal:** A real email-template builder, not a rich-text editor with a different label.
+
+- [ ] `@edit2/preset-email` with a constrained schema: section, columns, text, image, button, divider, spacer, social links.
+- [ ] Table-based layout renderer and inline-CSS output.
+- [ ] Email-safe HTML exporter plus plain-text version.
+- [ ] Compatibility linter: unsupported CSS, missing `alt`, width overflow, Outlook/Gmail warnings.
+- [ ] Dark-mode considerations and preview modes.
+- [ ] Link/UTM helper and image hosting through the file manager adapter.
+- [ ] Preview integrations (Litmus/Email on Acid or self-hosted screenshot service).
+- [ ] Import/export templates and saved blocks.
+- [ ] Tests against Outlook, Gmail, Apple Mail and mobile clients (or a rendering service).
+
+**Exit criteria:** users can build a responsive email template, preview it, fix compatibility warnings and export client-safe HTML.
+
+**If email must be in v1.0:** add 3–5 weeks, cut the docs preset, and narrow email scope to a simple template builder (sections, columns, text, image, button). Do not bake email constraints into the core schema — it would hurt CMS/docs use cases.
+
+---
+
+## 6. Cross-Cutting Quality Bar
+
+### 6.1 Definition of Done (Every Feature)
+
+- [ ] Works in Chrome, Firefox and Safari (desktop + relevant mobile).
+- [ ] Keyboard accessible; focus behavior verified.
+- [ ] Screen-reader labels/announcements added.
+- [ ] Sanitizer rules defined for any new HTML/attributes.
+- [ ] i18n strings externalized.
+- [ ] RTL behavior checked.
+- [ ] SSR-safe (no top-level DOM access).
+- [ ] Unit and/or E2E tests added.
+- [ ] Docs + example updated.
+- [ ] Bundle impact measured.
+- [ ] No new console errors or warnings.
+
+### 6.2 Testing Strategy
+
+- **Unit (Vitest):** commands, schema, serializer, sanitizer, spacing calculations, option merging.
+- **Integration (Vitest + jsdom/happy-dom):** plugin registration, command chains, events.
+- **E2E (Playwright):** editing, paste, images, tables, source mode, dialogs, wrappers.
+- **Visual regression:** screenshots for themes, spacing breakpoints and tables.
+- **A11y:** `axe-core` in Playwright plus manual screen-reader passes.
+- **Framework:** React Testing Library, Vue Test Utils, Angular TestBed conformance suite.
+- **Security:** sanitizer fuzz tests, XSS corpus, URL protocol tests.
+- **Performance:** benchmarks and memory-leak checks (mount/destroy loops).
+- **Compatibility:** paste fixtures from real apps; IME and RTL tests.
+- **Package health:** `publint`, `attw`, `size-limit`, license audit in CI.
+
+### 6.3 Performance Budgets
+
+Initial targets to validate, not promises:
+
+- Core + basic UI: ≤ 100 KB gzip.
+- Full preset (excluding lazy source mode): ≤ 200 KB gzip.
+- Source mode lazy chunk: ≤ 150 KB gzip (CodeMirror + language services).
+- Editor creation: < 150 ms for a typical 50 KB document on mid-tier hardware.
+- Typing latency: p95 < 50 ms in benchmarks.
+- No memory growth after repeated mount/destroy cycles.
+
+### 6.4 Security Checklist
+
+- [ ] DOMPurify or equivalent allowlist sanitizer on every HTML input path.
+- [ ] URL protocol allowlist (`http`, `https`, `mailto`, `tel`); optional `data:` images.
+- [ ] `rel="noopener noreferrer"` for new-tab links.
+- [ ] Iframe embeds restricted to an allowlist and sandboxed.
+- [ ] No inline event handlers; no script execution in previews.
+- [ ] Source-mode apply sanitizes and validates.
+- [ ] CSS values validated; no arbitrary `url()` or `expression()`.
+- [ ] CSP mode with nonce-based generated styles.
+- [ ] Upload validation guidance for servers (MIME, size, malware scanning).
+- [ ] `SECURITY.md`, disclosure policy and dependency audit.
+
+### 6.5 Browser & Environment Support
+
+- Last two versions of Chrome, Edge, Firefox and Safari.
+- iOS Safari 16+, Android Chrome current.
+- Modern evergreen baseline; no IE11.
+- SSR for Next/Nuxt/Angular Universal: editor hydrates on the client.
+- RTL and high-contrast/forced-colors modes.
+- No telemetry, no required network calls.
+
+---
+
+## 7. Documentation & Community
+
+### 7.1 Documentation
+
+- Getting started: vanilla, CDN/custom element, React, Vue, Angular.
+- Configuration reference and command/event catalogue.
+- Toolbar customization and keyboard shortcuts.
+- Theming tokens and CSS overrides.
+- Plugin authoring with a complete example.
+- File-manager adapters: Express, S3, Cloudinary, Supabase, Laravel, Django.
+- Source mode: CodeMirror, Monaco, formatting, linting, breakpoints.
+- Responsive spacing and tables guides.
+- Security, sanitization and CSP.
+- SSR and forms integration.
+- Accessibility statement.
+- Migration guides from Jodit, TinyMCE, CKEditor 5 and Tiptap.
+- API reference generated with TypeDoc.
+- Troubleshooting/FAQ and versioning policy.
+
+### 7.2 Community
+
+- `CONTRIBUTING.md` with setup, architecture map and good-first-issues.
+- Issue templates: bug, feature request, plugin proposal, docs.
+- GitHub Discussions for roadmap and help.
+- RFC process for breaking changes.
+- DCO sign-off; no CLA.
+- Funding via GitHub Sponsors/Open Collective; no paid core features.
+- Monthly release cadence after 1.0; prompt security response.
+
+---
+
+## 8. Release, Versioning & Governance
+
+- **Versioning:** SemVer; `@edit2/*` packages versioned together in a fixed Changesets group.
+- **Pre-1.0:** `0.x` with documented breaking changes between minors.
+- **Dist-tags:** `next` for prereleases, `latest` for stable.
+- **Release flow:** Changesets → CI → npm provenance → GitHub release → docs deploy.
+- **API stability:** public API reports via `api-extractor`; deprecations announced one minor ahead.
+- **Governance:** BDFL initially, then maintainers; documented decision process; roadmap in GitHub Projects.
+- **Security:** private disclosure, coordinated fix, advisory and patch release.
+
+---
+
+## 9. Risks & Mitigations
+
+| Risk                                                          | Likelihood | Impact | Mitigation                                                                                 |
+| ------------------------------------------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------ |
+| Scope creep across images, tables, source mode, collaboration | High       | High   | Phased roadmap, explicit non-goals, plugin-first architecture                              |
+| Browser/contenteditable edge cases                            | Medium     | High   | ProseMirror engine, cross-browser E2E, IME fixtures                                        |
+| Source-mode round-trip loses markup                           | Medium     | High   | Canonical serializer, fixture corpus, lossy warning, raw-HTML escape hatch                 |
+| Table UX complexity                                           | High       | Medium | Dedicated phase, `prosemirror-tables`, real paste fixtures, visual tests                   |
+| Bundle size grows                                             | Medium     | High   | Lazy loading, size-limit CI, per-package budgets                                           |
+| XSS or unsafe embeds                                          | High       | High   | Sanitize by default, allowlists, fuzz tests, CSP mode, security review                     |
+| Framework wrappers drift                                      | Medium     | Medium | Thin wrappers over the custom element, shared conformance suite                            |
+| Accessibility regressions                                     | Medium     | Medium | axe in CI, manual SR passes, DoD checklist                                                 |
+| Solo-maintainer burnout                                       | Medium     | High   | Scope discipline, sponsors, contributors, no 24/7 support promise                          |
+| Name/trademark conflict                                       | Low        | High   | Check before launch; reserve npm/domain/GitHub early                                       |
+| GPL/commercial dependency sneaks in                           | Low        | High   | License audit in CI, dependency review                                                     |
+| Source mode bundle too heavy                                  | Medium     | Medium | CodeMirror 6 + tree-shaking, Monaco optional, lazy chunks                                  |
+| Email client rendering differences                            | High       | High   | Dedicated email preset, table/inline CSS, compatibility lint, preview service integrations |
+
+---
+
+## 10. Decisions
+
+**Confirmed**
+
+1. **Engine:** ProseMirror. The limitation review in 3.1 shows no blocker for the CMS/admin scope; revisit only if a spike proves otherwise.
+2. **Primary audience:** CMS/admin first; default preset tuned for it. Docs/LMS/general are secondary; email gets a dedicated preset later.
+3. **Available hours:** full-time, ~40 hours/week. The 20-week v1.0 estimate applies.
+
+**Still open**
+
+4. **Email priority:** v1.2 preset (recommended), or must it be in v1.0? If v1.0, add 3–5 weeks and narrow the scope.
+5. **Wrapper priority:** build all three wrappers at once, or start with the one you use most and add the rest in Phase 5?
+6. **Source-mode scope:** HTML fragment only, or full HTML document editing? Recommendation: fragment by default, full document as an option.
+7. **Licensing/funding:** pure MIT + sponsors (recommended) or open-core?
+8. **Browser baseline:** modern evergreen (recommended) or legacy support?
+9. **Name:** confirm `Edit2` is acceptable after a trademark check.
+
+---
+
+## 11. Immediate Next Steps (First 7 Days)
+
+**Day 1**
+
+- Confirm the decisions above and freeze the v1 scope.
+- Reserve `edit2` on npm, the `@edit2` scope, GitHub org and domain.
+- Create the repo with MIT license and community files.
+
+**Day 2–3**
+
+- Scaffold the monorepo, TypeScript config, lint/format, Vitest, Playwright and CI.
+- Create the docs skeleton and playground.
+- Write ADR-001 through ADR-005.
+
+**Day 4–5 (walking skeleton)**
+
+- Build the thinnest vertical slice:
+  - `createEditor({ target, content })`
+  - bold/italic/heading commands
+  - toolbar with three buttons
+  - `onChange` returning HTML
+  - one Playwright test and one unit test
+  - a vanilla demo page
+- This validates mount → command → state → serialize → event before adding features.
+
+**Day 6–7 (spikes)**
+
+- ProseMirror table + spacing + container-query spike.
+- CodeMirror 6 + `vscode-html-languageservice` spike (measure bundle).
+- Custom element + React/Vue wrapper spike.
+- Sanitizer/round-trip corpus spike.
+- Review results and adjust Phase 1 estimates.
+
+**End of week 1:** green CI, working skeleton, ADRs, spikes, docs skeleton. Proceed to Phase 1.
+
+---
+
+## 12. Milestone Summary
+
+| Milestone                  |       Week | Release        | What Users Get                                                    |
+| -------------------------- | ---------: | -------------- | ----------------------------------------------------------------- |
+| Foundation complete        |          1 | —              | Repo, CI, ADRs, spikes                                            |
+| Core MVP                   |          4 | `0.1.0-alpha`  | Basic formatting, links, lists, toolbar, clean HTML               |
+| Images + file manager      |          6 | `0.2.0-alpha`  | Upload/browse images and attachments with any backend             |
+| Tables + responsive layout |          9 | `0.5.0-beta.1` | Real tables, spacing, breakpoints                                 |
+| Source mode                |         11 | `0.6.0-beta.2` | IDE-grade HTML/CSS editing                                        |
+| Framework wrappers         |         13 | `0.7.0-beta.3` | React, Vue, Angular, custom element                               |
+| Extensibility + a11y       |         15 | `0.8.0-rc.1`   | Plugins, i18n, themes, accessibility                              |
+| Hardening                  |         18 | `1.0.0-rc.2`   | Stable API, docs, security, performance                           |
+| Launch                     |         20 | `1.0.0`        | Full open-source editor for CMS/admin                             |
+| Docs/wiki preset           | +2–3 weeks | `1.1.0`        | TOC, anchors, code highlighting, Markdown                         |
+| Email preset               | +3–5 weeks | `1.2.0`        | Table layouts, inline CSS, compatibility lint, client-safe export |
+
+**MVP definition:** Week 9 beta (core + images + tables + layout) is the smallest version worth showing publicly.
+**v1.0 definition:** Week 20 with source mode, wrappers, plugin API, docs, accessibility and security hardened.
+**Email caveat:** the email preset runs on the same core but has its own schema and exporter; it is intentionally after v1.0 unless email is the launch priority.
+
+---
+
+## 13. Post-1.0 Roadmap (Not v1.0)
+
+- Collaboration with Yjs: shared editing, awareness cursors, offline.
+- Comments and track changes.
+- AI plugin with user-supplied provider (no bundled keys, no telemetry).
+- DOCX import/export.
+- Docs/wiki preset (Phase 9) with TOC, anchors, code highlighting and Markdown.
+- Email-builder preset (Phase 10) with table layout, inline CSS and compatibility lint.
+- LMS blocks: quiz, callout, video embed, completion tracking hooks.
+- Math (KaTeX), diagrams (Mermaid), footnotes, anchors.
+- Mentions, emoji, slash commands.
+- Find/replace, word count, autosave, character limit.
+- Svelte/Solid wrappers and React Native Web support.
+- Plugin marketplace (free/community first, no paid core).
+- Theme designer and visual spacing presets.
+- Server-side sanitize/serialize helpers.

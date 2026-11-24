@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Edit2 playground — an open-source, framework-agnostic rich text editor."
+    />
+    <title>Edit2 Playground</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Edit2 · Phase 0</p>
+        <h1>Tiny editor skeleton.<br />Serious foundations.</h1>
+        <p class="lede">
+          ProseMirror engine, clean HTML output, typed commands, sanitized content and a
+          framework-agnostic DOM layer.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="editor-title">
+        <div class="card-header">
+          <div>
+            <h2 id="editor-title">Playground</h2>
+            <p>Formatting, headings, lists, quotes, undo/redo.</p>
+          </div>
+          <div class="actions">
+            <button id="set-content" type="button">Set content</button>
+            <button id="toggle-readonly" type="button">Enable read-only</button>
+          </div>
+        </div>
+        <div id="editor"></div>
+      </section>
+
+      <section class="output-card" aria-labelledby="output-title">
+        <div class="output-header">
+          <h2 id="output-title">HTML output</h2>
+          <span class="badge">live</span>
+        </div>
+        <pre id="output" aria-live="polite"></pre>
+      </section>
+
+      <footer class="footer">
+        <span>MIT licensed</span>
+        <span>·</span>
+        <span>No telemetry</span>
+        <span>·</span>
+        <span>Your HTML, your storage</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

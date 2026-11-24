@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+
+test('renders initial content and clean HTML output', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('.e2-prosemirror h1')).toHaveText('Edit2');
+  await expect(page.locator('#output')).toContainText('<h1>Edit2</h1>');
+  await expect(page.locator('#output')).toContainText('<strong>CMS and admin panels</strong>');
+});
+
+test('edits content and formats it from the toolbar', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Hello Edit2');
+
+  await expect(page.locator('#output')).toContainText('<p>Hello Edit2</p>');
+
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.locator('button[data-command="bold"]').click();
+  await expect(page.locator('#output')).toContainText('<strong>Hello Edit2</strong>');
+
+  await page.locator('button[data-command="h2"]').click();
+  await expect(page.locator('.e2-prosemirror h2')).toHaveText('Hello Edit2');
+  await expect(page.locator('#output')).toContainText('<h2><strong>Hello Edit2</strong></h2>');
+});
+
+test('supports markdown-style input rules', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('## A heading');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('- first item');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('second item');
+
+  await expect(page.locator('.e2-prosemirror h2')).toHaveText('A heading');
+  await expect(page.locator('.e2-prosemirror li')).toHaveCount(2);
+});
+
+test('read-only mode blocks editing', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('#toggle-readonly').click();
+  await expect(page.locator('#toggle-readonly')).toHaveText('Enable editing');
+
+  const before = await page.locator('#output').textContent();
+  await page.locator('.e2-prosemirror').click();
+  await page.keyboard.type('should not appear');
+
+  await expect(page.locator('#output')).toHaveText(before ?? '');
+});

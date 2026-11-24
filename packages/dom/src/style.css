@@ -1,0 +1,240 @@
+@layer e2.tokens, e2.base, e2.components, e2.theme;
+
+@layer e2.tokens {
+  .e2-editor {
+    --e2-color-bg: #ffffff;
+    --e2-color-surface: #f8fafc;
+    --e2-color-text: #0f172a;
+    --e2-color-muted: #64748b;
+    --e2-color-border: #d8dee8;
+    --e2-color-primary: #2563eb;
+    --e2-color-primary-soft: #dbeafe;
+    --e2-radius-sm: 0.375rem;
+    --e2-radius-md: 0.625rem;
+    --e2-font-sans:
+      ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --e2-font-mono:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --e2-space-1: 0.25rem;
+    --e2-space-2: 0.5rem;
+    --e2-space-3: 0.75rem;
+    --e2-space-4: 1rem;
+    --e2-space-5: 1.5rem;
+  }
+
+  .e2-editor[data-theme="dark"] {
+    --e2-color-bg: #0f172a;
+    --e2-color-surface: #111c33;
+    --e2-color-text: #e2e8f0;
+    --e2-color-muted: #94a3b8;
+    --e2-color-border: #26354c;
+    --e2-color-primary: #60a5fa;
+    --e2-color-primary-soft: #1e3a5f;
+  }
+}
+
+@layer e2.base {
+  .e2-editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 16rem;
+    overflow: hidden;
+    color: var(--e2-color-text);
+    background: var(--e2-color-bg);
+    border: 1px solid var(--e2-color-border);
+    border-radius: var(--e2-radius-md);
+    font-family: var(--e2-font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .e2-editor:focus-within {
+    border-color: var(--e2-color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--e2-color-primary) 20%, transparent);
+  }
+
+  .e2-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: var(--e2-space-2);
+    background: var(--e2-color-surface);
+    border-bottom: 1px solid var(--e2-color-border);
+  }
+
+  .e2-toolbar-separator {
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 var(--e2-space-1);
+    background: var(--e2-color-border);
+  }
+
+  .e2-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 var(--e2-space-2);
+    color: var(--e2-color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+    border-radius: var(--e2-radius-sm);
+    cursor: pointer;
+  }
+
+  .e2-button:hover {
+    background: color-mix(in srgb, var(--e2-color-primary) 10%, transparent);
+  }
+
+  .e2-button[aria-pressed="true"] {
+    color: var(--e2-color-primary);
+    background: var(--e2-color-primary-soft);
+  }
+
+  .e2-button:focus-visible {
+    outline: 2px solid var(--e2-color-primary);
+    outline-offset: 1px;
+  }
+
+  .e2-button[data-command="bold"] {
+    font-weight: 800;
+  }
+
+  .e2-button[data-command="italic"] {
+    font-style: italic;
+  }
+
+  .e2-button[data-command="underline"] {
+    text-decoration: underline;
+  }
+
+  .e2-button[data-command="strike"] {
+    text-decoration: line-through;
+  }
+
+  .e2-content {
+    flex: 1;
+    overflow: auto;
+    padding: var(--e2-space-5);
+  }
+
+  .e2-content .e2-prosemirror {
+    min-height: 12rem;
+    outline: none;
+  }
+
+  .e2-content .e2-prosemirror > * + * {
+    margin-top: 0.75em;
+  }
+
+  .e2-content .e2-prosemirror p {
+    margin: 0;
+  }
+
+  .e2-content .e2-prosemirror h1,
+  .e2-content .e2-prosemirror h2,
+  .e2-content .e2-prosemirror h3,
+  .e2-content .e2-prosemirror h4,
+  .e2-content .e2-prosemirror h5,
+  .e2-content .e2-prosemirror h6 {
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .e2-content .e2-prosemirror h1 {
+    font-size: 2rem;
+  }
+
+  .e2-content .e2-prosemirror h2 {
+    font-size: 1.5rem;
+  }
+
+  .e2-content .e2-prosemirror h3 {
+    font-size: 1.25rem;
+  }
+
+  .e2-content .e2-prosemirror blockquote {
+    margin: 0;
+    padding-left: var(--e2-space-4);
+    color: var(--e2-color-muted);
+    border-left: 3px solid var(--e2-color-border);
+  }
+
+  .e2-content .e2-prosemirror pre {
+    overflow: auto;
+    padding: var(--e2-space-3) var(--e2-space-4);
+    color: #e2e8f0;
+    background: #111827;
+    border-radius: var(--e2-radius-sm);
+    font-family: var(--e2-font-mono);
+    font-size: 0.875rem;
+  }
+
+  .e2-content .e2-prosemirror code {
+    padding: 0.125em 0.3em;
+    background: color-mix(in srgb, var(--e2-color-text) 8%, transparent);
+    border-radius: 0.25rem;
+    font-family: var(--e2-font-mono);
+    font-size: 0.9em;
+  }
+
+  .e2-content .e2-prosemirror pre code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+  }
+
+  .e2-content .e2-prosemirror ul,
+  .e2-content .e2-prosemirror ol {
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+
+  .e2-content .e2-prosemirror hr {
+    height: 1px;
+    margin: var(--e2-space-5) 0;
+    background: var(--e2-color-border);
+    border: 0;
+  }
+
+  .e2-content .e2-prosemirror a {
+    color: var(--e2-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .e2-content .e2-prosemirror .e2-is-empty {
+    position: relative;
+  }
+
+  .e2-content .e2-prosemirror .e2-is-empty::before {
+    position: absolute;
+    color: var(--e2-color-muted);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+
+  .e2-content .e2-prosemirror ::selection {
+    background: var(--e2-color-primary-soft);
+  }
+}
+
+@layer e2.theme {
+  @media (prefers-color-scheme: dark) {
+    .e2-editor[data-theme="auto"] {
+      --e2-color-bg: #0f172a;
+      --e2-color-surface: #111c33;
+      --e2-color-text: #e2e8f0;
+      --e2-color-muted: #94a3b8;
+      --e2-color-border: #26354c;
+      --e2-color-primary: #60a5fa;
+      --e2-color-primary-soft: #1e3a5f;
+    }
+  }
+}
