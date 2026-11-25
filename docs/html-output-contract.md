@@ -20,17 +20,18 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 
 ### Blocks
 
-| Node            | Output                                                        |
-| --------------- | ------------------------------------------------------------- |
-| Paragraph       | `<p>…</p>`                                                    |
-| Heading 1–6     | `<h1>…</h1>` … `<h6>…</h6>`                                   |
-| Blockquote      | `<blockquote><p>…</p></blockquote>`                           |
-| Code block      | `<pre><code>…</code></pre>`                                   |
-| Horizontal rule | `<hr>`                                                        |
-| Hard break      | `<br>`                                                        |
-| Bullet list     | `<ul><li><p>…</p></li></ul>`                                  |
-| Ordered list    | `<ol><li><p>…</p></li></ol>`, with `start` when ≠ 1           |
-| Table           | `<table><tbody><tr><th>…</th><td>…</td></tr></tbody></table>` |
+| Node            | Output                                                                        |
+| --------------- | ----------------------------------------------------------------------------- |
+| Paragraph       | `<p>…</p>`                                                                    |
+| Heading 1–6     | `<h1>…</h1>` … `<h6>…</h6>`                                                   |
+| Blockquote      | `<blockquote><p>…</p></blockquote>`                                           |
+| Code block      | `<pre><code>…</code></pre>`                                                   |
+| Horizontal rule | `<hr>`                                                                        |
+| Hard break      | `<br>`                                                                        |
+| Bullet list     | `<ul><li><p>…</p></li></ul>`                                                  |
+| Ordered list    | `<ol><li><p>…</p></li></ol>`, with `start` when ≠ 1                           |
+| Task list       | `<ul data-e2-task-list="true"><li data-e2-checked="false"><p>…</p></li></ul>` |
+| Table           | `<table><tbody><tr><th>…</th><td>…</td></tr></tbody></table>`                 |
 
 Tables keep `colspan`, `rowspan` and `data-colwidth` on cells. Header cells are `<th>`, body cells
 are `<td>`.
@@ -39,19 +40,30 @@ Paragraphs and headings may carry `data-e2-spacing="none|xs|sm|md|lg|xl"`. The a
 storage format for the spacing token; the visual scale comes from the stylesheet and its container
 queries, not from inline CSS.
 
+Paragraphs and headings may also carry `data-e2-align="left|center|right|justify"`. Task items carry
+`data-e2-checked="true|false"`; the checkbox itself is editor chrome and is not serialized.
+
 ### Marks
 
-| Mark          | Output         |
-| ------------- | -------------- |
-| Bold          | `<strong>`     |
-| Italic        | `<em>`         |
-| Underline     | `<u>`          |
-| Strikethrough | `<s>`          |
-| Inline code   | `<code>`       |
-| Link          | `<a href="…">` |
+| Mark          | Output                           |
+| ------------- | -------------------------------- |
+| Bold          | `<strong>`                       |
+| Italic        | `<em>`                           |
+| Underline     | `<u>`                            |
+| Strikethrough | `<s>`                            |
+| Inline code   | `<code>`                         |
+| Superscript   | `<sup>`                          |
+| Subscript     | `<sub>`                          |
+| Text color    | `<span data-e2-color="red">`     |
+| Highlight     | `<span data-e2-highlight="red">` |
+| Link          | `<a href="…">`                   |
 
-Links may also carry `title`, `target` and `rel`. The editor validates `href` but does not add
-`rel="noopener noreferrer"`; set it in your renderer or when creating links.
+Color tokens are `red`, `orange`, `yellow`, `green`, `blue`, `purple` and `gray`. The stylesheet maps
+tokens to theme-aware values; no inline `style` is emitted.
+
+Links may also carry `title`, `target` and `rel`. The link dialog adds `rel="noopener noreferrer"`
+when "open in a new tab" is selected. The schema validates `href` but does not add `rel` to links
+created directly through `setLink()`; set it yourself for new-tab links created in host code.
 
 ### Images
 
@@ -68,10 +80,11 @@ Links may also carry `title`, `target` and `rel`. The editor validates `href` bu
 `parseHtml()` and `setHTML()` pass input through DOMPurify with an allowlist before parsing:
 
 - **Elements:** `p`, `h1`–`h6`, `strong`, `b`, `em`, `i`, `u`, `s`, `strike`, `del`, `code`, `pre`,
-  `a`, `blockquote`, `hr`, `br`, `img`, `ul`, `ol`, `li`, `table`, `caption`, `thead`, `tbody`,
-  `tfoot`, `tr`, `td`, `th`, `colgroup`, `col`.
+  `span`, `sup`, `sub`, `a`, `blockquote`, `hr`, `br`, `img`, `ul`, `ol`, `li`, `table`, `caption`,
+  `thead`, `tbody`, `tfoot`, `tr`, `td`, `th`, `colgroup`, `col`.
 - **Attributes:** `href`, `title`, `target`, `rel`, `src`, `alt`, `width`, `height`, `colspan`,
-  `rowspan`, `span`, `start`, `data-colwidth`, `data-e2-spacing`.
+  `rowspan`, `span`, `start`, `data-colwidth`, `data-e2-spacing`, `data-e2-align`, `data-e2-color`,
+  `data-e2-highlight`, `data-e2-task-list`, `data-e2-checked`.
 - ARIA and generic `data-*` attributes are stripped. Add them again in your own render layer if your
   design system needs them.
 
@@ -89,21 +102,31 @@ map to marks; everything else is dropped. Pasted URLs still go through the same 
 Image data URLs are limited to `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` and `svg+xml`.
 `javascript:`, `vbscript:` and non-image `data:` URLs are rejected.
 
+## Forms
+
+`<edit2-editor>` is form-associated. It submits its HTML under `name`, restores the initial value on
+form reset, and becomes read-only when the field or form is disabled. With `required`, an empty value
+reports `valueMissing` through `ElementInternals` so native constraint validation blocks submission.
+
 ## Events
 
 Callbacks passed to `createEditor()` and custom events use the same payloads.
 
-| Event / callback           | Where                   | `detail` / argument                                     |
-| -------------------------- | ----------------------- | ------------------------------------------------------- |
-| `onReady(editor)`          | `createEditor()` option | The `Edit2Editor` instance                              |
-| `edit2:ready`              | `<edit2-editor>`        | `{ editor }`                                            |
-| `onChange({ html, json })` | `createEditor()` option | Serialized HTML and the ProseMirror JSON document       |
-| `edit2:change`             | `<edit2-editor>`        | `{ html, json }`                                        |
-| `onError(error)`           | `createEditor()` option | `Edit2Error` with a `code` and a human-readable message |
-| `edit2:upload-start`       | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
-| `edit2:upload-progress`    | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`            |
-| `edit2:upload-success`     | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
-| `edit2:upload-error`       | `editor.root`, bubbles  | `{ file, uploadId, error }`                             |
+| Event / callback                   | Where                   | `detail` / argument                                     |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------- |
+| `onReady(editor)`                  | `createEditor()` option | The `Edit2Editor` instance                              |
+| `edit2:ready`                      | `<edit2-editor>`        | `{ editor }`                                            |
+| `onChange({ html, json })`         | `createEditor()` option | Serialized HTML and the ProseMirror JSON document       |
+| `edit2:change`                     | `<edit2-editor>`        | `{ html, json }`                                        |
+| `onSelection({ from, to, empty })` | `createEditor()` option | Current selection offsets                               |
+| `edit2:selection`                  | `<edit2-editor>`        | `{ from, to, empty }`                                   |
+| `onFocus()` / `onBlur()`           | `createEditor()` option | Called when the editable surface gains or loses focus   |
+| `edit2:focus` / `edit2:blur`       | `<edit2-editor>`        | No detail                                               |
+| `onError(error)`                   | `createEditor()` option | `Edit2Error` with a `code` and a human-readable message |
+| `edit2:upload-start`               | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
+| `edit2:upload-progress`            | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`            |
+| `edit2:upload-success`             | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
+| `edit2:upload-error`               | `editor.root`, bubbles  | `{ file, uploadId, error }`                             |
 
 - DOM events use the `edit2:` prefix, bubble and are `composed: true`, so they cross shadow roots.
 - `uploadId` is stable for one file from start to success or error. Use it to correlate concurrent

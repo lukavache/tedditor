@@ -25,6 +25,8 @@ import {
   toggleBulletList,
   toggleItalic,
   toggleOrderedList,
+  toggleSubscript,
+  toggleSuperscript,
   toggleUnderline,
   undoCommand,
 } from './commands';
@@ -93,6 +95,8 @@ function buildKeymap() {
     'Mod-Shift-8': toggleBulletList,
     'Mod-Shift-7': toggleOrderedList,
     'Mod-Shift-9': toggleBlockquote,
+    'Mod-Shift-.': toggleSuperscript,
+    'Mod-Shift-,': toggleSubscript,
     'Shift-Enter': insertHardBreak,
     Enter: splitListItemCommand,
     Tab: sinkListItemCommand,

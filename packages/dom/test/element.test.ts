@@ -1,3 +1,4 @@
+import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineEdit2Element, type Edit2EditorElement } from '../src';
 
@@ -114,6 +115,40 @@ describe('edit2-editor element', () => {
     element.formResetCallback();
 
     expect(element.value).toBe('<p>Original</p>');
+  });
+
+  it('exposes the required state', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    document.body.append(element);
+
+    expect(element.required).toBe(false);
+    element.required = true;
+    expect(element.required).toBe(true);
+
+    element.required = false;
+    expect(element.hasAttribute('required')).toBe(false);
+  });
+
+  it('re-emits selection changes', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.innerHTML = '<p>Select me</p>';
+    const selections: unknown[] = [];
+    element.addEventListener('edit2:selection', (event) => {
+      selections.push((event as CustomEvent).detail);
+    });
+    document.body.append(element);
+
+    const editor = element.getEditor();
+    if (!editor) throw new Error('Editor did not mount.');
+    const { state } = editor.view;
+    editor.view.dispatch(
+      state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
+    );
+
+    expect(selections).toHaveLength(1);
+    expect(selections[0]).toMatchObject({ from: 1, empty: false });
   });
 
   it('forwards a file manager to the mounted editor', async () => {

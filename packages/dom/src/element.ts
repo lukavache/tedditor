@@ -11,6 +11,7 @@ const OBSERVED_ATTRIBUTES = [
   'theme',
   'readonly',
   'disabled',
+  'required',
   'aria-label',
   'source-mode',
   'name',
@@ -21,14 +22,33 @@ function parseToolbar(value: string | null): Edit2Config['toolbar'] {
   if (value === 'minimal') return 'minimal';
   if (value === 'none' || value === 'false') return false;
 
-  return value
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item): item is ToolbarItem => item.length > 0);
+  const items: ToolbarItem[] = [];
+
+  for (const raw of value.split(',')) {
+    const item = raw.trim();
+    if (!item) continue;
+
+    if (item === 'align' || item === 'color' || item === 'highlight') {
+      items.push({ type: 'select', name: item });
+    } else {
+      items.push(item as ToolbarItem);
+    }
+  }
+
+  return items;
 }
 
 function parseTheme(value: string | null): Theme {
   return value === 'dark' || value === 'auto' ? value : 'light';
+}
+
+/** Content is empty when it has no text and no embedded media or rules. */
+function isBlankHtml(html: string): boolean {
+  if (!html.trim()) return true;
+
+  const container = document.createElement('div');
+  container.innerHTML = html;
+  return !container.textContent?.trim() && !container.querySelector('img, hr, table');
 }
 
 /**
@@ -92,6 +112,14 @@ export class Edit2EditorElement extends HTMLElementBase {
     this.toggleAttribute('readonly', value);
   }
 
+  get required(): boolean {
+    return this.hasAttribute('required');
+  }
+
+  set required(value: boolean) {
+    this.toggleAttribute('required', value);
+  }
+
   getEditor(): Edit2Editor | null {
     return this.editor;
   }
@@ -144,6 +172,9 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'disabled':
         this.editor?.setReadOnly(this.readOnly);
         break;
+      case 'required':
+        this.syncFormValue(this.value);
+        break;
       case 'placeholder':
       case 'toolbar':
       case 'theme':
@@ -187,6 +218,9 @@ export class Edit2EditorElement extends HTMLElementBase {
         sourceMode: this.getAttribute('source-mode') !== 'false',
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
+        onSelection: (selection) => this.emit('edit2:selection', selection),
+        onFocus: () => this.emit('edit2:focus'),
+        onBlur: () => this.emit('edit2:blur'),
         onReady: (editor) => {
           this.syncFormValue(editor.getHTML());
           this.dispatchEvent(
@@ -225,19 +259,26 @@ export class Edit2EditorElement extends HTMLElementBase {
   private handleChange(html: string): void {
     this.lastValue = html;
     this.syncFormValue(html);
+    this.emit('edit2:change', { html, json: this.editor?.getJSON() });
+  }
 
-    this.dispatchEvent(
-      new CustomEvent('edit2:change', {
-        detail: { html, json: this.editor?.getJSON() },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+  private emit(name: string, detail?: unknown): void {
+    this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
   private syncFormValue(value: string): void {
-    if (this.internals && typeof this.internals.setFormValue === 'function') {
+    if (!this.internals) return;
+
+    if (typeof this.internals.setFormValue === 'function') {
       this.internals.setFormValue(value);
+    }
+
+    if (typeof this.internals.setValidity !== 'function') return;
+
+    if (this.required && isBlankHtml(value)) {
+      this.internals.setValidity({ valueMissing: true }, 'Please fill out this field.');
+    } else {
+      this.internals.setValidity({});
     }
   }
 }

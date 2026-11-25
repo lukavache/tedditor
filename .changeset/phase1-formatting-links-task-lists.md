@@ -1,0 +1,36 @@
+---
+
+"@edit2/core": minor
+"@edit2/dom": minor
+"edit2": minor
+---
+
+Add Phase 1 formatting, link and form features.
+
+Marks: superscript and subscript nodes, a named text-color palette and a named highlight palette,
+all serialized as semantic tags or `data-e2-color`/`data-e2-highlight` attributes with theme-aware
+stylesheet tokens.
+
+Blocks: horizontal alignment (`left`, `center`, `right`, `justify`) serialized as `data-e2-align`,
+and task lists with checked state stored as `data-e2-checked`. Task items render a native checkbox
+node view and participate in list keyboard handling.
+
+Commands and API: `setAlignment`/`getAlignment`, `setTextColor`/`getTextColor`,
+`setHighlight`/`getHighlight`, `setLink`/`removeLink`/`getLink`, `toggleTaskList` and
+`clearFormatting`. The editor exposes matching `setColor`, `getColor`, `setHighlight`,
+`getHighlight`, `setLink`, `removeLink`, `getLink`, `toggleTaskList`, `clearFormatting` and
+`openLinkDialog` methods.
+
+Toolbar: link, superscript, subscript, task list and clear-formatting buttons, plus alignment,
+text-color and highlight selects. Selects can be configured with the `align`, `color` and `highlight`
+tokens in a toolbar array or comma-separated `toolbar` attribute.
+
+Links: a non-modal dialog with URL validation, optional text/title fields, new-tab handling with
+`rel="noopener noreferrer"`, inline error messages, Escape/outside-click closing and a remove action.
+
+Forms and events: `<edit2-editor>` gains `required` constraint validation through `ElementInternals`
+and re-emits `edit2:selection`, `edit2:focus` and `edit2:blur`. `createEditor()` gains `onSelection`,
+`onFocus` and `onBlur` callbacks.
+
+Sanitizer: the allowlist now covers `span`, `sup`, `sub`, `data-e2-align`, `data-e2-color`,
+`data-e2-highlight`, `data-e2-task-list` and `data-e2-checked`.

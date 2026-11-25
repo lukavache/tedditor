@@ -1,10 +1,15 @@
 import {
+  type AlignmentValue,
   type ChangePayload,
+  type ColorValue,
   commands,
   createEditorState,
   type Edit2Error,
   type ImageOptions,
   type InsertTableOptions,
+  isSafeUrl,
+  type LinkAttrs,
+  type LinkOptions,
   parseHtml,
   type SpacingValue,
   serializeHtml,
@@ -30,7 +35,9 @@ import {
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createImageNodeView } from './image-view';
+import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
+import { createTaskItemNodeView } from './task-item-view';
 import {
   createToolbar,
   type Toolbar,
@@ -38,6 +45,12 @@ import {
   type ToolbarItem,
   toolbarPresets,
 } from './toolbar';
+
+export interface Edit2SelectionInfo {
+  from: number;
+  to: number;
+  empty: boolean;
+}
 
 export interface Edit2Config {
   target: Element | string;
@@ -54,6 +67,9 @@ export interface Edit2Config {
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
   fileManager?: FileManagerAdapter;
   onChange?: (payload: ChangePayload) => void;
+  onSelection?: (selection: Edit2SelectionInfo) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
   onReady?: (editor: Edit2Editor) => void;
   onError?: (error: Edit2Error) => void;
 }
@@ -116,6 +132,7 @@ export class Edit2Editor {
   private sourceEditor: SourceEditor | null = null;
   private sourcePending = false;
   private draggedImage: { pos: number } | null = null;
+  private linkDialog: LinkDialogHandle | null = null;
   private destroyed = false;
 
   constructor(config: Edit2Config) {
@@ -159,6 +176,14 @@ export class Edit2Editor {
       handleDOMEvents: {
         drop: this.handleDrop,
         paste: this.handlePaste,
+        focus: () => {
+          this.options.onFocus?.();
+          return false;
+        },
+        blur: () => {
+          this.options.onBlur?.();
+          return false;
+        },
       },
       nodeViews: {
         image: (node, editorView, getPos) =>
@@ -170,6 +195,7 @@ export class Edit2Editor {
               this.draggedImage = null;
             },
           }),
+        task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
       },
       attributes: {
         class: 'e2-prosemirror ProseMirror',
@@ -236,6 +262,120 @@ export class Edit2Editor {
 
   getSpacing(): SpacingValue | null {
     return commands.getSpacing(this.view.state);
+  }
+
+  /** Sets horizontal alignment on the selected blocks, or `null` to reset. */
+  setAlignment(alignment: AlignmentValue | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setAlignment(alignment)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getAlignment(): AlignmentValue | null {
+    return commands.getAlignment(this.view.state);
+  }
+
+  /** Applies a named text color, or removes it when passed `null`. */
+  setColor(color: ColorValue | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setTextColor(color)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getColor(): ColorValue | null {
+    return commands.getTextColor(this.view.state);
+  }
+
+  /** Applies a named highlight color, or removes it when passed `null`. */
+  setHighlight(color: ColorValue | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setHighlight(color)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getHighlight(): ColorValue | null {
+    return commands.getHighlight(this.view.state);
+  }
+
+  /** Adds or replaces a link on the selection. Unsafe URLs are rejected. */
+  setLink(options: LinkOptions): boolean {
+    const { state, view } = this;
+    const handled = commands.setLink(options)(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  removeLink(): boolean {
+    const { state, view } = this;
+    const handled = commands.removeLink(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getLink(): LinkAttrs | null {
+    return commands.getLink(this.view.state);
+  }
+
+  /** Opens the non-modal link editor for the current selection. */
+  openLinkDialog(): void {
+    if (this.readOnly || this.isSourceMode) return;
+
+    this.linkDialog?.destroy();
+
+    const { state } = this.view;
+    const { from, to, empty } = state.selection;
+    const selectionText = empty ? '' : state.doc.textBetween(from, to, ' ');
+
+    this.linkDialog = createLinkDialog(this.root, {
+      initial: commands.getLink(state),
+      selectionText,
+      hasSelection: !empty,
+      onApply: (values) => {
+        if (!isSafeUrl(values.href)) {
+          return 'Enter a valid http(s), mailto: or tel: URL.';
+        }
+
+        const target = values.target ? '_blank' : null;
+        const handled = commands.setLink({
+          href: values.href,
+          title: values.title || null,
+          target,
+          rel: target ? 'noopener noreferrer' : null,
+          text: values.text || null,
+        })(this.view.state, this.view.dispatch, this.view);
+
+        if (!handled) return 'This link could not be applied here.';
+        this.view.focus();
+        return null;
+      },
+      onRemove: () => this.removeLink(),
+    });
+
+    this.linkDialog.open();
+  }
+
+  /** Turns the selection into a task list, or removes an existing task list. */
+  toggleTaskList(): boolean {
+    const { state, view } = this;
+    const handled = commands.toggleTaskList(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  clearFormatting(): boolean {
+    const { state, view } = this;
+    const handled = commands.clearFormatting(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Returns the current selection as serializable offsets. */
+  getSelection(): Edit2SelectionInfo {
+    const { from, to, empty } = this.view.state.selection;
+    return { from, to, empty };
   }
 
   insertTable(options?: InsertTableOptions): boolean {
@@ -415,12 +555,14 @@ export class Edit2Editor {
 
   run(command: ToolbarCommand): boolean {
     const handled = this.execute(command);
-    this.focus();
+    if (command !== 'link') this.focus();
     return handled;
   }
 
   destroy(): void {
     this.destroyed = true;
+    this.linkDialog?.destroy();
+    this.linkDialog = null;
     this.sourceEditor?.destroy();
     this.sourceContainer?.remove();
     this.sourceEditor = null;
@@ -541,6 +683,7 @@ export class Edit2Editor {
   };
 
   private dispatchTransaction = (transaction: Transaction) => {
+    const previousSelection = this.view.state.selection;
     const state = this.view.state.apply(transaction);
     this.view.updateState(state);
     this.toolbar?.update(this.isSourceMode);
@@ -549,6 +692,14 @@ export class Edit2Editor {
       this.options.onChange?.({
         html: this.getHTML(),
         json: this.getJSON(),
+      });
+    }
+
+    if (!state.selection.eq(previousSelection)) {
+      this.options.onSelection?.({
+        from: state.selection.from,
+        to: state.selection.to,
+        empty: state.selection.empty,
       });
     }
   };
@@ -571,6 +722,15 @@ export class Edit2Editor {
         return commands.toggleStrikethrough(state, dispatch, view);
       case 'code':
         return commands.toggleCode(state, dispatch, view);
+      case 'superscript':
+        return commands.toggleSuperscript(state, dispatch, view);
+      case 'subscript':
+        return commands.toggleSubscript(state, dispatch, view);
+      case 'link':
+        this.openLinkDialog();
+        return true;
+      case 'clearFormatting':
+        return commands.clearFormatting(state, dispatch, view);
       case 'paragraph':
         return commands.setParagraph(state, dispatch, view);
       case 'h1':
@@ -583,6 +743,8 @@ export class Edit2Editor {
         return commands.toggleBulletList(state, dispatch, view);
       case 'orderedList':
         return commands.toggleOrderedList(state, dispatch, view);
+      case 'taskList':
+        return commands.toggleTaskList(state, dispatch, view);
       case 'blockquote':
         return commands.toggleBlockquote(state, dispatch, view);
       case 'image':

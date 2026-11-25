@@ -32,6 +32,11 @@ const editor = createEditor({
 editor.getHTML();
 editor.setHTML('<p>Replaced content</p>');
 editor.setReadOnly(true);
+editor.setAlignment('center'); // left | center | right | justify | null
+editor.setColor('red'); // named palette, null removes
+editor.setHighlight('yellow');
+editor.toggleTaskList();
+editor.openLinkDialog();
 editor.destroy();
 ```
 
@@ -60,13 +65,17 @@ element.addEventListener('edit2:change', (event) => {
   console.log(event.detail.html);
 });
 
+element.addEventListener('edit2:selection', (event) => {
+  console.log(event.detail.from, event.detail.to);
+});
+
 element.value = '<p>Updated</p>';
 element.readOnly = true;
 ```
 
 Supported attributes: `value`, `name`, `placeholder`, `toolbar` (`full`, `minimal`, `none` or a
-comma-separated list), `theme` (`light`, `dark`, `auto`), `readonly`, `disabled`, `source-mode`
-(`false` disables it) and `aria-label`.
+comma-separated list), `theme` (`light`, `dark`, `auto`), `readonly`, `disabled`, `required`,
+`source-mode` (`false` disables it) and `aria-label`.
 
 ## React
 

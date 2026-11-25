@@ -697,48 +697,56 @@ domain; that needs the maintainer's accounts. Everything else is ready for Phase
 
 **Goal:** A genuinely usable editor with a stable API, toolbar and clean output.
 
+**Progress (2026-11-25):** the formatting slice landed: superscript/subscript, task lists, alignment,
+text color/highlight, clear formatting, the link dialog, required form support and public
+selection/focus/blur events, with unit and Playwright coverage. Remaining Phase 1 items are below.
+
 **Core (`@edit2/core`)**
 
 - [ ] Schema builder from plugins; base schema for paragraphs, headings, lists, links, marks.
 - [ ] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`).
-- [ ] History/undo-redo with sensible grouping.
-- [ ] Keyboard shortcuts and configurable keymap.
+- [x] History/undo-redo with sensible grouping.
+- [x] Keyboard shortcuts and configurable keymap.
 - [ ] Input rules (markdown-style shortcuts) and paste rules.
-- [ ] HTML serializer/parser with deterministic output.
-- [ ] Sanitizer with allowlist and URL protocol checks.
+- [x] HTML serializer/parser with deterministic output.
+- [x] Sanitizer with allowlist and URL protocol checks.
 - [ ] Typed event emitter (`ready`, `change`, `selection`, `focus`, `blur`, `error`).
 - [ ] Options merge/validation and plugin registry.
 
 **Features**
 
-- [ ] Marks: bold, italic, underline, strikethrough, inline code, superscript, subscript.
-- [ ] Blocks: paragraph, H1–H6, blockquote, code block, horizontal rule.
-- [ ] Lists: bullet, ordered, task list.
-- [ ] Alignment: left, center, right, justify.
-- [ ] Links: insert/edit/remove, autolink, target/rel handling, validation.
-- [ ] Text color and highlight (basic palette).
-- [ ] Clear formatting, select all, paste as plain text, drop handling.
-- [ ] Placeholder, read-only, autofocus.
-- [ ] Hidden input for form submission; `required` support.
+- [x] Marks: bold, italic, underline, strikethrough, inline code, superscript, subscript.
+- [x] Blocks: paragraph, H1–H6, blockquote, code block, horizontal rule.
+- [x] Lists: bullet, ordered, task list.
+- [x] Alignment: left, center, right, justify.
+- [ ] Links: insert/edit/remove, autolink, target/rel handling, validation. (Dialog, editing,
+      removal, new-tab `rel` and validation are done; autolink is pending.)
+- [x] Text color and highlight (basic palette).
+- [ ] Clear formatting, select all, paste as plain text, drop handling. (Clear formatting, select all
+      and image drops are done; plain-text paste mode is pending.)
+- [x] Placeholder, read-only, autofocus.
+- [x] Hidden input for form submission; `required` support. (`required` uses `ElementInternals`.)
 
 **DOM/UI (`@edit2/dom`)**
 
-- [ ] Mount/unmount lifecycle and multiple instances per page.
-- [ ] Toolbar renderer with groups, separators, dropdowns and overflow menu.
-- [ ] Toggle/button state via selector-based subscriptions (no per-keystroke re-render).
+- [x] Mount/unmount lifecycle and multiple instances per page.
+- [ ] Toolbar renderer with groups, separators, dropdowns and overflow menu. (Groups, separators and
+      select dropdowns are done; overflow menu is pending.)
+- [x] Toggle/button state via selector-based subscriptions (no per-keystroke re-render).
 - [ ] Bubble menu for text selection.
-- [ ] Link dialog with keyboard and focus management.
-- [ ] Tooltips, roving tabindex, ARIA toolbar semantics.
-- [ ] Base light/dark theme and tokens.
+- [x] Link dialog with keyboard and focus management.
+- [ ] Tooltips, roving tabindex, ARIA toolbar semantics. (Labels and pressed/disabled state are done;
+      roving tabindex is pending.)
+- [x] Base light/dark theme and tokens.
 - [ ] Responsive toolbar via `ResizeObserver`.
 
 **Quality**
 
-- [ ] Unit tests for commands, serializer, sanitizer and schema.
-- [ ] Playwright smoke suite in Chromium/Firefox/WebKit.
+- [x] Unit tests for commands, serializer, sanitizer and schema.
+- [x] Playwright smoke suite in Chromium/Firefox/WebKit.
 - [ ] Paste fixture corpus v1 (plain text, HTML, Word, Google Docs).
-- [ ] Bundle budget enforced in CI.
-- [ ] Vanilla example and docs quick start.
+- [x] Bundle budget enforced in CI.
+- [x] Vanilla example and docs quick start.
 
 **Deliverables:** `edit2@0.1.0-alpha` (core + dom + basic preset).
 

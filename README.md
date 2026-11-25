@@ -2,7 +2,7 @@
 
 Open-source, framework-agnostic rich text editor for CMS and admin panels.
 
-> **Status:** Phase 0 — walking skeleton. The API is not stable yet.
+> **Status:** Phase 1 — core MVP in progress. The API is not stable yet.
 
 Edit2 is built on ProseMirror and aims to make the hard parts of a production editor
 first-class:
@@ -28,8 +28,10 @@ Open the playground at http://localhost:5173.
 The current skeleton supports:
 
 - Paragraphs and headings
-- Bold, italic, underline, strikethrough and inline code
-- Bullet and ordered lists
+- Bold, italic, underline, strikethrough, inline code, superscript and subscript
+- Bullet, ordered and task lists
+- Text color, highlight, alignment and clear formatting
+- Links: insert, edit and remove with URL validation and new-tab `rel` handling
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
 - Images: insert from a file picker, drag-drop or paste, with upload progress, a local preview,
@@ -53,6 +55,9 @@ const editor = createEditor({
 
 editor.insertTable({ rows: 3, cols: 3 });
 editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
+editor.setAlignment('center'); // left | center | right | justify | null
+editor.setColor('red'); // red | orange | yellow | green | blue | purple | gray | null
+editor.openLinkDialog(); // insert, edit or remove a link
 await editor.toggleSourceMode(); // CodeMirror loads on demand
 ```
 
@@ -120,7 +125,9 @@ defineEdit2Element();
 ```
 
 The element submits its HTML through native form data, restores initial content on reset and turns
-read-only when the field is disabled.
+read-only when the field is disabled. Add `required` to integrate with native constraint validation.
+The `toolbar` attribute accepts `full`, `minimal`, `none` or a comma-separated list of commands and
+select tokens (`bold,italic,|,link,align,color,highlight`).
 
 ### React
 

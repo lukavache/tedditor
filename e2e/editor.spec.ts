@@ -68,6 +68,65 @@ test('supports markdown-style input rules', async ({ page }) => {
   await expect(page.locator('.e2-prosemirror li')).toHaveCount(2);
 });
 
+test('inserts and removes a link with the link dialog', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Link me');
+  await page.keyboard.press('ControlOrMeta+A');
+
+  await page.locator('button[data-command="link"]').click();
+  await page.locator('.e2-link-dialog input[name="href"]').fill('https://example.com/docs');
+  await page.locator('.e2-link-dialog button[type="submit"]').click();
+
+  await expect(page.locator('#output')).toContainText(
+    '<a href="https://example.com/docs">Link me</a>',
+  );
+
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.locator('button[data-command="link"]').click();
+  await page.locator('.e2-link-dialog button[data-action="remove"]').click();
+
+  await expect(page.locator('#output')).toContainText('<p>Link me</p>');
+});
+
+test('creates and checks a task list', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Ship Phase 1');
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.locator('button[data-command="taskList"]').click();
+
+  const checkbox = page.locator('.e2-task-item input[type="checkbox"]');
+  await expect(checkbox).toBeVisible();
+  await expect(page.locator('#output')).toContainText('data-e2-task-list="true"');
+
+  await checkbox.click();
+
+  await expect(page.locator('#output')).toContainText('data-e2-checked="true"');
+});
+
+test('applies alignment and text color from toolbar selects', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Styled text');
+  await page.keyboard.press('ControlOrMeta+A');
+
+  await page.selectOption('select[data-select="align"]', 'center');
+  await expect(page.locator('#output')).toContainText('data-e2-align="center"');
+
+  await page.selectOption('select[data-select="color"]', 'red');
+  await expect(page.locator('#output')).toContainText('data-e2-color="red"');
+});
+
 test('read-only mode blocks editing', async ({ page }) => {
   await page.goto('/');
 

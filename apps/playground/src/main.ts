@@ -36,8 +36,14 @@ const editor = createEditor({
   content: `
     <h1>Edit2</h1>
     <p>An open-source, framework-agnostic editor for <strong>CMS and admin panels</strong>.</p>
-    <p>Try <em>formatting</em>, headings, lists, quotes, images, undo/redo, and inspect the HTML output below.</p>
-    <h2 data-e2-spacing="lg">Tables and spacing</h2>
+    <p>Try <em>formatting</em>, <a href="https://example.com">links</a>, headings, lists, quotes, images and undo/redo, then inspect the HTML output below.</p>
+    <p data-e2-align="center"><span data-e2-color="blue">Centered, colored text</span> with <span data-e2-highlight="yellow">a highlight</span> and H<sub>2</sub>O / E = mc<sup>2</sup>.</p>
+    <h2 data-e2-spacing="lg">Task list and tables</h2>
+    <ul data-e2-task-list="true">
+      <li data-e2-checked="true"><p>Link dialog</p></li>
+      <li data-e2-checked="false"><p>Task lists</p></li>
+      <li data-e2-checked="false"><p>Alignment, color and highlight</p></li>
+    </ul>
     <table>
       <tbody>
         <tr>
@@ -46,15 +52,15 @@ const editor = createEditor({
         </tr>
         <tr>
           <td><p>Tables</p></td>
-          <td><p>Spike</p></td>
+          <td><p>Working</p></td>
         </tr>
         <tr>
           <td><p>Spacing tokens</p></td>
-          <td><p>Spike</p></td>
+          <td><p>Working</p></td>
         </tr>
         <tr>
           <td><p>Images + file manager</p></td>
-          <td><p>Spike</p></td>
+          <td><p>Working</p></td>
         </tr>
       </tbody>
     </table>

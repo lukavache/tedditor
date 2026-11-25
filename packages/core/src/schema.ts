@@ -48,6 +48,30 @@ export function isSpacingValue(value: unknown): value is SpacingValue {
 /** Attribute name used in serialized HTML so spacing survives a round-trip. */
 export const SPACING_ATTR = 'data-e2-spacing';
 
+/** Horizontal alignment tokens for paragraphs and headings. */
+export const ALIGNMENT_VALUES = ['left', 'center', 'right', 'justify'] as const;
+
+export type AlignmentValue = (typeof ALIGNMENT_VALUES)[number];
+
+export function isAlignmentValue(value: unknown): value is AlignmentValue {
+  return typeof value === 'string' && (ALIGNMENT_VALUES as readonly string[]).includes(value);
+}
+
+/** Attribute name used in serialized HTML so alignment survives a round-trip. */
+export const ALIGNMENT_ATTR = 'data-e2-align';
+
+/** Named colors for the text color and highlight marks. The stylesheet owns the actual values. */
+export const COLOR_VALUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'] as const;
+
+export type ColorValue = (typeof COLOR_VALUES)[number];
+
+export function isColorValue(value: unknown): value is ColorValue {
+  return typeof value === 'string' && (COLOR_VALUES as readonly string[]).includes(value);
+}
+
+export const COLOR_ATTR = 'data-e2-color';
+export const HIGHLIGHT_ATTR = 'data-e2-highlight';
+
 const spacingAttr = {
   default: null,
   validate: (value: unknown) => {
@@ -59,11 +83,30 @@ const spacingAttr = {
   },
 };
 
-function readBlockAttrs(dom: HTMLElement | string): { spacing: SpacingValue | null } {
-  if (typeof dom === 'string') return { spacing: null };
+const alignmentAttr = {
+  default: null,
+  validate: (value: unknown) => {
+    if (value != null && !isAlignmentValue(value)) {
+      throw new RangeError(
+        `Invalid alignment "${String(value)}". Expected one of: ${ALIGNMENT_VALUES.join(', ')}.`,
+      );
+    }
+  },
+};
+
+function readBlockAttrs(dom: HTMLElement | string): {
+  spacing: SpacingValue | null;
+  alignment: AlignmentValue | null;
+} {
+  if (typeof dom === 'string') return { spacing: null, alignment: null };
 
   const spacing = dom.getAttribute(SPACING_ATTR);
-  return { spacing: isSpacingValue(spacing) ? spacing : null };
+  const alignment = dom.getAttribute(ALIGNMENT_ATTR);
+
+  return {
+    spacing: isSpacingValue(spacing) ? spacing : null,
+    alignment: isAlignmentValue(alignment) ? alignment : null,
+  };
 }
 
 function readDimension(value: string | null): number | null {
@@ -77,6 +120,7 @@ function writeBlockAttrs(node: { attrs: Record<string, unknown> }): Record<strin
   const attrs: Record<string, string> = {};
 
   if (isSpacingValue(node.attrs.spacing)) attrs[SPACING_ATTR] = node.attrs.spacing;
+  if (isAlignmentValue(node.attrs.alignment)) attrs[ALIGNMENT_ATTR] = node.attrs.alignment;
 
   return attrs;
 }
@@ -86,12 +130,12 @@ const baseNodes: Record<string, NodeSpec> = {
   paragraph: {
     group: 'block',
     content: 'inline*',
-    attrs: { spacing: spacingAttr },
+    attrs: { spacing: spacingAttr, alignment: alignmentAttr },
     parseDOM: [{ tag: 'p', getAttrs: readBlockAttrs }],
     toDOM: (node) => ['p', writeBlockAttrs(node), 0],
   },
   heading: {
-    attrs: { level: { default: 1 }, spacing: spacingAttr },
+    attrs: { level: { default: 1 }, spacing: spacingAttr, alignment: alignmentAttr },
     content: 'inline*',
     group: 'block',
     defining: true,
@@ -186,9 +230,42 @@ const tableNodeSpecs = tableNodes({
   cellAttributes: {},
 });
 
-const nodes = addListNodes(OrderedMap.from(baseNodes), 'paragraph block*', 'block').append(
-  tableNodeSpecs,
-);
+const taskNodes: Record<string, NodeSpec> = {
+  task_list: {
+    group: 'block',
+    content: 'task_item+',
+    defining: true,
+    parseDOM: [{ tag: 'ul[data-e2-task-list]', priority: 60 }],
+    toDOM: () => ['ul', { 'data-e2-task-list': 'true' }, 0],
+  },
+  task_item: {
+    content: 'paragraph block*',
+    defining: true,
+    attrs: {
+      checked: {
+        default: false,
+        validate: (value: unknown) => {
+          if (typeof value !== 'boolean') throw new TypeError('task_item.checked must be boolean');
+        },
+      },
+    },
+    parseDOM: [
+      {
+        tag: 'li[data-e2-checked]',
+        priority: 60,
+        getAttrs: (dom) => {
+          if (typeof dom === 'string') return false;
+          return { checked: dom.getAttribute('data-e2-checked') === 'true' };
+        },
+      },
+    ],
+    toDOM: (node) => ['li', { 'data-e2-checked': String(node.attrs.checked) }, 0],
+  },
+};
+
+const nodes = addListNodes(OrderedMap.from(baseNodes), 'paragraph block*', 'block')
+  .append(taskNodes)
+  .append(tableNodeSpecs);
 
 const marks: Record<string, MarkSpec> = {
   strong: {
@@ -215,6 +292,42 @@ const marks: Record<string, MarkSpec> = {
   code: {
     parseDOM: [{ tag: 'code' }],
     toDOM: () => ['code', 0],
+  },
+  superscript: {
+    parseDOM: [{ tag: 'sup' }],
+    toDOM: () => ['sup', 0],
+  },
+  subscript: {
+    parseDOM: [{ tag: 'sub' }],
+    toDOM: () => ['sub', 0],
+  },
+  textColor: {
+    attrs: { color: { validate: (value: unknown) => isColorValue(value) } },
+    parseDOM: [
+      {
+        tag: `span[${COLOR_ATTR}]`,
+        getAttrs: (dom) => {
+          if (typeof dom === 'string') return false;
+          const color = dom.getAttribute(COLOR_ATTR);
+          return isColorValue(color) ? { color } : false;
+        },
+      },
+    ],
+    toDOM: (mark) => ['span', { [COLOR_ATTR]: mark.attrs.color }, 0],
+  },
+  highlight: {
+    attrs: { color: { validate: (value: unknown) => isColorValue(value) } },
+    parseDOM: [
+      {
+        tag: `span[${HIGHLIGHT_ATTR}]`,
+        getAttrs: (dom) => {
+          if (typeof dom === 'string') return false;
+          const color = dom.getAttribute(HIGHLIGHT_ATTR);
+          return isColorValue(color) ? { color } : false;
+        },
+      },
+    ],
+    toDOM: (mark) => ['span', { [HIGHLIGHT_ATTR]: mark.attrs.color }, 0],
   },
   link: {
     attrs: {

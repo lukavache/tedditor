@@ -1,0 +1,162 @@
+import type { LinkAttrs } from '@edit2/core';
+
+export interface LinkDialogValues {
+  href: string;
+  text: string;
+  title: string;
+  target: boolean;
+}
+
+export interface LinkDialogOptions {
+  /** Existing link when the cursor is inside one. */
+  initial: LinkAttrs | null;
+  /** Text currently selected, used to prefill the text field. */
+  selectionText: string;
+  /** Whether the editor selection is non-empty. */
+  hasSelection: boolean;
+  /** Returns an error message to keep the dialog open, or `null` to close it. */
+  onApply(values: LinkDialogValues): string | null;
+  onRemove?: () => void;
+  onClose?: () => void;
+}
+
+export interface LinkDialogHandle {
+  element: HTMLElement;
+  open(): void;
+  close(): void;
+  destroy(): void;
+}
+
+const TEMPLATE = `
+  <form class="e2-link-dialog__form">
+    <label class="e2-link-dialog__field">
+      <span>URL</span>
+      <input name="href" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" />
+    </label>
+    <label class="e2-link-dialog__field" data-field="text">
+      <span>Text</span>
+      <input name="text" type="text" autocomplete="off" placeholder="Link text" />
+    </label>
+    <label class="e2-link-dialog__field">
+      <span>Title</span>
+      <input name="title" type="text" autocomplete="off" placeholder="Optional tooltip" />
+    </label>
+    <label class="e2-link-dialog__check">
+      <input name="target" type="checkbox" />
+      <span>Open in a new tab</span>
+    </label>
+    <p class="e2-link-dialog__error" role="alert" hidden></p>
+    <div class="e2-link-dialog__actions">
+      <button type="submit" class="e2-button e2-button--primary" data-action="apply">Apply</button>
+      <button type="button" class="e2-button" data-action="remove">Remove</button>
+      <button type="button" class="e2-button" data-action="cancel">Cancel</button>
+    </div>
+  </form>
+`;
+
+/**
+ * Small non-modal link editor. It renders inside the editor root so the stylesheet, theme and
+ * keyboard handling stay local, and it closes on Escape or an outside pointer press.
+ */
+export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions): LinkDialogHandle {
+  const element = document.createElement('div');
+  element.className = 'e2-link-dialog';
+  element.setAttribute('role', 'dialog');
+  element.setAttribute('aria-label', 'Link');
+  element.innerHTML = TEMPLATE;
+
+  const form = element.querySelector('form') as HTMLFormElement;
+  const hrefInput = form.elements.namedItem('href') as HTMLInputElement;
+  const textInput = form.elements.namedItem('text') as HTMLInputElement;
+  const titleInput = form.elements.namedItem('title') as HTMLInputElement;
+  const targetInput = form.elements.namedItem('target') as HTMLInputElement;
+  const textField = element.querySelector<HTMLElement>('[data-field="text"]') as HTMLElement;
+  const errorLine = element.querySelector<HTMLElement>('.e2-link-dialog__error') as HTMLElement;
+  const removeButton = element.querySelector<HTMLButtonElement>('[data-action="remove"]')!;
+  const cancelButton = element.querySelector<HTMLButtonElement>('[data-action="cancel"]');
+
+  let closed = false;
+
+  function showError(message: string): void {
+    errorLine.textContent = message;
+    errorLine.hidden = false;
+    hrefInput.setAttribute('aria-invalid', 'true');
+    hrefInput.focus();
+  }
+
+  function close(): void {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('pointerdown', handleOutside, true);
+    element.removeEventListener('keydown', handleKeydown);
+    form.removeEventListener('submit', handleSubmit);
+    removeButton?.removeEventListener('click', handleRemove);
+    cancelButton?.removeEventListener('click', close);
+    element.remove();
+    options.onClose?.();
+  }
+
+  function handleSubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    errorLine.hidden = true;
+    hrefInput.removeAttribute('aria-invalid');
+
+    const values: LinkDialogValues = {
+      href: hrefInput.value.trim(),
+      text: textInput.value.trim(),
+      title: titleInput.value.trim(),
+      target: targetInput.checked,
+    };
+
+    if (!values.href) {
+      showError('Enter a URL.');
+      return;
+    }
+
+    const error = options.onApply(values);
+    if (error) showError(error);
+    else close();
+  }
+
+  function handleRemove(): void {
+    options.onRemove?.();
+    close();
+  }
+
+  function handleKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    }
+  }
+
+  function handleOutside(event: PointerEvent): void {
+    if (event.target instanceof Node && !element.contains(event.target)) close();
+  }
+
+  form.addEventListener('submit', handleSubmit);
+  removeButton?.addEventListener('click', handleRemove);
+  cancelButton?.addEventListener('click', close);
+  element.addEventListener('keydown', handleKeydown);
+
+  return {
+    element,
+    open() {
+      if (closed) return;
+
+      hrefInput.value = options.initial?.href ?? '';
+      titleInput.value = options.initial?.title ?? '';
+      targetInput.checked = options.initial?.target === '_blank';
+      textInput.value = options.selectionText;
+      textField.hidden = options.hasSelection;
+      removeButton.hidden = !options.initial;
+
+      root.append(element);
+      document.addEventListener('pointerdown', handleOutside, true);
+      hrefInput.focus();
+      hrefInput.select();
+    },
+    close,
+    destroy: close,
+  };
+}

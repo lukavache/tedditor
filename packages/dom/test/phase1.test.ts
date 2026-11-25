@@ -1,0 +1,196 @@
+import { TextSelection } from 'prosemirror-state';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEditor, type Edit2Config, type Edit2Editor } from '../src';
+
+let container: HTMLElement;
+
+function mount(config: Partial<Edit2Config> = {}): Edit2Editor {
+  return createEditor({
+    target: container,
+    content: '<p>Hello</p>',
+    ...config,
+  });
+}
+
+function selectAll(editor: Edit2Editor): void {
+  const { state } = editor.view;
+  editor.view.dispatch(
+    state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
+  );
+}
+
+function submitLinkDialog(href: string, extra: { title?: string; target?: boolean } = {}): void {
+  const dialog = document.querySelector<HTMLElement>('.e2-link-dialog');
+  if (!dialog) throw new Error('Link dialog is not open.');
+
+  const form = dialog.querySelector('form') as HTMLFormElement;
+  const hrefInput = form.elements.namedItem('href') as HTMLInputElement;
+  const titleInput = form.elements.namedItem('title') as HTMLInputElement;
+  const targetInput = form.elements.namedItem('target') as HTMLInputElement;
+
+  hrefInput.value = href;
+  titleInput.value = extra.title ?? '';
+  targetInput.checked = extra.target ?? false;
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+}
+
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.append(container);
+});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('phase 1 editor API', () => {
+  it('sets alignment through the public API', () => {
+    const editor = mount();
+
+    expect(editor.setAlignment('center')).toBe(true);
+    expect(editor.getAlignment()).toBe('center');
+    expect(editor.getHTML()).toBe('<p data-e2-align="center">Hello</p>');
+
+    expect(editor.setAlignment(null)).toBe(true);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('sets text color and highlight through the public API', () => {
+    const editor = mount();
+    selectAll(editor);
+
+    expect(editor.setColor('red')).toBe(true);
+    expect(editor.getColor()).toBe('red');
+
+    expect(editor.setHighlight('yellow')).toBe(true);
+    expect(editor.getHighlight()).toBe('yellow');
+    expect(editor.getHTML()).toBe(
+      '<p><span data-e2-color="red"><span data-e2-highlight="yellow">Hello</span></span></p>',
+    );
+
+    editor.destroy();
+  });
+
+  it('toggles task lists and renders a checkbox', () => {
+    const editor = mount();
+
+    expect(editor.toggleTaskList()).toBe(true);
+    expect(editor.getHTML()).toBe(
+      '<ul data-e2-task-list="true"><li data-e2-checked="false"><p>Hello</p></li></ul>',
+    );
+
+    const checkbox = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    expect(checkbox).not.toBeNull();
+
+    checkbox?.click();
+
+    expect(editor.getHTML()).toContain('<li data-e2-checked="true">');
+    expect(container.querySelector('.e2-task-item')?.getAttribute('data-checked')).toBe('true');
+
+    editor.destroy();
+  });
+
+  it('clears formatting', () => {
+    const editor = mount({ content: '<h2><strong>Hello</strong></h2>' });
+    selectAll(editor);
+
+    expect(editor.clearFormatting()).toBe(true);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('updates toolbar alignment and color selects', () => {
+    const editor = mount({ toolbar: ['align', 'color'] });
+    const [align, color] = Array.from(container.querySelectorAll<HTMLSelectElement>('.e2-select'));
+
+    editor.setAlignment('right');
+    expect(align?.value).toBe('right');
+
+    selectAll(editor);
+    editor.setColor('blue');
+    expect(color?.value).toBe('blue');
+
+    editor.destroy();
+  });
+
+  it('reports selection changes', () => {
+    const onSelection = vi.fn();
+    const editor = mount({ onSelection });
+
+    selectAll(editor);
+
+    expect(onSelection).toHaveBeenCalled();
+    expect(onSelection.mock.calls.at(-1)?.[0]).toMatchObject({ from: 1, empty: false });
+
+    editor.destroy();
+  });
+
+  it('reports focus and blur', () => {
+    const onFocus = vi.fn();
+    const onBlur = vi.fn();
+    const editor = mount({ onFocus, onBlur });
+
+    editor.view.dom.dispatchEvent(new FocusEvent('focus'));
+    editor.view.dom.dispatchEvent(new FocusEvent('blur'));
+
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+
+    editor.destroy();
+  });
+});
+
+describe('link dialog', () => {
+  it('opens from the toolbar and applies a link', () => {
+    const editor = mount();
+    selectAll(editor);
+
+    editor.run('link');
+
+    expect(document.querySelector('.e2-link-dialog')).not.toBeNull();
+
+    submitLinkDialog('https://example.com', { title: 'Example', target: true });
+
+    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+    expect(editor.getHTML()).toBe(
+      '<p><a href="https://example.com" title="Example" target="_blank" rel="noopener noreferrer">Hello</a></p>',
+    );
+
+    editor.destroy();
+  });
+
+  it('rejects an unsafe URL and keeps the dialog open', () => {
+    const editor = mount();
+    selectAll(editor);
+    editor.openLinkDialog();
+
+    submitLinkDialog('javascript:alert(1)');
+
+    const error = document.querySelector<HTMLElement>('.e2-link-dialog__error');
+    expect(error?.hidden).toBe(false);
+    expect(error?.textContent).toContain('valid');
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('removes an existing link', () => {
+    const editor = mount({
+      content: '<p><a href="https://example.com">Hello</a></p>',
+    });
+    selectAll(editor);
+    editor.openLinkDialog();
+
+    const remove = document.querySelector<HTMLButtonElement>('[data-action="remove"]');
+    expect(remove?.hidden).toBe(false);
+    remove?.click();
+
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+
+    editor.destroy();
+  });
+});

@@ -1,6 +1,6 @@
 import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
 import { redo, undo } from 'prosemirror-history';
-import type { NodeType, Node as PMNode, Schema } from 'prosemirror-model';
+import type { Mark, MarkType, NodeType, Node as PMNode, Schema } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
 import { type Command, type EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import {
@@ -16,19 +16,36 @@ import {
   splitCell,
   toggleHeaderRow,
 } from 'prosemirror-tables';
-import { isSafeImageUrl, isSpacingValue, type SpacingValue, schema } from './schema';
+import {
+  type AlignmentValue,
+  type ColorValue,
+  isAlignmentValue,
+  isColorValue,
+  isSafeImageUrl,
+  isSafeUrl,
+  isSpacingValue,
+  type SpacingValue,
+  schema,
+} from './schema';
 
 const strong = schema.marks.strong!;
 const em = schema.marks.em!;
 const underline = schema.marks.underline!;
 const strikethrough = schema.marks.strikethrough!;
 const code = schema.marks.code!;
+const superscript = schema.marks.superscript!;
+const subscript = schema.marks.subscript!;
+const textColor = schema.marks.textColor!;
+const highlight = schema.marks.highlight!;
+const link = schema.marks.link!;
 
 export const toggleBold: Command = toggleMark(strong);
 export const toggleItalic: Command = toggleMark(em);
 export const toggleUnderline: Command = toggleMark(underline);
 export const toggleStrikethrough: Command = toggleMark(strikethrough);
 export const toggleCode: Command = toggleMark(code);
+export const toggleSuperscript: Command = toggleMark(superscript);
+export const toggleSubscript: Command = toggleMark(subscript);
 
 export function setHeading(level: 1 | 2 | 3 | 4 | 5 | 6): Command {
   return setBlockType(schema.nodes.heading!, { level });
@@ -102,9 +119,126 @@ export const toggleOrderedList: Command = toggleList(
   schema.nodes.list_item!,
 );
 
-export const splitListItemCommand: Command = splitListItem(schema.nodes.list_item!);
-export const liftListItemCommand: Command = liftListItem(schema.nodes.list_item!);
-export const sinkListItemCommand: Command = sinkListItem(schema.nodes.list_item!);
+/**
+ * Wraps the selection in a task list, converts a bullet/ordered list in place, or unwraps an
+ * existing task list. Conversion keeps the item content and starts every item unchecked.
+ */
+export const toggleTaskList: Command = (state, dispatch, view) => {
+  const taskList = schema.nodes.task_list!;
+  const taskItem = schema.nodes.task_item!;
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+
+    if (node.type === taskList) {
+      return toggleList(taskList, taskItem)(state, dispatch, view);
+    }
+
+    if (node.type === schema.nodes.bullet_list || node.type === schema.nodes.ordered_list) {
+      if (!dispatch) return true;
+
+      const items: PMNode[] = [];
+      node.forEach((item) => {
+        if (item.type !== schema.nodes.list_item) return;
+        items.push(taskItem.create({ checked: false }, item.content));
+      });
+
+      if (items.length === 0) return false;
+
+      const tr = state.tr.replaceWith(
+        $from.before(depth),
+        $from.after(depth),
+        taskList.create(null, items),
+      );
+      tr.setSelection(
+        TextSelection.near(
+          tr.doc.resolve(Math.min(tr.mapping.map($from.pos), tr.doc.content.size)),
+        ),
+      );
+      dispatch(tr.scrollIntoView());
+      return true;
+    }
+  }
+
+  return wrapInList(taskList)(state, dispatch, view);
+};
+
+/** Toggles the checked state of the task item at the cursor. */
+export function setTaskChecked(checked?: boolean): Command {
+  return (state, dispatch) => {
+    const taskItem = schema.nodes.task_item!;
+    const { $from } = state.selection;
+
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      const node = $from.node(depth);
+      if (node.type !== taskItem) continue;
+
+      const next = checked ?? !node.attrs.checked;
+      if (node.attrs.checked === next) return false;
+
+      if (dispatch) {
+        dispatch(
+          state.tr.setNodeMarkup($from.before(depth), undefined, {
+            ...node.attrs,
+            checked: next,
+          }),
+        );
+      }
+
+      return true;
+    }
+
+    return false;
+  };
+}
+
+/** Removes marks from the selection and turns headings or code blocks back into paragraphs. */
+export const clearFormatting: Command = (state, dispatch) => {
+  if (!dispatch) return true;
+
+  const { from, to, $from } = state.selection;
+  const paragraph = schema.nodes.paragraph!;
+  const heading = schema.nodes.heading!;
+  const codeBlock = schema.nodes.code_block!;
+  const tr = state.tr.removeMark(from, to).setStoredMarks([]);
+  const positions: number[] = [];
+
+  if (from === to) {
+    const node = $from.parent;
+    if (node.type === heading || node.type === codeBlock) positions.push($from.before($from.depth));
+  } else {
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (node.type === heading || node.type === codeBlock) positions.push(pos);
+    });
+  }
+
+  for (const pos of positions) {
+    const node = state.doc.nodeAt(pos);
+    if (!node) continue;
+
+    tr.setNodeMarkup(pos, paragraph, {
+      spacing: node.attrs.spacing ?? null,
+      alignment: node.attrs.alignment ?? null,
+    });
+  }
+
+  dispatch(tr);
+  return true;
+};
+
+export const splitListItemCommand: Command = splitListItem([
+  schema.nodes.list_item!,
+  schema.nodes.task_item!,
+]);
+export const liftListItemCommand: Command = liftListItem([
+  schema.nodes.list_item!,
+  schema.nodes.task_item!,
+]);
+export const sinkListItemCommand: Command = sinkListItem([
+  schema.nodes.list_item!,
+  schema.nodes.task_item!,
+]);
 
 export const insertHardBreak: Command = (state, dispatch) => {
   dispatch?.(state.tr.replaceSelectionWith(schema.nodes.hard_break!.create()).scrollIntoView());
@@ -174,6 +308,208 @@ export function getSpacing(state: EditorState): SpacingValue | null {
   }
 
   return null;
+}
+
+/** Sets horizontal alignment on every selected block, or on the block at the cursor. */
+export function setAlignment(alignment: AlignmentValue | null): Command {
+  return (state, dispatch) => {
+    if (alignment != null && !isAlignmentValue(alignment)) return false;
+
+    const { from, to, $from } = state.selection;
+
+    if (from === to) {
+      let depth = $from.depth;
+      while (depth > 0 && !('alignment' in $from.node(depth).attrs)) depth -= 1;
+      if (depth === 0) return false;
+
+      const node = $from.node(depth);
+      if (node.attrs.alignment === alignment) return false;
+
+      if (dispatch) {
+        dispatch(
+          state.tr.setNodeMarkup($from.before(depth), undefined, { ...node.attrs, alignment }),
+        );
+      }
+
+      return true;
+    }
+
+    const positions: number[] = [];
+
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock && 'alignment' in node.attrs) positions.push(pos);
+    });
+
+    if (positions.length === 0) return false;
+
+    if (dispatch) {
+      const tr = state.tr;
+
+      for (const pos of positions) {
+        const node = state.doc.nodeAt(pos);
+        if (!node) continue;
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, alignment });
+      }
+
+      dispatch(tr);
+    }
+
+    return true;
+  };
+}
+
+/** Returns the alignment of the textblock at the cursor, if any. */
+export function getAlignment(state: EditorState): AlignmentValue | null {
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (!('alignment' in node.attrs)) continue;
+
+    return isAlignmentValue(node.attrs.alignment) ? node.attrs.alignment : null;
+  }
+
+  return null;
+}
+
+function markColor(state: EditorState, markType: MarkType): ColorValue | null {
+  const { empty, $from } = state.selection;
+  const mark = markType.isInSet(empty ? (state.storedMarks ?? $from.marks()) : $from.marks());
+
+  return mark && isColorValue(mark.attrs.color) ? mark.attrs.color : null;
+}
+
+function setNamedColor(markType: MarkType, color: ColorValue | null): Command {
+  return (state, dispatch) => {
+    if (color != null && !isColorValue(color)) return false;
+
+    if (dispatch) {
+      const { from, to } = state.selection;
+      const tr = state.tr;
+
+      if (color == null) {
+        tr.removeMark(from, to, markType).removeStoredMark(markType);
+      } else {
+        const mark = markType.create({ color });
+        tr.addMark(from, to, mark).removeStoredMark(markType);
+        if (from === to) tr.addStoredMark(mark);
+      }
+
+      dispatch(tr);
+    }
+
+    return true;
+  };
+}
+
+/** Applies a named text color, or removes the mark when passed `null`. */
+export const setTextColor = (color: ColorValue | null): Command => setNamedColor(textColor, color);
+
+/** Applies a named highlight color, or removes the mark when passed `null`. */
+export const setHighlight = (color: ColorValue | null): Command => setNamedColor(highlight, color);
+
+export function getTextColor(state: EditorState): ColorValue | null {
+  return markColor(state, textColor);
+}
+
+export function getHighlight(state: EditorState): ColorValue | null {
+  return markColor(state, highlight);
+}
+
+export interface LinkOptions {
+  href: string;
+  title?: string | null;
+  target?: string | null;
+  rel?: string | null;
+  /** Text inserted when the selection is empty. Defaults to the URL. */
+  text?: string | null;
+}
+
+export interface LinkAttrs {
+  href: string;
+  title: string | null;
+  target: string | null;
+  rel: string | null;
+}
+
+function linkAttrsFrom(options: LinkOptions): Record<string, unknown> {
+  return {
+    href: options.href,
+    title: options.title ?? null,
+    target: options.target ?? null,
+    rel: options.rel ?? null,
+  };
+}
+
+/** Adds or replaces a link on the selection. Unsafe URLs are rejected. */
+export function setLink(options: LinkOptions): Command {
+  return (state, dispatch) => {
+    if (!isSafeUrl(options.href)) return false;
+
+    const { from, to, empty } = state.selection;
+    const attrs = linkAttrsFrom(options);
+
+    if (empty) {
+      const text = options.text?.trim();
+      if (!text) {
+        if (dispatch) dispatch(state.tr.addStoredMark(link.create(attrs)));
+        return true;
+      }
+
+      if (dispatch) {
+        const tr = state.tr.insertText(text, from, to);
+        tr.addMark(from, from + text.length, link.create(attrs));
+        tr.removeStoredMark(link);
+        dispatch(tr.scrollIntoView());
+      }
+
+      return true;
+    }
+
+    if (dispatch) dispatch(state.tr.addMark(from, to, link.create(attrs)).removeStoredMark(link));
+
+    return true;
+  };
+}
+
+/** Removes the link mark from the selection or from the cursor. */
+export const removeLink: Command = (state, dispatch) => {
+  const { from, to } = state.selection;
+
+  if (dispatch) {
+    dispatch(state.tr.removeMark(from, to, link).removeStoredMark(link));
+  }
+
+  return true;
+};
+
+function linkAttrs(mark: Mark): LinkAttrs {
+  return {
+    href: String(mark.attrs.href),
+    title: mark.attrs.title,
+    target: mark.attrs.target,
+    rel: mark.attrs.rel,
+  };
+}
+
+/** Returns the link at the cursor or selection, if any. */
+export function getLink(state: EditorState): LinkAttrs | null {
+  const { empty, from, to, $from } = state.selection;
+
+  if (!empty) {
+    let found: Mark | null = null;
+
+    state.doc.nodesBetween(from, to, (node) => {
+      if (found || !node.isText) return;
+      found = link.isInSet(node.marks) ?? null;
+      return found ? false : undefined;
+    });
+
+    if (found) return linkAttrs(found);
+  }
+
+  const mark = link.isInSet(state.storedMarks ?? $from.marks());
+  return mark ? linkAttrs(mark) : null;
 }
 
 export interface InsertTableOptions {
