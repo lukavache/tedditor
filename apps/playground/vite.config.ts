@@ -7,6 +7,14 @@ export default defineConfig({
   server: {
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolvePath('index.html'),
+        element: resolvePath('element.html'),
+      },
+    },
+  },
   resolve: {
     alias: [
       {

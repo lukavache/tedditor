@@ -639,28 +639,36 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   - Spike 2 is done: `@edit2/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
     hover, CSS validation, local HTML tag diagnostics, formatter on entry, `Mod-Enter` apply and
     `Escape` exit. Measured at ~481 KB gzip in its own chunk; trimming is a follow-up.
+  - Spike 3 is done for vanilla + React: form-associated `<edit2-editor>` in `@edit2/dom`
+    (`defineEdit2Element()`, `value`/`readOnly`/`getEditor()`, `edit2:change`/`edit2:ready`,
+    form reset/disabled/state-restore) and the `@edit2/react` wrapper. Vue/Angular wrappers and a
+    shared conformance suite are still open.
   - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
     `packages/core/test/document.test.ts`, plus table and spacing cases.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
 - [ ] Freeze the HTML output contract and event names for alpha.
 
-**Current Phase 0 state (spikes 1, 2 and 4 in progress)**
+**Current Phase 0 state (all four spikes have a first version)**
 
 - `@edit2/core`: ProseMirror schema with tables, sanitized parse/serialize, commands (formatting,
   lists, quotes, tables, spacing), input rules, table keymap.
 - `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
-  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, source-mode toggle, read-only, destroy.
+  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, source-mode toggle, read-only, destroy,
+  form-associated `<edit2-editor>` custom element.
 - `@edit2/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
+- `@edit2/react`: thin wrapper over `<edit2-editor>` with typed props, event forwarding, controlled
+  `value` and an imperative handle.
 - `edit2`: meta package re-exporting core and dom.
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
-  insert-table button and the source-mode toggle.
-- 52 unit tests and 7 Playwright tests passing.
+  insert-table button, the source-mode toggle, and a separate form/custom-element page.
+- 64 unit tests and 9 Playwright tests passing.
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
-- Known gaps: no custom element yet, no images/file manager, no Starlight docs, spacing is
-  token-only, no row/column header options in the UI, source mode has no Emmet, worker formatting,
-  split preview or lossy warning, and its chunk needs trimming.
+- Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no images/file manager, no
+  Starlight docs, spacing is token-only, no row/column header options in the UI, source mode has no
+  Emmet, worker formatting, split preview or lossy warning, and its chunk needs trimming.
 
-**Next in Phase 0:** spike 3 (custom element), publish/CI hardening, source-mode bundle work.
+**Next in Phase 0:** publish/CI hardening (npm reservation, `size-limit`, `publint`/`attw`), then the
+images/file-manager spike.
 
 **Deliverables:** repo, ADRs, four spike demos, CI green, docs skeleton.
 

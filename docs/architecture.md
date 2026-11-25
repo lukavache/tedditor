@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 0 walking skeleton with the tables, spacing and source-mode spikes merged:
+Phase 0 walking skeleton with the tables, spacing, source-mode and custom-element spikes merged:
 
 - ProseMirror-based headless core
 - Clean HTML parse/serialize
@@ -11,6 +11,8 @@ Phase 0 walking skeleton with the tables, spacing and source-mode spikes merged:
 - Commands for formatting, headings, lists, quotes, history, tables and block spacing
 - Token-based block spacing serialized as `data-e2-spacing` (ADR-0006)
 - Vanilla DOM toolbar and editor lifecycle, with contextual table tools
+- Form-associated `<edit2-editor>` custom element (ADR-0002)
+- `@edit2/react` wrapper over the custom element
 - Source mode in `@edit2/source-code`: lazy-loaded CodeMirror, HTML/CSS completion and hover,
   CSS validation, HTML tag diagnostics, formatter (ADR-0003)
 - Vite playground
@@ -31,6 +33,12 @@ Host app (React / Vue / Angular / vanilla / CDN)
               ProseMirror
 
 @edit2/dom ──(dynamic import)──► @edit2/source-code ──► CodeMirror 6
+```
+
+Framework wrappers mount the custom element rather than a second editor implementation:
+
+```text
+@edit2/react ──► <edit2-editor> ──► @edit2/dom ──► @edit2/core
 ```
 
 ## Data flow
@@ -58,5 +66,9 @@ toolbar click ──► command ──► transaction ──► new state
   future blocks work inside tables.
 - Block spacing is an attribute plus CSS custom properties. The generated-stylesheet model in
   ADR-0004 remains the plan for arbitrary values and per-breakpoint overrides.
+- `<edit2-editor>` is the integration surface for frameworks: it owns mounting, form association
+  and events. Wrappers map props to attributes and events to callbacks; they never touch
+  ProseMirror directly. The element mounts in light DOM so host CSS and a future Shadow DOM mode
+  can both work.
 
 See `docs/adr/` for decision records.

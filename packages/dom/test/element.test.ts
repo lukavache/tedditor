@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { defineEdit2Element, type Edit2EditorElement } from '../src';
+
+let counter = 0;
+
+function createElement(tag: string): Edit2EditorElement {
+  return document.createElement(tag) as Edit2EditorElement;
+}
+
+function defineTag(): string {
+  counter += 1;
+  const tag = `edit2-test-${counter}`;
+  defineEdit2Element(tag);
+  return tag;
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('edit2-editor element', () => {
+  it('mounts an editor from its light DOM and exposes the value', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.innerHTML = '<p>Hello</p>';
+    document.body.append(element);
+
+    expect(element.getEditor()).not.toBeNull();
+    expect(element.querySelector('.e2-prosemirror')).not.toBeNull();
+    expect(element.value).toBe('<p>Hello</p>');
+  });
+
+  it('uses the value attribute as initial content', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.setAttribute('value', '<h2>From attribute</h2>');
+    document.body.append(element);
+
+    expect(element.querySelector('h2')?.textContent).toBe('From attribute');
+  });
+
+  it('updates the editor when the value property changes', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    document.body.append(element);
+
+    element.value = '<h2>Updated</h2>';
+
+    expect(element.querySelector('h2')?.textContent).toBe('Updated');
+    expect(element.value).toBe('<h2>Updated</h2>');
+  });
+
+  it('dispatches edit2:change with the serialized HTML', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    const events: CustomEvent<{ html: string }>[] = [];
+    element.addEventListener('edit2:change', (event) => {
+      events.push(event as CustomEvent<{ html: string }>);
+    });
+    document.body.append(element);
+
+    element.getEditor()?.setHTML('<p>Next</p>');
+
+    expect(events).toHaveLength(1);
+    expect(events[0]?.detail.html).toBe('<p>Next</p>');
+    expect(events[0]?.bubbles).toBe(true);
+  });
+
+  it('dispatches edit2:ready with the editor', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    const ready: unknown[] = [];
+    element.addEventListener('edit2:ready', (event) => {
+      ready.push((event as CustomEvent<{ editor: unknown }>).detail.editor);
+    });
+    document.body.append(element);
+
+    expect(ready).toHaveLength(1);
+    expect(ready[0]).toBe(element.getEditor());
+  });
+
+  it('honours the read-only attribute', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.setAttribute('readonly', '');
+    document.body.append(element);
+
+    expect(element.getEditor()?.view.editable).toBe(false);
+
+    element.removeAttribute('readonly');
+    expect(element.getEditor()?.view.editable).toBe(true);
+  });
+
+  it('keeps content when appearance attributes change', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.innerHTML = '<p>Keep me</p>';
+    document.body.append(element);
+
+    element.setAttribute('theme', 'dark');
+    element.setAttribute('placeholder', 'Type here');
+
+    expect(element.value).toBe('<p>Keep me</p>');
+    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('restores initial content on form reset', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.innerHTML = '<p>Original</p>';
+    document.body.append(element);
+
+    element.value = '<p>Changed</p>';
+    element.formResetCallback();
+
+    expect(element.value).toBe('<p>Original</p>');
+  });
+});

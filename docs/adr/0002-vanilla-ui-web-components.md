@@ -24,6 +24,25 @@ Build the UI layer in TypeScript with plain DOM APIs. Expose the editor through:
   a full UI framework.
 - Framework wrappers stay thin and are tested with a shared conformance suite.
 
+## Phase 0 spike results
+
+- `<edit2-editor>` lives in `@edit2/dom` and is registered with `defineEdit2Element()`. The
+  function is idempotent, accepts a custom tag name, and returns the constructor.
+- The element is form-associated through `ElementInternals`: `setFormValue` on every change,
+  `formResetCallback` restores the initial content and `formDisabledCallback` toggles read-only.
+- Initial content comes from the `value` attribute or the element's light DOM.
+- `value`, `readOnly` and `getEditor()` are exposed as properties/methods. `edit2:change` and
+  `edit2:ready` bubble and cross shadow boundaries.
+- Changing appearance attributes (`theme`, `toolbar`, `placeholder`, `aria-label`,
+  `source-mode`) remounts the editor and keeps the current content.
+- Attribute callbacks also fire during upgrade, before the first mount, so remounting is skipped
+  until the editor exists. This was the only real bug found by the browser tests.
+- `@edit2/react` renders the element, maps props to attributes, forwards events and syncs
+  `value`/`readOnly`. It registers the element on import and returns a handle with `getEditor()`.
+- The initial editor bundle did not change measurably: the element is thin DOM code.
+- Still open: Vue/Angular wrappers, a shared conformance suite, validation (`required`, custom
+  validity) and Shadow DOM as an optional mode.
+
 ## Alternatives
 
 - **React internally:** easy UI development, but forces a runtime and complicates Vue/Angular.

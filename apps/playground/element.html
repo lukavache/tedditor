@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Edit2 form-associated custom element demo — submit editor HTML with a native form."
+    />
+    <title>Edit2 · Custom element</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Edit2 · Custom element</p>
+        <h1>&lt;edit2-editor&gt;<br />Form-associated.</h1>
+        <p class="lede">
+          Drop the element into any HTML form. Its HTML value is submitted as a normal form field,
+          reset restores the initial content, and changes emit <code>edit2:change</code>.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="element-title">
+        <div class="card-header">
+          <div>
+            <h2 id="element-title">Form demo</h2>
+            <p>Native form submission, reset and change events.</p>
+          </div>
+          <a class="link" href="/">← Back to playground</a>
+        </div>
+        <form id="element-form" class="element-form">
+          <edit2-editor name="content" toolbar="full" aria-label="Article body">
+            <h1>Custom element</h1>
+            <p>Edit this, then save the form.</p>
+          </edit2-editor>
+          <div class="actions element-actions">
+            <button id="save" type="submit">Save form</button>
+            <button id="reset" type="reset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="output-card" aria-labelledby="submitted-title">
+        <div class="output-header">
+          <h2 id="submitted-title">FormData</h2>
+          <span class="badge">submit</span>
+        </div>
+        <pre id="submitted" aria-live="polite"></pre>
+      </section>
+
+      <section class="output-card" aria-labelledby="events-title">
+        <div class="output-header">
+          <h2 id="events-title">edit2:change</h2>
+          <span class="badge">event</span>
+        </div>
+        <pre id="events" aria-live="polite"></pre>
+      </section>
+
+      <footer class="footer">
+        <span>MIT licensed</span>
+        <span>·</span>
+        <span>No telemetry</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/element-demo.ts"></script>
+  </body>
+</html>

@@ -48,6 +48,10 @@
     line-height: 1.65;
   }
 
+  edit2-editor {
+    display: block;
+  }
+
   .e2-editor:focus-within {
     border-color: var(--e2-color-primary);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--e2-color-primary) 20%, transparent);

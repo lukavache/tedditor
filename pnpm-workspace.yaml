@@ -10,5 +10,6 @@ minimumReleaseAgeExclude:
   - "@turbo/windows-64@2.11.13"
   - "@turbo/windows-arm64@2.11.13"
   - turbo@2.11.13
+  - "@types/react@19.3.1"
 allowBuilds:
   esbuild: true
