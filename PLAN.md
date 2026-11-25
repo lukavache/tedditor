@@ -659,7 +659,8 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   (formatting, lists, quotes, tables, spacing, images), input rules, table keymap.
 - `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
   tools, `setSpacing()` / `getSpacing()` / `insertTable()`, `insertImage()` /
-  `insertImageFile()` / `setFileManager()`, image picker, drop/paste insertion, source-mode toggle,
+  `insertImageFile()` / `setFileManager()`, image picker, drop/paste insertion, an image node view
+  with corner-handle resizing, move/copy drag semantics and cursor affordances, source-mode toggle,
   read-only, destroy, form-associated `<edit2-editor>` custom element.
 - `@edit2/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
   data-URL helper and an XHR multipart adapter with progress and abort.
@@ -670,10 +671,10 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
   insert-table button, image upload with mock progress, the source-mode toggle, and a separate
   form/custom-element page.
-- 96 unit tests and 10 Playwright tests passing.
+- 103 unit tests and 13 Playwright tests passing.
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
 - Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no browse modal, image
-  resize/caption/alt prompt or `@edit2/image` package yet, no attachment/link picker, no S3/Cloudinary
+  caption/alt prompt or `@edit2/image` package yet, no attachment/link picker, no S3/Cloudinary
   example adapters, no Starlight docs, spacing is token-only, no row/column header options in the UI,
   source mode has no Emmet, worker formatting, split preview or lossy warning, and its chunk needs
   trimming.

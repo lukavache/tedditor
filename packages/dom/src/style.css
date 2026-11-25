@@ -301,9 +301,104 @@
     border-radius: var(--e2-radius-sm);
   }
 
-  .e2-content .e2-prosemirror img.ProseMirror-selectednode {
+  .e2-content .e2-prosemirror .e2-image {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+    line-height: 0;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--e2-radius-sm);
+    cursor: grab;
+    transition: box-shadow 120ms ease;
+  }
+
+  .e2-content .e2-prosemirror .e2-image:hover .e2-image__img {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--e2-color-primary) 45%, transparent);
+  }
+
+  .e2-content .e2-prosemirror .e2-image.e2-image--dragging .e2-image__img {
+    cursor: grabbing;
+    box-shadow: 0 0 0 2px var(--e2-color-primary);
+  }
+
+  .e2-content .e2-prosemirror .e2-image.ProseMirror-selectednode {
     outline: 2px solid var(--e2-color-primary);
     outline-offset: 2px;
+    border-radius: var(--e2-radius-sm);
+  }
+
+  .e2-content .e2-prosemirror .e2-image__handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--e2-color-primary);
+    border-radius: 2px;
+    background: var(--e2-color-bg, #fff);
+    opacity: 0;
+    transition: opacity 120ms ease;
+    z-index: 1;
+  }
+
+  .e2-content .e2-prosemirror .e2-image:hover .e2-image__handle,
+  .e2-content .e2-prosemirror .e2-image.ProseMirror-selectednode .e2-image__handle,
+  .e2-content .e2-prosemirror .e2-image.e2-image--resizing .e2-image__handle {
+    opacity: 1;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__handle--nw {
+    top: -5px;
+    left: -5px;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__handle--ne {
+    top: -5px;
+    right: -5px;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__handle--sw {
+    bottom: -5px;
+    left: -5px;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__handle--se {
+    right: -5px;
+    bottom: -5px;
+  }
+
+  .e2-content .e2-prosemirror .e2-image__badge {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    color: #fff;
+    background: rgb(15 23 42 / 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .e2-content .e2-prosemirror .e2-image:hover .e2-image__badge,
+  .e2-content .e2-prosemirror .e2-image.ProseMirror-selectednode .e2-image__badge,
+  .e2-content .e2-prosemirror .e2-image.e2-image--resizing .e2-image__badge {
+    opacity: 1;
+  }
+
+  html.e2-image-resizing,
+  /* biome-ignore lint/style/noDescendingSpecificity: transient state intentionally overrides page cursors */
+  html.e2-image-resizing * {
+    /* biome-ignore lint/complexity/noImportantStyles: the resize cursor must win over component cursors */
+    cursor: var(--e2-image-resize-cursor, nwse-resize) !important;
+    user-select: none;
   }
 
   .e2-content .e2-prosemirror table {

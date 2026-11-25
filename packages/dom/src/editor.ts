@@ -19,8 +19,17 @@ import {
   stripFileExtension,
 } from '@edit2/file-manager';
 import type { SourceEditor } from '@edit2/source-code';
-import type { EditorState, Plugin, Transaction } from 'prosemirror-state';
+import { Fragment, Slice } from 'prosemirror-model';
+import {
+  type EditorState,
+  NodeSelection,
+  type Plugin,
+  Selection,
+  type Transaction,
+} from 'prosemirror-state';
+import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
+import { createImageNodeView } from './image-view';
 import { createPlaceholderPlugin } from './placeholder';
 import {
   createToolbar,
@@ -79,6 +88,12 @@ function imageFiles(files: FileList | null | undefined): File[] {
   return Array.from(files).filter((file) => file.type.startsWith('image/'));
 }
 
+function isCopyDrag(event: DragEvent): boolean {
+  const isMac =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '');
+  return isMac ? event.altKey : event.ctrlKey;
+}
+
 function toEdit2Error(error: unknown): Edit2Error {
   if (error instanceof Error) return error as Edit2Error;
 
@@ -100,6 +115,7 @@ export class Edit2Editor {
   private sourceContainer: HTMLElement | null = null;
   private sourceEditor: SourceEditor | null = null;
   private sourcePending = false;
+  private draggedImage: { pos: number } | null = null;
   private destroyed = false;
 
   constructor(config: Edit2Config) {
@@ -143,6 +159,17 @@ export class Edit2Editor {
       handleDOMEvents: {
         drop: this.handleDrop,
         paste: this.handlePaste,
+      },
+      nodeViews: {
+        image: (node, editorView, getPos) =>
+          createImageNodeView(node, editorView, getPos, {
+            onDragStart: (pos) => {
+              this.draggedImage = { pos };
+            },
+            onDragEnd: () => {
+              this.draggedImage = null;
+            },
+          }),
       },
       attributes: {
         class: 'e2-prosemirror ProseMirror',
@@ -437,14 +464,71 @@ export class Edit2Editor {
     this.options.onError?.(error);
   }
 
-  private handleDrop = (_view: EditorView, event: DragEvent): boolean => {
+  private handleDrop = (view: EditorView, event: DragEvent): boolean => {
     const files = imageFiles(event.dataTransfer?.files);
-    if (files.length === 0) return false;
+    const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
+
+    if (files.length > 0) {
+      event.preventDefault();
+      if (coords) this.placeCaretAt(coords.pos);
+      view.focus();
+      for (const file of files) void this.insertImageFile(file);
+      return true;
+    }
+
+    const drag = this.draggedImage;
+    if (!drag) return false;
+
+    this.draggedImage = null;
+    if (!coords) return false;
 
     event.preventDefault();
-    for (const file of files) void this.insertImageFile(file);
+    this.moveImage(drag.pos, coords.pos, isCopyDrag(event));
     return true;
   };
+
+  /**
+   * Moves an image dragged inside the editor. The built-in handler relies on the live selection,
+   * which can duplicate the node when the selection moved during the drag; deleting and inserting
+   * the same node is deterministic.
+   */
+  private moveImage(from: number, target: number, copy: boolean): void {
+    const { state, view } = this;
+    const node = state.doc.nodeAt(from);
+
+    if (!node || node.type !== state.schema.nodes.image) return;
+    if (target > from && target < from + node.nodeSize) return;
+
+    const slice = new Slice(Fragment.from(node), 0, 0);
+    const transaction = state.tr;
+
+    if (!copy) transaction.delete(from, from + node.nodeSize);
+
+    const position = dropPoint(transaction.doc, transaction.mapping.map(target), slice);
+    if (position == null) return;
+
+    transaction.replaceRange(position, position, slice);
+
+    if (NodeSelection.isSelectable(node)) {
+      try {
+        transaction.setSelection(NodeSelection.create(transaction.doc, position));
+      } catch {
+        // Leave the selection alone when the drop point cannot hold a node selection.
+      }
+    }
+
+    view.dispatch(transaction.scrollIntoView());
+    view.focus();
+  }
+
+  private placeCaretAt(position: number): void {
+    const { state, view } = this;
+    const selection = Selection.near(state.doc.resolve(position));
+
+    if (!selection.eq(state.selection)) {
+      view.dispatch(state.tr.setSelection(selection));
+    }
+  }
 
   private handlePaste = (_view: EditorView, event: ClipboardEvent): boolean => {
     const files = imageFiles(event.clipboardData?.files);

@@ -146,6 +146,12 @@ editor.setFileManager(fileManager);
 
 For `<edit2-editor>`, call `element.setFileManager(fileManager)` after mount.
 
+Images render through a node view while editing. Hovering shows four corner handles; dragging one
+resizes while keeping the aspect ratio, and the size is committed as `width`/`height` attributes
+when the pointer is released. A badge shows the current dimensions. Dragging the image body moves
+it (hold Ctrl, or Alt on macOS, to copy) and drops land at the pointer. Images without a stored size
+keep their intrinsic dimensions.
+
 ## Scripts
 
 ```bash

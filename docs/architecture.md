@@ -10,7 +10,8 @@ Phase 0 walking skeleton with the tables, spacing, source-mode and custom-elemen
 - Schema: paragraphs, headings, blockquote, code block, lists, marks, links, tables
 - Commands for formatting, headings, lists, quotes, history, tables and block spacing
 - Token-based block spacing serialized as `data-e2-spacing` (ADR-0006)
-- Inline images with safe URL parsing, upload previews and drag-drop/paste (ADR-0007)
+- Inline images with safe URL parsing, upload previews, drag-drop/paste, move-by-drag and
+  corner-handle resizing (ADR-0007)
 - File-manager adapter contract, runtime validation, picker and XHR upload adapter
 - Vanilla DOM toolbar and editor lifecycle, with contextual table tools
 - Form-associated `<edit2-editor>` custom element (ADR-0002)
@@ -87,6 +88,9 @@ toolbar click ──► command ──► transaction ──► new state
 - Images are ordinary `image` nodes in the core schema. Upload state is tracked by a non-serialized
   `uploadId`, so async replacements survive edits. Storage is behind `FileManagerAdapter`; the DOM
   layer never calls a network API directly.
+- The editing view uses an `image` node view from `@edit2/dom`: it renders the resize handles, size
+  badge and cursors, and commits pointer resizes as `width`/`height` attributes. Serialization still
+  uses the schema's `toDOM`, so the output stays plain `<img>`.
 - Image URLs and link URLs use separate allowlists. Image data URLs are allowed for offline
   prototypes; `href` data URLs are not.
 - The file-manager package owns adapter validation, the picker and the default XHR upload adapter.

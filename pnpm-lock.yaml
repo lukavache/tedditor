@@ -264,9 +264,15 @@ importers:
       '@edit2/source-code':
         specifier: workspace:*
         version: link:../source-code
+      prosemirror-model:
+        specifier: ^1.25.13
+        version: 1.25.13
       prosemirror-state:
         specifier: ^1.4.4
         version: 1.4.4
+      prosemirror-transform:
+        specifier: ^1.12.6
+        version: 1.12.6
       prosemirror-view:
         specifier: ^1.42.9
         version: 1.42.9

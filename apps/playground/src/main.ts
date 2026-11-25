@@ -58,7 +58,7 @@ const editor = createEditor({
         </tr>
       </tbody>
     </table>
-    <p data-e2-spacing="sm">Put the cursor in a table to reveal the row and column tools. Use the image button or drop an image into the editor.</p>
+    <p data-e2-spacing="sm">Use the image button or drop an image into the editor. Hover an image to drag a corner and resize it, or drag the image itself to move it.</p>
   `,
   toolbar: 'full',
   placeholder: 'Start writing…',

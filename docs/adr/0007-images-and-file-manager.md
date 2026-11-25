@@ -24,9 +24,9 @@ The base schema gets an `image` node:
 - `uploadId` is never serialized. It lets the upload pipeline find the node after the document has
   changed instead of relying on a numeric position.
 
-A block `figure`/`figcaption` node, resize handles, alignment and link-wrapping belong to the future
-`@edit2/image` package. The plugin API does not exist yet, so the inline node lives in
-`@edit2/core` for this spike.
+A block `figure`/`figcaption` node, alignment, an alt-text prompt and link-wrapping belong to the
+future `@edit2/image` package. Corner-handle resizing is part of this spike. The plugin API does not
+exist yet, so the inline node lives in `@edit2/core` and its interactive view in `@edit2/dom`.
 
 ### File manager
 
@@ -71,6 +71,26 @@ interface FileManagerAdapter {
 The image picker input is persistent and hidden inside the editor root, which also makes the flow
 testable with Playwright's file chooser.
 
+### Editing interactions
+
+`@edit2/dom` registers an `image` node view rather than relying on the raw `toDOM` output:
+
+- Hovering or selecting the image reveals four 10 px corner handles. Handles use diagonal
+  `nwse-resize` / `nesw-resize` cursors; the body uses `grab` and switches to `grabbing` while
+  dragging.
+- Resizing projects pointer movement onto the corner diagonal, so the aspect ratio is preserved and
+  the image never collapses below 24 px or grows past the editable surface. A badge shows the live
+  size. The final `width`/`height` are committed in one transaction on pointer release, so undo
+  restores the previous size in a single step.
+- Dragging the body moves the image instead of duplicating it. The node view records the node
+  position at `dragstart`; on `drop`, the editor deletes that exact node and inserts it at
+  `dropPoint()`, which stays correct even when the drop changes the selection. Ctrl (Alt on macOS)
+  copies intentionally.
+- File drops place the caret at the pointer before inserting, so the upload lands where it was
+  dropped rather than at a stale selection.
+- Unhandled drops still go through ProseMirror, so dragging an image from another page copies it as
+  expected.
+
 ## Consequences
 
 - Hosts can ship images in minutes with an endpoint, or plug in an existing media library.
@@ -83,7 +103,8 @@ testable with Playwright's file chooser.
 
 ## Open work
 
-- `@edit2/image`: figure/caption, resize handles, alignment, alt-text prompt, replace, image toolbar.
+- `@edit2/image`: figure/caption, alignment, alt-text prompt, replace, image toolbar and advanced
+  resizing (edge handles, free aspect ratio, numeric input).
 - Browse modal, attachment/link picker and `browse()` handoff demo.
 - Example adapters for local Express, S3 presigned URLs and Cloudinary.
 - Upload/paste/drop tests with a mock server (MSW) and SVG/URL XSS fixtures.

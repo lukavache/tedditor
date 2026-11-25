@@ -38,7 +38,10 @@ handling (including `blob:` previews and image data URLs) and `insertImage()`, `
 `removeImage()` commands. New editor API: `insertImage()`, `insertImageFile()`, `pickImage()` and
 `setFileManager()`. The toolbar image button, drag-and-drop and paste share one pipeline: a local
 preview with a non-serialized `uploadId`, upload progress, then an attribute update. Without an
-adapter the image is stored as a data URL.
+adapter the image is stored as a data URL. The editing view adds a node view with hover/selection
+corner handles, diagonal resize cursors, a live size badge and aspect-ratio resizing committed as
+`width`/`height` attributes. Dragging the image body now moves it deterministically instead of
+duplicating it (Ctrl/Alt copies), and file drops land at the pointer.
 
 File manager: new `@edit2/file-manager` package with the `FileManagerAdapter` contract, runtime
 validation, a reusable hidden file picker, a data-URL helper and `createUploadAdapter()` for

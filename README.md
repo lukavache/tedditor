@@ -32,7 +32,8 @@ The current skeleton supports:
 - Bullet and ordered lists
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
-- Images: insert from a file picker, drag-drop or paste, with upload progress and a local preview
+- Images: insert from a file picker, drag-drop or paste, with upload progress, a local preview,
+  drag-to-move and corner-handle resizing
 - File-manager adapters for any storage backend, plus a default XHR upload adapter
 - Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
@@ -76,6 +77,9 @@ const editor = createEditor({
 ```
 
 - The toolbar image button, drag-and-drop and clipboard images all go through the adapter.
+- Hover an image to reveal corner handles: drag one to resize with the aspect ratio preserved, and
+  the final size is stored as `width`/`height` attributes in the HTML.
+- Drag the image body to move it. A plain drag moves the image; hold Ctrl (Alt on macOS) to copy it.
 - A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
 - Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
   production HTML.
