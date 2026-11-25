@@ -744,7 +744,7 @@ selection/focus/blur events, with unit and Playwright coverage. Remaining Phase 
 
 - [x] Unit tests for commands, serializer, sanitizer and schema.
 - [x] Playwright smoke suite in Chromium/Firefox/WebKit.
-- [ ] Paste fixture corpus v1 (plain text, HTML, Word, Google Docs).
+- [x] Paste fixture corpus v1 (plain text, HTML, Word, Google Docs).
 - [x] Bundle budget enforced in CI.
 - [x] Vanilla example and docs quick start.
 

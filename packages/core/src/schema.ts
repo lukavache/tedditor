@@ -267,17 +267,64 @@ const nodes = addListNodes(OrderedMap.from(baseNodes), 'paragraph block*', 'bloc
   .append(taskNodes)
   .append(tableNodeSpecs);
 
+function isBoldWeight(value: string): boolean {
+  const weight = value.trim().toLowerCase();
+  if (weight === 'bold' || weight === 'bolder') return true;
+
+  const numeric = Number.parseInt(weight, 10);
+  return Number.isFinite(numeric) && numeric >= 600;
+}
+
+function isItalicSlant(value: string): boolean {
+  const style = value.trim().toLowerCase();
+  return style === 'italic' || style === 'oblique';
+}
+
+function hasDecoration(value: string, decoration: string): boolean {
+  return value.trim().toLowerCase().split(/\s+/).includes(decoration);
+}
+
 const marks: Record<string, MarkSpec> = {
   strong: {
-    parseDOM: [{ tag: 'strong' }, { tag: 'b' }, { style: 'font-weight=bold' }],
+    parseDOM: [
+      { tag: 'strong' },
+      {
+        tag: 'b',
+        // Google Docs wraps pasted documents in `<b style="font-weight:normal">`.
+        getAttrs: (dom) =>
+          typeof dom === 'string' || !dom.style.fontWeight || isBoldWeight(dom.style.fontWeight)
+            ? null
+            : false,
+      },
+      {
+        style: 'font-weight',
+        getAttrs: (value) => (isBoldWeight(value) ? null : false),
+      },
+    ],
     toDOM: () => ['strong', 0],
   },
   em: {
-    parseDOM: [{ tag: 'em' }, { tag: 'i' }, { style: 'font-style=italic' }],
+    parseDOM: [
+      { tag: 'em' },
+      {
+        tag: 'i',
+        getAttrs: (dom) =>
+          typeof dom === 'string' || !dom.style.fontStyle || isItalicSlant(dom.style.fontStyle)
+            ? null
+            : false,
+      },
+      { style: 'font-style', getAttrs: (value) => (isItalicSlant(value) ? null : false) },
+    ],
     toDOM: () => ['em', 0],
   },
   underline: {
-    parseDOM: [{ tag: 'u' }, { style: 'text-decoration=underline' }],
+    parseDOM: [
+      { tag: 'u' },
+      {
+        style: 'text-decoration',
+        getAttrs: (value) => (hasDecoration(value, 'underline') ? null : false),
+      },
+    ],
     toDOM: () => ['u', 0],
   },
   strikethrough: {
@@ -285,7 +332,10 @@ const marks: Record<string, MarkSpec> = {
       { tag: 's' },
       { tag: 'strike' },
       { tag: 'del' },
-      { style: 'text-decoration=line-through' },
+      {
+        style: 'text-decoration',
+        getAttrs: (value) => (hasDecoration(value, 'line-through') ? null : false),
+      },
     ],
     toDOM: () => ['s', 0],
   },

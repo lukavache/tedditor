@@ -34,6 +34,11 @@ stop and arrow/Home/End navigation, and a responsive toolbar that wraps at mediu
 trailing controls into a More menu below 560px. Both the bubble menu and source mode can be disabled
 with the `bubbleMenu` and `sourceMode` config options or the matching element attributes.
 
+Paste: Word and Google Docs inline `font-weight`, `font-style` and `text-decoration` styles now map
+to strong, em, underline and strikethrough marks, numeric weights such as `700` are recognised, and
+the Google Docs `font-weight: normal` wrapper no longer boldens whole pasted documents. A fixture
+suite covers Word, Google Docs, unsafe HTML, tables, lists and Edit2 attributes.
+
 Forms and events: `<edit2-editor>` gains `required` constraint validation through `ElementInternals`
 and re-emits `edit2:selection`, `edit2:focus` and `edit2:blur`. `createEditor()` gains `onSelection`,
 `onFocus` and `onBlur` callbacks.
