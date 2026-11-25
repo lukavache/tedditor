@@ -15,6 +15,7 @@ export type ToolbarCommand =
   | 'bulletList'
   | 'orderedList'
   | 'blockquote'
+  | 'image'
   | 'table'
   | 'addRow'
   | 'addColumn'
@@ -49,6 +50,7 @@ export const toolbarPresets = {
     'orderedList',
     'blockquote',
     '|',
+    'image',
     'table',
     'addRow',
     'addColumn',
@@ -90,6 +92,7 @@ const BUTTONS: Record<ToolbarCommand, ButtonConfig> = {
   bulletList: { label: '•', title: 'Bullet list', shortcut: 'Mod+Shift+8' },
   orderedList: { label: '1.', title: 'Ordered list', shortcut: 'Mod+Shift+7' },
   blockquote: { label: 'Quote', title: 'Blockquote', shortcut: 'Mod+Shift+9' },
+  image: { label: '▧', title: 'Insert image' },
   table: { label: '▦', title: 'Insert table' },
   addRow: { label: '+ Row', title: 'Add row below' },
   addColumn: { label: '+ Col', title: 'Add column right' },
@@ -157,6 +160,7 @@ function isActive(state: EditorState, command: ToolbarCommand): boolean {
       return ancestorActive(state, 'ordered_list');
     case 'blockquote':
       return ancestorActive(state, 'blockquote');
+    case 'image':
     case 'table':
     case 'addRow':
     case 'addColumn':

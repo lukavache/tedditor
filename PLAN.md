@@ -1,6 +1,6 @@
 # Edit2 — Step-by-Step Build Plan
 
-**Status:** Phase 0 in progress · **Date:** 2026-11-19 · **Owner:** Luka
+**Status:** Phase 0 in progress · **Date:** 2026-11-25 · **Owner:** Luka
 
 **Goal:** An MIT-licensed, framework-agnostic, npm-published rich text editor that is easier to set up than Jodit/TinyMCE/CKEditor, and noticeably better at images, tables, spacing, file management, and source editing.
 
@@ -626,13 +626,14 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   - `size-limit` and `publint`/`attw` are not wired up yet.
 - [x] Set up CI with typecheck, lint, unit tests, build and a Playwright job.
   - Bundle-size and package-publishing checks are still to be added.
-- [x] Write ADRs 0001–0006 (engine, vanilla UI, source mode, styling, package boundaries, token
-      spacing).
-- [x] Run four spikes:
+- [x] Write ADRs 0001–0007 (engine, vanilla UI, source mode, styling, package boundaries, token
+      spacing, images/file manager).
+- [x] Run the feasibility spikes:
   1. ProseMirror + `prosemirror-tables` + spacing attrs + container-query stylesheet.
   2. CodeMirror 6 + `vscode-html-languageservice` completion/lint + formatter worker.
   3. `<edit2-editor>` custom element with form association + React/Vue wrappers.
   4. HTML round-trip corpus + sanitizer allowlist.
+  5. Images + file-manager adapter (added after the first four proved the foundations).
   - Spike 1 is done: tables, row/column/merge/delete commands, contextual toolbar buttons, token
     spacing with `data-e2-spacing` and a container query (ADR-0006). Spike demo lives in the
     playground.
@@ -645,32 +646,42 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
     shared conformance suite are still open.
   - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
     `packages/core/test/document.test.ts`, plus table and spacing cases.
+  - Spike 5 is done: inline `image` node with safe URL parsing/serialization, drag-drop and paste
+    insertion, a `blob:` preview pipeline, and `@edit2/file-manager` with the adapter contract,
+    runtime validation, a reusable file picker and an XHR multipart upload adapter. A data-URL
+    fallback keeps offline demos working. See ADR-0007.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
 - [ ] Freeze the HTML output contract and event names for alpha.
 
-**Current Phase 0 state (all four spikes have a first version)**
+**Current Phase 0 state (all five spikes have a first version)**
 
-- `@edit2/core`: ProseMirror schema with tables, sanitized parse/serialize, commands (formatting,
-  lists, quotes, tables, spacing), input rules, table keymap.
+- `@edit2/core`: ProseMirror schema with tables, images, sanitized parse/serialize, commands
+  (formatting, lists, quotes, tables, spacing, images), input rules, table keymap.
 - `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
-  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, source-mode toggle, read-only, destroy,
-  form-associated `<edit2-editor>` custom element.
+  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, `insertImage()` /
+  `insertImageFile()` / `setFileManager()`, image picker, drop/paste insertion, source-mode toggle,
+  read-only, destroy, form-associated `<edit2-editor>` custom element.
+- `@edit2/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
+  data-URL helper and an XHR multipart adapter with progress and abort.
 - `@edit2/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
 - `@edit2/react`: thin wrapper over `<edit2-editor>` with typed props, event forwarding, controlled
-  `value` and an imperative handle.
-- `edit2`: meta package re-exporting core and dom.
+  `value`, `fileManager` prop and an imperative handle.
+- `edit2`: meta package re-exporting core, dom and file-manager.
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
-  insert-table button, the source-mode toggle, and a separate form/custom-element page.
-- 64 unit tests and 9 Playwright tests passing.
+  insert-table button, image upload with mock progress, the source-mode toggle, and a separate
+  form/custom-element page.
+- 96 unit tests and 10 Playwright tests passing.
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
-- Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no images/file manager, no
-  Starlight docs, spacing is token-only, no row/column header options in the UI, source mode has no
-  Emmet, worker formatting, split preview or lossy warning, and its chunk needs trimming.
+- Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no browse modal, image
+  resize/caption/alt prompt or `@edit2/image` package yet, no attachment/link picker, no S3/Cloudinary
+  example adapters, no Starlight docs, spacing is token-only, no row/column header options in the UI,
+  source mode has no Emmet, worker formatting, split preview or lossy warning, and its chunk needs
+  trimming.
 
-**Next in Phase 0:** publish/CI hardening (npm reservation, `size-limit`, `publint`/`attw`), then the
-images/file-manager spike.
+**Next in Phase 0:** publish/CI hardening (npm reservation, `size-limit`, `publint`/`attw`), then
+Phase 1.
 
-**Deliverables:** repo, ADRs, four spike demos, CI green, docs skeleton.
+**Deliverables:** repo, ADRs, five spike demos, CI green, docs skeleton.
 
 **Exit criteria:** spikes prove feasibility and rough bundle sizes; build/test/dev commands work; API RFC reviewed.
 

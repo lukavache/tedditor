@@ -2,13 +2,14 @@
 
 "@edit2/core": minor
 "@edit2/dom": minor
+"@edit2/file-manager": minor
 "@edit2/source-code": minor
 "@edit2/react": minor
 "edit2": minor
 ---
 
-Add tables, token-based block spacing, a lazy-loaded source mode, a form-associated custom element
-and a React wrapper.
+Add tables, images with file-manager uploads, token-based block spacing, a lazy-loaded source mode,
+a form-associated custom element and a React wrapper.
 
 Tables: `table`, `table_row`, `table_cell` and `table_header` nodes, row/column add and delete,
 merge and split cells, header-row toggle, column resizing, Tab navigation, and formatting inside
@@ -31,3 +32,16 @@ remounts on appearance attributes without losing content.
 React: new `@edit2/react` package with a thin `<Edit2Editor>` wrapper. Props map to element
 attributes, `onChange`/`onReady` forward element events, `value` is controllable, and a `ref`
 exposes `getEditor()` and `focus()`. The element is registered on import.
+
+Images: an inline `image` node with `src`, `alt`, `title`, `width` and `height`, safe image URL
+handling (including `blob:` previews and image data URLs) and `insertImage()`, `updateImage()` and
+`removeImage()` commands. New editor API: `insertImage()`, `insertImageFile()`, `pickImage()` and
+`setFileManager()`. The toolbar image button, drag-and-drop and paste share one pipeline: a local
+preview with a non-serialized `uploadId`, upload progress, then an attribute update. Without an
+adapter the image is stored as a data URL.
+
+File manager: new `@edit2/file-manager` package with the `FileManagerAdapter` contract, runtime
+validation, a reusable hidden file picker, a data-URL helper and `createUploadAdapter()` for
+multipart endpoints (headers, extra fields, response mapping, progress and `AbortSignal` support).
+Uploads emit `edit2:upload-start`, `edit2:upload-progress`, `edit2:upload-success` and
+`edit2:upload-error` on the editor root.

@@ -1,3 +1,4 @@
+import type { FileManagerAdapter } from '@edit2/file-manager';
 import { createEditor, type Edit2Config, type Edit2Editor } from './editor';
 import type { ToolbarItem } from './toolbar';
 
@@ -55,6 +56,7 @@ export class Edit2EditorElement extends HTMLElementBase {
   private lastValue = '';
   private mountContent: string | null = null;
   private mounting = false;
+  private fileManager: FileManagerAdapter | null = null;
 
   constructor() {
     super();
@@ -92,6 +94,12 @@ export class Edit2EditorElement extends HTMLElementBase {
 
   getEditor(): Edit2Editor | null {
     return this.editor;
+  }
+
+  /** Sets the file manager after mount; adapters cannot be expressed as HTML attributes. */
+  setFileManager(adapter: FileManagerAdapter | null | false): void {
+    this.fileManager = adapter || null;
+    this.editor?.setFileManager(this.fileManager);
   }
 
   override focus(options?: FocusOptions): void {
@@ -177,6 +185,7 @@ export class Edit2EditorElement extends HTMLElementBase {
         placeholder: this.getAttribute('placeholder') ?? undefined,
         ariaLabel: this.getAttribute('aria-label') ?? undefined,
         sourceMode: this.getAttribute('source-mode') !== 'false',
+        fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
         onReady: (editor) => {
           this.syncFormValue(editor.getHTML());

@@ -88,7 +88,63 @@ export function ArticleBody() {
 ```
 
 `@edit2/react` registers `<edit2-editor>` on import and forwards `getEditor()`/`focus()` through a
-`ref`. `value` makes the editor controlled; `defaultValue` sets initial content.
+`ref`. `value` makes the editor controlled; `defaultValue` sets initial content. A `fileManager` prop
+is applied through the element property.
+
+## Images
+
+```ts
+import { createEditor, createUploadAdapter } from 'edit2';
+
+const editor = createEditor({
+  target: '#editor',
+  toolbar: 'full',
+  fileManager: createUploadAdapter({
+    endpoint: '/api/uploads',
+    field: 'file',
+    headers: { authorization: `Bearer ${token}` },
+    mapResponse: (body, file) => {
+      const data = body as { id: string; url: string; width: number; height: number };
+      return {
+        id: data.id,
+        name: file.name,
+        url: data.url,
+        mime: file.type,
+        width: data.width,
+        height: data.height,
+      };
+    },
+  }),
+});
+```
+
+The image button, drag-and-drop and pasted images all use the adapter. Progress is available through
+`editor.root` events:
+
+```ts
+editor.root.addEventListener('edit2:upload-progress', (event) => {
+  const { percent } = event.detail;
+  console.log(`Uploaded ${percent ?? '?'}%`);
+});
+```
+
+Use your own media library instead by implementing `browse()` (or both `browse()` and `upload()`).
+Without an adapter, images are inlined as data URLs, which is useful for demos but should not be
+used for production content.
+
+```ts
+const fileManager = {
+  async browse({ kind }) {
+    const item = await myMediaModal.open({ kind });
+    return item ?? null;
+  },
+  resolveUrl: (item, variant) => (variant === 'thumbnail' ? item.thumbnailUrl : item.url),
+};
+
+editor.setFileManager(fileManager);
+```
+
+For `<edit2-editor>`, call `element.setFileManager(fileManager)` after mount.
 
 ## Scripts
 

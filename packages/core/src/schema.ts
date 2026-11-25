@@ -16,6 +16,26 @@ export function isSafeUrl(url: string): boolean {
   }
 }
 
+const IMAGE_DATA_URL = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)(?:;[^,]*)?,/i;
+
+/**
+ * Image sources are allowed to use `http(s)`, `blob:` previews and raster (or SVG) data URLs.
+ * Links stay stricter because `javascript:` works in `href`, while scripts do not run in `img`.
+ */
+export function isSafeImageUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  if (IMAGE_DATA_URL.test(url)) return true;
+
+  try {
+    const parsed = new URL(url, 'https://edit2.invalid');
+    return (
+      parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'blob:'
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** Spacing tokens available on block nodes. Rendered through the editor stylesheet. */
 export const SPACING_VALUES = ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 
@@ -44,6 +64,13 @@ function readBlockAttrs(dom: HTMLElement | string): { spacing: SpacingValue | nu
 
   const spacing = dom.getAttribute(SPACING_ATTR);
   return { spacing: isSpacingValue(spacing) ? spacing : null };
+}
+
+function readDimension(value: string | null): number | null {
+  if (!value) return null;
+
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
 function writeBlockAttrs(node: { attrs: Record<string, unknown> }): Record<string, string> {
@@ -101,6 +128,52 @@ const baseNodes: Record<string, NodeSpec> = {
     selectable: false,
     parseDOM: [{ tag: 'br' }],
     toDOM: () => ['br'],
+  },
+  image: {
+    inline: true,
+    group: 'inline',
+    draggable: true,
+    atom: true,
+    attrs: {
+      src: {},
+      alt: { default: null },
+      title: { default: null },
+      width: { default: null },
+      height: { default: null },
+      /** Internal marker used to find an image while its upload is in flight. Never serialized. */
+      uploadId: { default: null },
+    },
+    parseDOM: [
+      {
+        tag: 'img[src]',
+        getAttrs: (dom) => {
+          if (typeof dom === 'string') return false;
+
+          const src = dom.getAttribute('src');
+          if (!src || !isSafeImageUrl(src)) return false;
+
+          return {
+            src,
+            alt: dom.getAttribute('alt'),
+            title: dom.getAttribute('title'),
+            width: readDimension(dom.getAttribute('width')),
+            height: readDimension(dom.getAttribute('height')),
+          };
+        },
+      },
+    ],
+    toDOM: (node) => {
+      const attrs: Record<string, string> = {
+        src: node.attrs.src,
+        alt: node.attrs.alt ?? '',
+      };
+
+      if (node.attrs.title) attrs.title = node.attrs.title;
+      if (typeof node.attrs.width === 'number') attrs.width = String(node.attrs.width);
+      if (typeof node.attrs.height === 'number') attrs.height = String(node.attrs.height);
+
+      return ['img', attrs];
+    },
   },
   text: {
     group: 'inline',

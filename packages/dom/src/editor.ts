@@ -2,11 +2,22 @@ import {
   type ChangePayload,
   commands,
   createEditorState,
+  type Edit2Error,
+  type ImageOptions,
   type InsertTableOptions,
   parseHtml,
   type SpacingValue,
   serializeHtml,
 } from '@edit2/core';
+import {
+  assertFileManagerAdapter,
+  createFilePicker,
+  type FileManagerAdapter,
+  FileManagerError,
+  type FilePicker,
+  readFileAsDataUrl,
+  stripFileExtension,
+} from '@edit2/file-manager';
 import type { SourceEditor } from '@edit2/source-code';
 import type { EditorState, Plugin, Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
@@ -31,8 +42,11 @@ export interface Edit2Config {
   ariaLabel?: string;
   /** Show the source-mode toggle in the toolbar. Defaults to true. */
   sourceMode?: boolean;
+  /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
+  fileManager?: FileManagerAdapter;
   onChange?: (payload: ChangePayload) => void;
   onReady?: (editor: Edit2Editor) => void;
+  onError?: (error: Edit2Error) => void;
 }
 
 function resolveTarget(target: Element | string): Element {
@@ -52,6 +66,27 @@ function resolveToolbar(toolbar: Edit2Config['toolbar']): ToolbarItem[] | null {
   return toolbarPresets[toolbar ?? 'full'];
 }
 
+function createUploadId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+
+  return `upload-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function imageFiles(files: FileList | null | undefined): File[] {
+  if (!files) return [];
+  return Array.from(files).filter((file) => file.type.startsWith('image/'));
+}
+
+function toEdit2Error(error: unknown): Edit2Error {
+  if (error instanceof Error) return error as Edit2Error;
+
+  const wrapped = new Error(String(error)) as Edit2Error;
+  wrapped.code = 'image-upload-failed';
+  return wrapped;
+}
+
 export class Edit2Editor {
   readonly view: EditorView;
   readonly root: HTMLElement;
@@ -59,6 +94,8 @@ export class Edit2Editor {
 
   private readonly options: Edit2Config;
   private readonly content: HTMLElement;
+  private readonly imagePicker: FilePicker;
+  private fileManager: FileManagerAdapter | null;
   private readOnly: boolean;
   private sourceContainer: HTMLElement | null = null;
   private sourceEditor: SourceEditor | null = null;
@@ -71,6 +108,8 @@ export class Edit2Editor {
 
     this.options = config;
     this.readOnly = config.readOnly ?? false;
+    if (config.fileManager) assertFileManagerAdapter(config.fileManager);
+    this.fileManager = config.fileManager ?? null;
 
     this.root = document.createElement('div');
     this.root.className = 'e2-editor';
@@ -83,6 +122,9 @@ export class Edit2Editor {
         : resolved;
     this.toolbar = items ? createToolbar(this, items) : null;
     if (this.toolbar) this.root.append(this.toolbar.element);
+
+    this.imagePicker = createFilePicker({ accept: 'image/*' });
+    this.root.append(this.imagePicker.element);
 
     const content = document.createElement('div');
     content.className = 'e2-content';
@@ -98,6 +140,10 @@ export class Edit2Editor {
       state: createEditorState(initialHtml, plugins),
       editable: () => !this.readOnly,
       dispatchTransaction: this.dispatchTransaction,
+      handleDOMEvents: {
+        drop: this.handleDrop,
+        paste: this.handlePaste,
+      },
       attributes: {
         class: 'e2-prosemirror ProseMirror',
         role: 'textbox',
@@ -170,6 +216,88 @@ export class Edit2Editor {
     const handled = commands.insertTable(options)(state, view.dispatch, view);
     view.focus();
     return handled;
+  }
+
+  /** Replaces the image adapter, for example after an async upload client is ready. */
+  setFileManager(adapter: FileManagerAdapter | null | false): void {
+    if (adapter) assertFileManagerAdapter(adapter);
+    this.fileManager = adapter || null;
+  }
+
+  /** Inserts an image directly, for example from a URL field in the host UI. */
+  insertImage(options: ImageOptions): boolean {
+    if (this.isSourceMode) return false;
+
+    const { state, view } = this;
+    const handled = commands.insertImage(options)(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Opens the image picker and inserts the chosen files. */
+  async pickImage(): Promise<void> {
+    if (this.readOnly || this.isSourceMode) return;
+
+    const files = await this.imagePicker.open();
+    for (const file of files) {
+      await this.insertImageFile(file);
+    }
+  }
+
+  /**
+   * Inserts a local preview immediately, then swaps it for the stored URL once the file manager
+   * finishes. Without an adapter the image is inlined as a data URL.
+   */
+  async insertImageFile(file: File): Promise<boolean> {
+    if (this.destroyed || this.readOnly || this.isSourceMode) return false;
+
+    if (!file.type.startsWith('image/')) {
+      this.reportError(
+        new FileManagerError('upload-failed', `Edit2: "${file.name}" is not an image.`),
+      );
+      return false;
+    }
+
+    const previewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
+    const uploadId = createUploadId();
+    let inserted = false;
+
+    if (previewUrl) {
+      inserted = commands.insertImage({
+        src: previewUrl,
+        alt: stripFileExtension(file.name),
+        uploadId,
+      })(this.view.state, this.view.dispatch, this.view);
+    }
+
+    this.emitUpload('edit2:upload-start', { file, uploadId });
+
+    try {
+      const attrs = await this.uploadImage(file);
+
+      if (inserted) {
+        commands.updateImage({ ...attrs, uploadId: null }, uploadId)(
+          this.view.state,
+          this.view.dispatch,
+          this.view,
+        );
+      } else {
+        commands.insertImage(attrs)(this.view.state, this.view.dispatch, this.view);
+      }
+
+      this.emitUpload('edit2:upload-success', { file, uploadId });
+      return true;
+    } catch (error) {
+      if (inserted) {
+        commands.removeImage(uploadId)(this.view.state, this.view.dispatch, this.view);
+      }
+
+      this.reportError(toEdit2Error(error));
+      this.emitUpload('edit2:upload-error', { file, uploadId, error });
+      return false;
+    } finally {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }
   }
 
   /**
@@ -275,6 +403,58 @@ export class Edit2Editor {
     this.root.remove();
   }
 
+  private async uploadImage(file: File): Promise<ImageOptions> {
+    const adapter = this.fileManager;
+
+    if (!adapter?.upload) {
+      return { src: await readFileAsDataUrl(file) };
+    }
+
+    const item = await adapter.upload(file, {
+      onProgress: (progress) => {
+        this.emitUpload('edit2:upload-progress', {
+          file,
+          loaded: progress.loaded,
+          total: progress.total,
+          percent: progress.percent,
+        });
+      },
+    });
+
+    return {
+      src: adapter.resolveUrl?.(item, 'original') ?? item.url,
+      ...(item.alt !== undefined ? { alt: item.alt } : {}),
+      ...(item.width !== undefined ? { width: item.width } : {}),
+      ...(item.height !== undefined ? { height: item.height } : {}),
+    };
+  }
+
+  private emitUpload(name: string, detail: Record<string, unknown>): void {
+    this.root.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+  }
+
+  private reportError(error: Edit2Error): void {
+    this.options.onError?.(error);
+  }
+
+  private handleDrop = (_view: EditorView, event: DragEvent): boolean => {
+    const files = imageFiles(event.dataTransfer?.files);
+    if (files.length === 0) return false;
+
+    event.preventDefault();
+    for (const file of files) void this.insertImageFile(file);
+    return true;
+  };
+
+  private handlePaste = (_view: EditorView, event: ClipboardEvent): boolean => {
+    const files = imageFiles(event.clipboardData?.files);
+    if (files.length === 0) return false;
+
+    event.preventDefault();
+    for (const file of files) void this.insertImageFile(file);
+    return true;
+  };
+
   private dispatchTransaction = (transaction: Transaction) => {
     const state = this.view.state.apply(transaction);
     this.view.updateState(state);
@@ -320,6 +500,9 @@ export class Edit2Editor {
         return commands.toggleOrderedList(state, dispatch, view);
       case 'blockquote':
         return commands.toggleBlockquote(state, dispatch, view);
+      case 'image':
+        void this.pickImage();
+        return true;
       case 'table':
         return commands.insertTable()(state, dispatch, view);
       case 'addRow':

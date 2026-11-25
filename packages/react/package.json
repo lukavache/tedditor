@@ -28,7 +28,9 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@edit2/dom": "workspace:*"
+    "@edit2/core": "workspace:*",
+    "@edit2/dom": "workspace:*",
+    "@edit2/file-manager": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.1",

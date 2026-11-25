@@ -32,6 +32,8 @@ The current skeleton supports:
 - Bullet and ordered lists
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
+- Images: insert from a file picker, drag-drop or paste, with upload progress and a local preview
+- File-manager adapters for any storage backend, plus a default XHR upload adapter
 - Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
@@ -52,6 +54,36 @@ editor.insertTable({ rows: 3, cols: 3 });
 editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
 await editor.toggleSourceMode(); // CodeMirror loads on demand
 ```
+
+### Images and file managers
+
+```ts
+import { createEditor, createUploadAdapter } from 'edit2';
+
+const editor = createEditor({
+  target: '#editor',
+  toolbar: 'full',
+  fileManager: createUploadAdapter({
+    endpoint: '/api/uploads',
+    headers: { 'x-csrf-token': getToken() },
+    mapResponse: (body, file) => {
+      const data = body as { id: string; url: string };
+      return { id: data.id, name: file.name, url: data.url, mime: file.type };
+    },
+  }),
+  onError: (error) => console.error(error.code, error.message),
+});
+```
+
+- The toolbar image button, drag-and-drop and clipboard images all go through the adapter.
+- A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
+- Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
+  production HTML.
+- If your media library has its own modal, implement `browse()` instead of `upload()`.
+- `resolveUrl(item, 'thumbnail')` can serve transformed variants.
+
+Events are dispatched on `editor.root` and bubble through `<edit2-editor>`: `edit2:upload-start`,
+`edit2:upload-progress`, `edit2:upload-success` and `edit2:upload-error`.
 
 ### Custom element
 
@@ -111,13 +143,14 @@ export function ArticleBody() {
 
 ## Packages
 
-| Package                | Purpose                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `packages/core`        | Headless schema, state, commands, parsing and serialization |
-| `packages/dom`         | DOM mount, toolbar and editor lifecycle                     |
-| `packages/source-code` | CodeMirror source mode with HTML/CSS intelligence           |
-| `packages/react`       | React wrapper over `<edit2-editor>`                         |
-| `packages/edit2`       | Public meta package                                         |
+| Package                 | Purpose                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `packages/core`         | Headless schema, state, commands, parsing and serialization |
+| `packages/dom`          | DOM mount, toolbar, images and editor lifecycle             |
+| `packages/file-manager` | Adapter contract, file picker and default upload adapter    |
+| `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
+| `packages/react`        | React wrapper over `<edit2-editor>`                         |
+| `packages/edit2`        | Public meta package                                         |
 
 ## Scripts
 
@@ -136,6 +169,7 @@ export function ArticleBody() {
 ```text
 packages/core        Headless engine
 packages/dom         UI shell and editor lifecycle
+packages/file-manager File-manager contract and upload adapter
 packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/edit2       Public package

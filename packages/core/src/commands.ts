@@ -2,7 +2,7 @@ import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
 import { redo, undo } from 'prosemirror-history';
 import type { NodeType, Node as PMNode, Schema } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
-import { type Command, type EditorState, TextSelection } from 'prosemirror-state';
+import { type Command, type EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import {
   addColumnAfter,
   addColumnBefore,
@@ -16,7 +16,7 @@ import {
   splitCell,
   toggleHeaderRow,
 } from 'prosemirror-tables';
-import { isSpacingValue, type SpacingValue, schema } from './schema';
+import { isSafeImageUrl, isSpacingValue, type SpacingValue, schema } from './schema';
 
 const strong = schema.marks.strong!;
 const em = schema.marks.em!;
@@ -221,6 +221,142 @@ export function insertTable(options: InsertTableOptions = {}): Command {
       const tr = state.tr.replaceSelectionWith(node);
       tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(offset, tr.doc.content.size))));
       dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+export interface ImageOptions {
+  src: string;
+  alt?: string | null;
+  title?: string | null;
+  width?: number | null;
+  height?: number | null;
+  /** Internal marker used to find the image while its upload is in flight. */
+  uploadId?: string | null;
+}
+
+export type ImageAttrsUpdate = Partial<ImageOptions>;
+
+function positiveDimension(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? Math.round(value)
+    : null;
+}
+
+function imageAttrsFrom(options: ImageOptions): Record<string, unknown> {
+  return {
+    src: options.src,
+    alt: options.alt ?? null,
+    title: options.title ?? null,
+    width: positiveDimension(options.width),
+    height: positiveDimension(options.height),
+    uploadId: options.uploadId ?? null,
+  };
+}
+
+function imagePatchFrom(attrs: ImageAttrsUpdate): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+
+  if (attrs.src !== undefined) patch.src = attrs.src;
+  if (attrs.alt !== undefined) patch.alt = attrs.alt;
+  if (attrs.title !== undefined) patch.title = attrs.title;
+  if (attrs.width !== undefined) patch.width = positiveDimension(attrs.width);
+  if (attrs.height !== undefined) patch.height = positiveDimension(attrs.height);
+  if (attrs.uploadId !== undefined) patch.uploadId = attrs.uploadId;
+
+  return patch;
+}
+
+function findImage(
+  state: EditorState,
+  uploadId?: string | null,
+): { pos: number; node: PMNode } | null {
+  const imageType = state.schema.nodes.image;
+  if (!imageType) return null;
+
+  if (uploadId) {
+    let found: { pos: number; node: PMNode } | null = null;
+
+    state.doc.descendants((node, pos) => {
+      if (found) return false;
+      if (node.type === imageType && node.attrs.uploadId === uploadId) {
+        found = { pos, node };
+        return false;
+      }
+      return undefined;
+    });
+
+    return found;
+  }
+
+  const { selection } = state;
+
+  if (selection instanceof NodeSelection && selection.node.type === imageType) {
+    return { pos: selection.from, node: selection.node };
+  }
+
+  const { $from } = selection;
+  if ($from.nodeAfter?.type === imageType) {
+    return { pos: $from.pos, node: $from.nodeAfter };
+  }
+  if ($from.nodeBefore?.type === imageType) {
+    return { pos: $from.pos - $from.nodeBefore.nodeSize, node: $from.nodeBefore };
+  }
+
+  return null;
+}
+
+/** Inserts an image at the selection. Unsafe sources are rejected. */
+export function insertImage(options: ImageOptions): Command {
+  return (state, dispatch) => {
+    if (!isSafeImageUrl(options.src)) return false;
+
+    const imageType = state.schema.nodes.image;
+    if (!imageType) return false;
+
+    if (dispatch) {
+      const node = imageType.create(imageAttrsFrom(options));
+      dispatch(state.tr.replaceSelectionWith(node, false).scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+/**
+ * Updates the selected image or the image carrying `uploadId`. Used by the upload pipeline to
+ * swap a local preview for the stored file without depending on a numeric position.
+ */
+export function updateImage(attrs: ImageAttrsUpdate, uploadId?: string | null): Command {
+  return (state, dispatch) => {
+    if (attrs.src !== undefined && !isSafeImageUrl(attrs.src)) return false;
+
+    const found = findImage(state, uploadId);
+    if (!found) return false;
+
+    if (dispatch) {
+      const patch = imagePatchFrom(attrs);
+      dispatch(
+        state.tr
+          .setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...patch })
+          .scrollIntoView(),
+      );
+    }
+
+    return true;
+  };
+}
+
+/** Removes the selected image or the image carrying `uploadId`. */
+export function removeImage(uploadId?: string | null): Command {
+  return (state, dispatch) => {
+    const found = findImage(state, uploadId);
+    if (!found) return false;
+
+    if (dispatch) {
+      dispatch(state.tr.delete(found.pos, found.pos + found.node.nodeSize).scrollIntoView());
     }
 
     return true;

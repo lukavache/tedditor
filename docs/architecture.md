@@ -10,6 +10,8 @@ Phase 0 walking skeleton with the tables, spacing, source-mode and custom-elemen
 - Schema: paragraphs, headings, blockquote, code block, lists, marks, links, tables
 - Commands for formatting, headings, lists, quotes, history, tables and block spacing
 - Token-based block spacing serialized as `data-e2-spacing` (ADR-0006)
+- Inline images with safe URL parsing, upload previews and drag-drop/paste (ADR-0007)
+- File-manager adapter contract, runtime validation, picker and XHR upload adapter
 - Vanilla DOM toolbar and editor lifecycle, with contextual table tools
 - Form-associated `<edit2-editor>` custom element (ADR-0002)
 - `@edit2/react` wrapper over the custom element
@@ -41,6 +43,18 @@ Framework wrappers mount the custom element rather than a second editor implemen
 @edit2/react ──► <edit2-editor> ──► @edit2/dom ──► @edit2/core
 ```
 
+Uploads leave the editor through one contract:
+
+```text
+toolbar / drop / paste ──► Edit2Editor.insertImageFile()
+                              │  blob: preview + uploadId in the document
+                              ▼
+                     FileManagerAdapter.upload(file, ctx)
+                              │  progress / abort / mapped FileItem
+                              ▼
+                     commands.updateImage({ src, alt, width, height }, uploadId)
+```
+
 ## Data flow
 
 ```text
@@ -70,5 +84,12 @@ toolbar click ──► command ──► transaction ──► new state
   and events. Wrappers map props to attributes and events to callbacks; they never touch
   ProseMirror directly. The element mounts in light DOM so host CSS and a future Shadow DOM mode
   can both work.
+- Images are ordinary `image` nodes in the core schema. Upload state is tracked by a non-serialized
+  `uploadId`, so async replacements survive edits. Storage is behind `FileManagerAdapter`; the DOM
+  layer never calls a network API directly.
+- Image URLs and link URLs use separate allowlists. Image data URLs are allowed for offline
+  prototypes; `href` data URLs are not.
+- The file-manager package owns adapter validation, the picker and the default XHR upload adapter.
+  A browse modal and the `@edit2/image` feature package can be added without changing the contract.
 
 See `docs/adr/` for decision records.

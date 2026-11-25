@@ -74,6 +74,10 @@
     background: var(--e2-color-border);
   }
 
+  .e2-file-input {
+    display: none;
+  }
+
   .e2-button {
     display: inline-flex;
     align-items: center;
@@ -288,6 +292,18 @@
     color: var(--e2-color-primary);
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+
+  .e2-content .e2-prosemirror img {
+    max-width: 100%;
+    height: auto;
+    vertical-align: middle;
+    border-radius: var(--e2-radius-sm);
+  }
+
+  .e2-content .e2-prosemirror img.ProseMirror-selectednode {
+    outline: 2px solid var(--e2-color-primary);
+    outline-offset: 2px;
   }
 
   .e2-content .e2-prosemirror table {

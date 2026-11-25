@@ -38,6 +38,10 @@ export default defineConfig({
         replacement: resolvePath('../../packages/core/src/index.ts'),
       },
       {
+        find: /^@edit2\/file-manager$/,
+        replacement: resolvePath('../../packages/file-manager/src/index.ts'),
+      },
+      {
         find: /^@edit2\/source-code$/,
         replacement: resolvePath('../../packages/source-code/src/index.ts'),
       },

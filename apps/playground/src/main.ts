@@ -1,16 +1,42 @@
-import { createEditor, type SpacingValue } from 'edit2';
+import { createEditor, type FileManagerAdapter, readFileAsDataUrl, type SpacingValue } from 'edit2';
 import 'edit2/style.css';
 import './demo.css';
 
 const output = document.querySelector<HTMLElement>('#output');
+const uploadStatus = document.querySelector<HTMLElement>('#upload-status');
 if (!output) throw new Error('Playground output element is missing.');
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Pretends to upload to a server: reports progress, then stores the image as a data URL so the
+// demo works offline. Swap this for `createUploadAdapter({ endpoint: '/api/uploads' })`.
+const mockFileManager: FileManagerAdapter = {
+  async upload(file, { onProgress } = {}) {
+    const total = file.size || 1;
+
+    for (const percent of [20, 55, 85, 100]) {
+      await delay(120);
+      onProgress?.({ loaded: Math.round((total * percent) / 100), total, percent });
+    }
+
+    return {
+      id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : file.name,
+      name: file.name,
+      url: await readFileAsDataUrl(file),
+      mime: file.type,
+      size: file.size,
+    };
+  },
+};
 
 const editor = createEditor({
   target: '#editor',
   content: `
     <h1>Edit2</h1>
     <p>An open-source, framework-agnostic editor for <strong>CMS and admin panels</strong>.</p>
-    <p>Try <em>formatting</em>, headings, lists, quotes, undo/redo, and inspect the HTML output below.</p>
+    <p>Try <em>formatting</em>, headings, lists, quotes, images, undo/redo, and inspect the HTML output below.</p>
     <h2 data-e2-spacing="lg">Tables and spacing</h2>
     <table>
       <tbody>
@@ -26,14 +52,19 @@ const editor = createEditor({
           <td><p>Spacing tokens</p></td>
           <td><p>Spike</p></td>
         </tr>
+        <tr>
+          <td><p>Images + file manager</p></td>
+          <td><p>Spike</p></td>
+        </tr>
       </tbody>
     </table>
-    <p data-e2-spacing="sm">Put the cursor in a table to reveal the row and column tools.</p>
+    <p data-e2-spacing="sm">Put the cursor in a table to reveal the row and column tools. Use the image button or drop an image into the editor.</p>
   `,
   toolbar: 'full',
   placeholder: 'Start writing…',
   ariaLabel: 'Edit2 playground editor',
   autofocus: true,
+  fileManager: mockFileManager,
   onChange: ({ html }) => {
     output.textContent = html;
     syncSpacingSelect();
@@ -41,6 +72,30 @@ const editor = createEditor({
 });
 
 output.textContent = editor.getHTML();
+
+function setUploadStatus(text: string) {
+  if (uploadStatus) uploadStatus.textContent = text;
+}
+
+editor.root.addEventListener('edit2:upload-start', (event) => {
+  const { file } = (event as CustomEvent<{ file: File }>).detail;
+  setUploadStatus(`Uploading ${file.name}…`);
+});
+
+editor.root.addEventListener('edit2:upload-progress', (event) => {
+  const { file, percent } = (event as CustomEvent<{ file: File; percent: number | null }>).detail;
+  setUploadStatus(`Uploading ${file.name} — ${percent ?? '…'}%`);
+});
+
+editor.root.addEventListener('edit2:upload-success', (event) => {
+  const { file } = (event as CustomEvent<{ file: File }>).detail;
+  setUploadStatus(`Uploaded ${file.name}`);
+});
+
+editor.root.addEventListener('edit2:upload-error', (event) => {
+  const { error } = (event as CustomEvent<{ error: unknown }>).detail;
+  setUploadStatus(`Upload failed: ${error instanceof Error ? error.message : 'unknown error'}`);
+});
 
 const spacingSelect = document.querySelector<HTMLSelectElement>('#spacing');
 

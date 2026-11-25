@@ -1,4 +1,5 @@
 import { defineEdit2Element, type Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
+import type { FileManagerAdapter } from '@edit2/file-manager';
 import { type CSSProperties, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 defineEdit2Element();
@@ -27,6 +28,7 @@ interface Edit2ElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
   getEditor(): Edit2EditorInstance | null;
+  setFileManager?(adapter: FileManagerAdapter | null): void;
 }
 
 export interface Edit2EditorHandle {
@@ -46,6 +48,8 @@ export interface Edit2EditorProps {
   sourceMode?: boolean;
   ariaLabel?: string;
   name?: string;
+  /** Upload/browse adapter. Applied through the element property, not an attribute. */
+  fileManager?: FileManagerAdapter;
   className?: string;
   style?: CSSProperties;
   onChange?: (html: string) => void;
@@ -67,6 +71,7 @@ export const Edit2Editor = forwardRef<Edit2EditorHandle, Edit2EditorProps>(funct
     sourceMode,
     ariaLabel,
     name,
+    fileManager,
     className,
     style,
     onChange,
@@ -105,6 +110,11 @@ export const Edit2Editor = forwardRef<Edit2EditorHandle, Edit2EditorProps>(funct
     const host = hostRef.current as Edit2ElementLike | null;
     if (host) host.readOnly = readOnly;
   }, [readOnly]);
+
+  useEffect(() => {
+    const host = hostRef.current as Edit2ElementLike | null;
+    host?.setFileManager?.(fileManager ?? null);
+  }, [fileManager]);
 
   useImperativeHandle(
     ref,

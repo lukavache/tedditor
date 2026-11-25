@@ -28,7 +28,8 @@
   },
   "dependencies": {
     "@edit2/core": "workspace:*",
-    "@edit2/dom": "workspace:*"
+    "@edit2/dom": "workspace:*",
+    "@edit2/file-manager": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

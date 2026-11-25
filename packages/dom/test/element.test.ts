@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineEdit2Element, type Edit2EditorElement } from '../src';
 
 let counter = 0;
@@ -114,5 +114,28 @@ describe('edit2-editor element', () => {
     element.formResetCallback();
 
     expect(element.value).toBe('<p>Original</p>');
+  });
+
+  it('forwards a file manager to the mounted editor', async () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    document.body.append(element);
+
+    const upload = vi.fn(async (file: File) => ({
+      id: 'file-1',
+      name: file.name,
+      url: 'https://cdn.example.test/from-element.png',
+      mime: file.type,
+    }));
+
+    element.setFileManager({ upload });
+    void element
+      .getEditor()
+      ?.insertImageFile(new File([new Uint8Array([1])], 'photo.png', { type: 'image/png' }));
+
+    await vi.waitFor(() =>
+      expect(element.getEditor()?.getHTML()).toContain('https://cdn.example.test/from-element.png'),
+    );
+    expect(upload).toHaveBeenCalledOnce();
   });
 });
