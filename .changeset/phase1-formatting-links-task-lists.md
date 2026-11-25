@@ -27,6 +27,7 @@ tokens in a toolbar array or comma-separated `toolbar` attribute.
 
 Links: a non-modal dialog with URL validation, optional text/title fields, new-tab handling with
 `rel="noopener noreferrer"`, inline error messages, Escape/outside-click closing and a remove action.
+URLs and email addresses typed before a space are autolinked, and Shift+paste inserts plain text.
 
 Forms and events: `<edit2-editor>` gains `required` constraint validation through `ElementInternals`
 and re-emits `edit2:selection`, `edit2:focus` and `edit2:blur`. `createEditor()` gains `onSelection`,

@@ -68,6 +68,45 @@ test('supports markdown-style input rules', async ({ page }) => {
   await expect(page.locator('.e2-prosemirror li')).toHaveCount(2);
 });
 
+test('autolinks a URL followed by a space', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('See https://example.com ');
+
+  await expect(page.locator('#output')).toContainText(
+    '<a href="https://example.com">https://example.com</a>',
+  );
+});
+
+test('inserts plain text when Shift is held while pasting', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Start');
+
+  await page.keyboard.down('Shift');
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '<b>plain</b>');
+    data.setData('text/html', '<b>html</b>');
+    const event = new ClipboardEvent('paste', {
+      clipboardData: data,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.querySelector('.e2-prosemirror')?.dispatchEvent(event);
+  });
+  await page.keyboard.up('Shift');
+
+  await expect(page.locator('.e2-prosemirror b')).toHaveCount(0);
+  await expect(page.locator('#output')).toContainText('&lt;b&gt;plain&lt;/b&gt;');
+});
+
 test('inserts and removes a link with the link dialog', async ({ page }) => {
   await page.goto('/');
 

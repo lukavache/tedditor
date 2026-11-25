@@ -30,7 +30,7 @@ import {
   toggleUnderline,
   undoCommand,
 } from './commands';
-import { schema } from './schema';
+import { isSafeUrl, schema } from './schema';
 
 /**
  * Applies a mark to text wrapped in a trigger, e.g. `**bold**` or `` `code` ``.
@@ -56,6 +56,31 @@ function markInputRule(regexp: RegExp, markType: MarkType): InputRule {
   });
 }
 
+const AUTOLINK_PATTERN =
+  /(?:^|\s)((?:https?:\/\/|www\.)[^\s<>"']+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)\s$/;
+
+/**
+ * Turns a URL or email followed by a space into a link. The trailing space stays outside the
+ * mark, and code blocks are ignored because marks are not allowed there.
+ */
+function autolinkInputRule(): InputRule {
+  return new InputRule(AUTOLINK_PATTERN, (state, match, _start, end) => {
+    const text = match[1];
+    const link = schema.marks.link;
+    if (!text || !link) return null;
+    if (state.selection.$from.parent.type.spec.code) return null;
+
+    const from = end - text.length;
+    const href = text.includes('@') && !text.includes('://') ? `mailto:${text}` : text;
+    const normalized = href.startsWith('www.') ? `https://${href}` : href;
+    if (!isSafeUrl(normalized)) return null;
+
+    const tr = state.tr.addMark(from, from + text.length, link.create({ href: normalized }));
+    tr.removeStoredMark(link);
+    return tr;
+  });
+}
+
 function buildInputRules() {
   const rules = [
     textblockTypeInputRule(/^(#{1,6})\s$/, schema.nodes.heading!, (match) => ({
@@ -73,6 +98,7 @@ function buildInputRules() {
     markInputRule(/(?:\*\*|__)([^*_]+)(?:\*\*|__)$/, schema.marks.strong!),
     markInputRule(/(?:\*|_)([^*_]+)(?:\*|_)$/, schema.marks.em!),
     markInputRule(/(?:`)([^`]+)(?:`)$/, schema.marks.code!),
+    autolinkInputRule(),
     ...smartQuotes,
     ellipsis,
     emDash,

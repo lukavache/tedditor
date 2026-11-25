@@ -91,6 +91,12 @@ created directly through `setLink()`; set it yourself for new-tab links created 
 Content pasted into the editor is parsed by ProseMirror against the same schema. Schema-supported
 structures survive, including `font-weight`, `font-style` and `text-decoration` inline styles that
 map to marks; everything else is dropped. Pasted URLs still go through the same protocol checks.
+Holding Shift while pasting inserts the plain-text clipboard flavour, for example when pasting from
+another editor with unwanted markup.
+
+Typing a URL or email address followed by a space turns it into a link with the autolink input rule.
+`www.` addresses gain an `https://` scheme and email addresses become `mailto:` links. Autolinking is
+disabled inside code blocks.
 
 ### URL policy
 

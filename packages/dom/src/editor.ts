@@ -133,6 +133,7 @@ export class Edit2Editor {
   private sourcePending = false;
   private draggedImage: { pos: number } | null = null;
   private linkDialog: LinkDialogHandle | null = null;
+  private shiftPressed = false;
   private destroyed = false;
 
   constructor(config: Edit2Config) {
@@ -176,6 +177,14 @@ export class Edit2Editor {
       handleDOMEvents: {
         drop: this.handleDrop,
         paste: this.handlePaste,
+        keydown: (_view, event) => {
+          this.shiftPressed = event.shiftKey;
+          return false;
+        },
+        keyup: (_view, event) => {
+          this.shiftPressed = event.shiftKey;
+          return false;
+        },
         focus: () => {
           this.options.onFocus?.();
           return false;
@@ -673,13 +682,23 @@ export class Edit2Editor {
     }
   }
 
-  private handlePaste = (_view: EditorView, event: ClipboardEvent): boolean => {
+  private handlePaste = (view: EditorView, event: ClipboardEvent): boolean => {
     const files = imageFiles(event.clipboardData?.files);
-    if (files.length === 0) return false;
+    if (files.length > 0) {
+      event.preventDefault();
+      for (const file of files) void this.insertImageFile(file);
+      return true;
+    }
+
+    // Shift+paste inserts the plain-text clipboard flavour, like most editors.
+    // The paste event has no modifier state, so it is tracked from keydown/keyup.
+    if (!this.shiftPressed) return false;
+
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text) return false;
 
     event.preventDefault();
-    for (const file of files) void this.insertImageFile(file);
-    return true;
+    return view.pasteText(text, event);
   };
 
   private dispatchTransaction = (transaction: Transaction) => {

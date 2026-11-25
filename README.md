@@ -31,7 +31,7 @@ The current skeleton supports:
 - Bold, italic, underline, strikethrough, inline code, superscript and subscript
 - Bullet, ordered and task lists
 - Text color, highlight, alignment and clear formatting
-- Links: insert, edit and remove with URL validation and new-tab `rel` handling
+- Links: insert, edit, remove and autolink, with URL validation and new-tab `rel` handling
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
 - Images: insert from a file picker, drag-drop or paste, with upload progress, a local preview,
