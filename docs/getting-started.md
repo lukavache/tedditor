@@ -75,7 +75,10 @@ element.readOnly = true;
 
 Supported attributes: `value`, `name`, `placeholder`, `toolbar` (`full`, `minimal`, `none` or a
 comma-separated list), `theme` (`light`, `dark`, `auto`), `readonly`, `disabled`, `required`,
-`source-mode` (`false` disables it) and `aria-label`.
+`source-mode` (`false` disables it), `bubble-menu` (`false` disables it) and `aria-label`.
+
+The toolbar uses one roving tab stop: focus a control and use Left/Right or Home/End to move between
+controls. Below 560px it collapses trailing controls into a More menu.
 
 ## React
 

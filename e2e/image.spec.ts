@@ -10,7 +10,7 @@ async function uploadImage(page: Page): Promise<void> {
   await editor.click();
 
   const chooserPromise = page.waitForEvent('filechooser');
-  await page.locator('button[data-command="image"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="image"]').click();
   const chooser = await chooserPromise;
   await chooser.setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: PNG });
 

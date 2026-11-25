@@ -730,15 +730,15 @@ selection/focus/blur events, with unit and Playwright coverage. Remaining Phase 
 **DOM/UI (`@edit2/dom`)**
 
 - [x] Mount/unmount lifecycle and multiple instances per page.
-- [ ] Toolbar renderer with groups, separators, dropdowns and overflow menu. (Groups, separators and
-      select dropdowns are done; overflow menu is pending.)
+- [x] Toolbar renderer with groups, separators, dropdowns and overflow menu. (Items collapse into a
+      More menu below 560px and wrap above it.)
 - [x] Toggle/button state via selector-based subscriptions (no per-keystroke re-render).
-- [ ] Bubble menu for text selection.
+- [x] Bubble menu for text selection.
 - [x] Link dialog with keyboard and focus management.
-- [ ] Tooltips, roving tabindex, ARIA toolbar semantics. (Labels and pressed/disabled state are done;
-      roving tabindex is pending.)
+- [x] Tooltips, roving tabindex, ARIA toolbar semantics. (Native titles, `aria-pressed`, roving
+      tabindex with arrow/Home/End navigation.)
 - [x] Base light/dark theme and tokens.
-- [ ] Responsive toolbar via `ResizeObserver`.
+- [x] Responsive toolbar via `ResizeObserver`.
 
 **Quality**
 

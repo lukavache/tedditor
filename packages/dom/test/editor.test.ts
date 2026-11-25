@@ -87,8 +87,72 @@ describe('createEditor', () => {
     selectAll(editor);
     editor.run('italic');
 
-    const italic = container.querySelector<HTMLButtonElement>('button[data-command="italic"]');
+    const italic = container.querySelector<HTMLButtonElement>(
+      '.e2-toolbar-row button[data-command="italic"]',
+    );
     expect(italic?.getAttribute('aria-pressed')).toBe('true');
+
+    editor.destroy();
+  });
+
+  it('keeps one tab stop and moves focus with arrow keys in the toolbar', () => {
+    const editor = mount();
+
+    const toolbar = container.querySelector<HTMLElement>('.e2-toolbar');
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>('.e2-toolbar-row button')];
+    const first = buttons[0];
+    const second = buttons[1];
+    if (!toolbar || !first || !second) throw new Error('Toolbar buttons are missing.');
+
+    expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
+
+    first.focus();
+    first.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+
+    expect(document.activeElement).toBe(second);
+    expect(first.tabIndex).toBe(-1);
+    expect(second.tabIndex).toBe(0);
+
+    second.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }),
+    );
+
+    expect(document.activeElement).toBe(first);
+
+    editor.destroy();
+  });
+
+  it('shows a bubble menu for selections and applies marks from it', async () => {
+    const editor = mount();
+
+    selectAll(editor);
+    editor.view.focus();
+
+    const bubble = container.querySelector<HTMLElement>('.e2-bubble-menu');
+    if (!bubble) throw new Error('Bubble menu is missing.');
+
+    await vi.waitFor(() => expect(bubble.hidden).toBe(false));
+
+    bubble
+      .querySelector<HTMLButtonElement>('button[data-bubble-command="bold"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).toBe('<p><strong>Hello</strong></p>');
+    await vi.waitFor(() =>
+      expect(
+        bubble.querySelector('button[data-bubble-command="bold"]')?.getAttribute('aria-pressed'),
+      ).toBe('true'),
+    );
+
+    editor.destroy();
+  });
+
+  it('can hide the bubble menu with config', () => {
+    const editor = mount({ bubbleMenu: false });
+
+    expect(container.querySelector('.e2-bubble-menu')).toBeNull();
 
     editor.destroy();
   });
@@ -123,7 +187,9 @@ describe('createEditor', () => {
   it('hides table tools until the cursor is inside a table', () => {
     const editor = mount();
 
-    const addRow = container.querySelector<HTMLButtonElement>('button[data-command="addRow"]');
+    const addRow = container.querySelector<HTMLButtonElement>(
+      '.e2-toolbar-row button[data-command="addRow"]',
+    );
     expect(addRow?.hidden).toBe(true);
 
     editor.insertTable({ rows: 2, cols: 2 });

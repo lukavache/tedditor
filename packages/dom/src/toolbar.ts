@@ -277,21 +277,50 @@ export interface Toolbar {
   destroy(): void;
 }
 
+/** Below this width the toolbar collapses trailing items into a More menu. */
+const COLLAPSE_WIDTH = 560;
+
+const FOCUSABLE = 'button, select';
+
 export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolbar {
   const element = document.createElement('div');
   element.className = 'e2-toolbar';
   element.setAttribute('role', 'toolbar');
   element.setAttribute('aria-label', 'Formatting');
 
+  const row = document.createElement('div');
+  row.className = 'e2-toolbar-row';
+  element.append(row);
+
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'e2-button e2-toolbar-more';
+  more.textContent = '⋯';
+  more.title = 'More formatting';
+  more.setAttribute('aria-label', 'More formatting');
+  more.setAttribute('aria-haspopup', 'true');
+  more.setAttribute('aria-expanded', 'false');
+  more.hidden = true;
+  element.append(more);
+
+  const overflow = document.createElement('div');
+  overflow.className = 'e2-toolbar-overflow';
+  overflow.setAttribute('role', 'group');
+  overflow.setAttribute('aria-label', 'More formatting');
+  overflow.hidden = true;
+  element.append(overflow);
+
   const buttons: Array<{ button: HTMLButtonElement; command: ToolbarCommand }> = [];
   const selects: Array<{ select: HTMLSelectElement; name: ToolbarSelectName }> = [];
+  const entries: Array<{ element: HTMLElement; separator: boolean }> = [];
 
   for (const item of items) {
     if (item === '|') {
       const separator = document.createElement('span');
       separator.className = 'e2-toolbar-separator';
       separator.setAttribute('aria-hidden', 'true');
-      element.append(separator);
+      row.append(separator);
+      entries.push({ element: separator, separator: true });
       continue;
     }
 
@@ -318,7 +347,8 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       });
 
       selects.push({ select, name: normalized.name });
-      element.append(select);
+      row.append(select);
+      entries.push({ element: select, separator: false });
       continue;
     }
 
@@ -336,11 +366,166 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       event.preventDefault();
     });
     button.addEventListener('click', () => {
+      closeOverflow();
       editor.run(normalized);
     });
 
     buttons.push({ button, command: normalized });
-    element.append(button);
+    row.append(button);
+    entries.push({ element: button, separator: false });
+  }
+
+  let overflowOpen = false;
+  let layoutFrame: number | null = null;
+
+  function focusables(): HTMLElement[] {
+    const scope = overflowOpen ? [row, overflow] : [row];
+    const elements = scope.flatMap((scopeElement) => [
+      ...scopeElement.querySelectorAll<HTMLElement>(FOCUSABLE),
+    ]);
+
+    return elements.filter(
+      (control) =>
+        !control.hidden &&
+        !(control as HTMLButtonElement).disabled &&
+        control.getAttribute('aria-hidden') !== 'true',
+    );
+  }
+
+  function updateRoving(active?: HTMLElement): void {
+    const available = focusables();
+    const first = available[0];
+    const selected = active && available.includes(active) ? active : first;
+
+    for (const control of row.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+      control.tabIndex = -1;
+    }
+    for (const control of overflow.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+      control.tabIndex = -1;
+    }
+
+    if (selected) selected.tabIndex = 0;
+  }
+
+  function closeOverflow(): void {
+    if (!overflowOpen) return;
+    overflowOpen = false;
+    overflow.hidden = true;
+    more.setAttribute('aria-expanded', 'false');
+    updateRoving();
+  }
+
+  function openOverflow(): void {
+    if (overflowOpen || overflow.childElementCount === 0) return;
+    overflowOpen = true;
+    overflow.hidden = false;
+    more.setAttribute('aria-expanded', 'true');
+    updateRoving();
+    overflow.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+  }
+
+  function layout(): void {
+    layoutFrame = null;
+    if (row.clientWidth === 0) return;
+
+    for (const entry of entries) row.append(entry.element);
+
+    const collapsed = row.clientWidth < COLLAPSE_WIDTH;
+    element.classList.toggle('e2-toolbar--collapsed', collapsed);
+
+    if (!collapsed) {
+      closeOverflow();
+      more.hidden = true;
+      updateRoving();
+      return;
+    }
+
+    let index = entries.length;
+
+    while (index > 1 && row.scrollWidth > row.clientWidth + 1) {
+      index -= 1;
+      const entry = entries[index];
+      if (!entry) break;
+      overflow.prepend(entry.element);
+    }
+
+    const hasOverflow = overflow.childElementCount > 0;
+    more.hidden = !hasOverflow;
+    if (!hasOverflow) closeOverflow();
+    updateRoving();
+  }
+
+  function queueLayout(): void {
+    if (layoutFrame !== null) return;
+
+    if (typeof requestAnimationFrame === 'function') {
+      layoutFrame = requestAnimationFrame(layout);
+    } else {
+      layout();
+    }
+  }
+
+  more.addEventListener('mousedown', (event) => {
+    event.preventDefault();
+  });
+  more.addEventListener('click', () => {
+    if (overflowOpen) {
+      closeOverflow();
+    } else {
+      openOverflow();
+    }
+  });
+
+  element.addEventListener('keydown', (event) => {
+    const control = (event.target as HTMLElement | null)?.closest<HTMLElement>(FOCUSABLE);
+    if (!control) return;
+
+    if (event.key === 'Escape' && overflowOpen) {
+      event.preventDefault();
+      closeOverflow();
+      more.focus();
+      return;
+    }
+
+    if (control instanceof HTMLSelectElement) return;
+
+    const available = focusables();
+    const current = available.indexOf(control);
+    if (current === -1) return;
+
+    let next: HTMLElement | undefined;
+    if (event.key === 'ArrowRight') next = available[(current + 1) % available.length];
+    if (event.key === 'ArrowLeft')
+      next = available[(current - 1 + available.length) % available.length];
+    if (event.key === 'Home') next = available[0];
+    if (event.key === 'End') next = available[available.length - 1];
+
+    if (next) {
+      event.preventDefault();
+      updateRoving(next);
+      next.focus();
+    }
+  });
+
+  element.addEventListener('focusin', (event) => {
+    const control = (event.target as HTMLElement | null)?.closest<HTMLElement>(FOCUSABLE);
+    if (control) updateRoving(control);
+  });
+
+  const onDocumentPointerDown = (event: Event) => {
+    if (!overflowOpen) return;
+    if (event.target instanceof Node && element.contains(event.target)) return;
+    closeOverflow();
+  };
+  document.addEventListener('pointerdown', onDocumentPointerDown);
+
+  const onWindowResize = () => queueLayout();
+  window.addEventListener('resize', onWindowResize);
+
+  let observer: ResizeObserver | null = null;
+  if (typeof ResizeObserver === 'function') {
+    observer = new ResizeObserver(() => queueLayout());
+    observer.observe(element);
   }
 
   const update = (sourceActive = false) => {
@@ -358,12 +543,23 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       select.value = selectValue(editor, name);
       select.disabled = sourceActive;
     }
+
+    // Table commands appear and disappear, which changes how much fits in the row.
+    if (layoutFrame === null) queueLayout();
   };
+
+  updateRoving();
 
   return {
     element,
     update,
     destroy: () => {
+      if (layoutFrame !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(layoutFrame);
+      }
+      observer?.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      document.removeEventListener('pointerdown', onDocumentPointerDown);
       element.remove();
     },
   };

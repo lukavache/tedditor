@@ -32,6 +32,7 @@ The current skeleton supports:
 - Bullet, ordered and task lists
 - Text color, highlight, alignment and clear formatting
 - Links: insert, edit, remove and autolink, with URL validation and new-tab `rel` handling
+- Selection bubble menu and a toolbar that collapses into a More menu on narrow screens
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
 - Images: insert from a file picker, drag-drop or paste, with upload progress, a local preview,

@@ -34,6 +34,7 @@ import {
 } from 'prosemirror-state';
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
+import { createBubbleMenuPlugin } from './bubble-menu';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
@@ -64,6 +65,8 @@ export interface Edit2Config {
   ariaLabel?: string;
   /** Show the source-mode toggle in the toolbar. Defaults to true. */
   sourceMode?: boolean;
+  /** Show a compact formatting menu next to text selections. Defaults to true. */
+  bubbleMenu?: boolean;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
   fileManager?: FileManagerAdapter;
   onChange?: (payload: ChangePayload) => void;
@@ -169,6 +172,17 @@ export class Edit2Editor {
 
     const plugins: Plugin[] = [];
     if (config.placeholder) plugins.push(createPlaceholderPlugin(config.placeholder));
+    if (config.bubbleMenu !== false) {
+      plugins.push(
+        createBubbleMenuPlugin({
+          root: this.root,
+          isEnabled: () => !this.readOnly && !this.isSourceMode,
+          onCommand: (command) => {
+            this.run(command);
+          },
+        }),
+      );
+    }
 
     this.view = new EditorView(content, {
       state: createEditorState(initialHtml, plugins),
@@ -259,6 +273,7 @@ export class Edit2Editor {
     this.readOnly = readOnly;
     this.view.setProps({ editable: () => !this.readOnly });
     this.sourceEditor?.setReadOnly(readOnly);
+    this.view.dispatch(this.view.state.tr);
   }
 
   /** Sets a spacing token on the selected blocks, or `null` to reset. */

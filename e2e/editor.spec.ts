@@ -14,7 +14,7 @@ test('renders initial content and clean HTML output', async ({ page }) => {
 test('inserts a table and reveals the table tools', async ({ page }) => {
   await page.goto('/');
 
-  const addRow = page.locator('button[data-command="addRow"]');
+  const addRow = page.locator('.e2-toolbar-row button[data-command="addRow"]');
   await expect(addRow).toBeHidden();
 
   await page.locator('.e2-prosemirror').click();
@@ -44,10 +44,10 @@ test('edits content and formats it from the toolbar', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('<p>Hello Edit2</p>');
 
   await page.keyboard.press('ControlOrMeta+A');
-  await page.locator('button[data-command="bold"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="bold"]').click();
   await expect(page.locator('#output')).toContainText('<strong>Hello Edit2</strong>');
 
-  await page.locator('button[data-command="h2"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="h2"]').click();
   await expect(page.locator('.e2-prosemirror h2')).toHaveText('Hello Edit2');
   await expect(page.locator('#output')).toContainText('<h2><strong>Hello Edit2</strong></h2>');
 });
@@ -107,6 +107,22 @@ test('inserts plain text when Shift is held while pasting', async ({ page }) => 
   await expect(page.locator('#output')).toContainText('&lt;b&gt;plain&lt;/b&gt;');
 });
 
+test('formats a selection from the bubble menu', async ({ page }) => {
+  await page.goto('/');
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Bubble');
+  await page.keyboard.press('ControlOrMeta+A');
+
+  const bubble = page.locator('.e2-bubble-menu');
+  await expect(bubble).toBeVisible();
+  await bubble.locator('button[data-bubble-command="underline"]').click();
+
+  await expect(page.locator('#output')).toContainText('<u>Bubble</u>');
+});
+
 test('inserts and removes a link with the link dialog', async ({ page }) => {
   await page.goto('/');
 
@@ -116,7 +132,7 @@ test('inserts and removes a link with the link dialog', async ({ page }) => {
   await page.keyboard.type('Link me');
   await page.keyboard.press('ControlOrMeta+A');
 
-  await page.locator('button[data-command="link"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="link"]').click();
   await page.locator('.e2-link-dialog input[name="href"]').fill('https://example.com/docs');
   await page.locator('.e2-link-dialog button[type="submit"]').click();
 
@@ -125,7 +141,7 @@ test('inserts and removes a link with the link dialog', async ({ page }) => {
   );
 
   await page.keyboard.press('ControlOrMeta+A');
-  await page.locator('button[data-command="link"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="link"]').click();
   await page.locator('.e2-link-dialog button[data-action="remove"]').click();
 
   await expect(page.locator('#output')).toContainText('<p>Link me</p>');
@@ -139,7 +155,7 @@ test('creates and checks a task list', async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('Ship Phase 1');
   await page.keyboard.press('ControlOrMeta+A');
-  await page.locator('button[data-command="taskList"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="taskList"]').click();
 
   const checkbox = page.locator('.e2-task-item input[type="checkbox"]');
   await expect(checkbox).toBeVisible();
@@ -166,6 +182,21 @@ test('applies alignment and text color from toolbar selects', async ({ page }) =
   await expect(page.locator('#output')).toContainText('data-e2-color="red"');
 });
 
+test('collapses toolbar items into a More menu on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const more = page.locator('.e2-toolbar-more');
+  await expect(more).toBeVisible();
+  await expect(page.locator('.e2-toolbar-overflow')).toBeHidden();
+
+  await more.click();
+  await expect(page.locator('.e2-toolbar-overflow')).toBeVisible();
+
+  await page.locator('.e2-toolbar-overflow button[data-command="source"]').click();
+  await expect(page.locator('.e2-source')).toBeVisible();
+});
+
 test('read-only mode blocks editing', async ({ page }) => {
   await page.goto('/');
 
@@ -182,7 +213,7 @@ test('read-only mode blocks editing', async ({ page }) => {
 test('edits HTML in source mode and applies it', async ({ page }) => {
   await page.goto('/');
 
-  await page.locator('button[data-command="source"]').click();
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
 
   const source = page.locator('.e2-source .cm-content');
   await expect(source).toBeVisible();

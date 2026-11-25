@@ -29,6 +29,11 @@ Links: a non-modal dialog with URL validation, optional text/title fields, new-t
 `rel="noopener noreferrer"`, inline error messages, Escape/outside-click closing and a remove action.
 URLs and email addresses typed before a space are autolinked, and Shift+paste inserts plain text.
 
+Chrome: a selection bubble menu for bold, italic, underline and links, a toolbar with one roving tab
+stop and arrow/Home/End navigation, and a responsive toolbar that wraps at medium widths and collapses
+trailing controls into a More menu below 560px. Both the bubble menu and source mode can be disabled
+with the `bubbleMenu` and `sourceMode` config options or the matching element attributes.
+
 Forms and events: `<edit2-editor>` gains `required` constraint validation through `ElementInternals`
 and re-emits `edit2:selection`, `edit2:focus` and `edit2:blur`. `createEditor()` gains `onSelection`,
 `onFocus` and `onBlur` callbacks.
