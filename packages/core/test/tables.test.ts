@@ -1,0 +1,138 @@
+import { TextSelection } from 'prosemirror-state';
+import { describe, expect, it } from 'vitest';
+import { commands } from '../src';
+import { parseHtml, serializeHtml } from '../src/document';
+import { schema } from '../src/schema';
+import { createEditorState } from '../src/state';
+import { applyCommand } from './helpers';
+
+const TABLE_HTML =
+  '<table><tbody><tr><th><p>Name</p></th><th><p>Age</p></th></tr><tr><td><p>Ada</p></td><td><p>36</p></td></tr></tbody></table>';
+
+function count(html: string, tag: string): number {
+  return html.match(new RegExp(`<${tag}[ >]`, 'g'))?.length ?? 0;
+}
+
+describe('tables', () => {
+  it('round-trips table HTML', () => {
+    expect(serializeHtml(parseHtml(TABLE_HTML))).toBe(TABLE_HTML);
+  });
+
+  it('keeps header and body cells distinct', () => {
+    const doc = parseHtml(TABLE_HTML);
+
+    expect(doc.firstChild?.type).toBe(schema.nodes.table);
+    expect(count(serializeHtml(doc), 'th')).toBe(2);
+    expect(count(serializeHtml(doc), 'td')).toBe(2);
+  });
+
+  it('inserts a table and moves the cursor into it', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 1)));
+    const result = applyCommand(selected, commands.insertTable({ rows: 2, cols: 3 }));
+
+    expect(result.changed).toBe(true);
+
+    const html = serializeHtml(result.state.doc);
+
+    expect(count(html, 'tr')).toBe(2);
+    expect(count(html, 'th')).toBe(3);
+    expect(count(html, 'td')).toBe(3);
+    expect(commands.isSelectionInTable(result.state)).toBe(true);
+  });
+
+  it('inserts a table without a header row', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const result = applyCommand(
+      initial,
+      commands.insertTable({ rows: 2, cols: 2, withHeaderRow: false }),
+    );
+    const html = serializeHtml(result.state.doc);
+
+    expect(count(html, 'th')).toBe(0);
+    expect(count(html, 'td')).toBe(4);
+  });
+
+  it('adds and deletes rows', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+
+    const withRow = applyCommand(inserted.state, commands.tableAddRowAfter);
+
+    expect(withRow.changed).toBe(true);
+    expect(count(serializeHtml(withRow.state.doc), 'tr')).toBe(3);
+
+    const withoutRow = applyCommand(withRow.state, commands.tableDeleteRow);
+
+    expect(count(serializeHtml(withoutRow.state.doc), 'tr')).toBe(2);
+  });
+
+  it('adds columns', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+    const wider = applyCommand(inserted.state, commands.tableAddColumnAfter);
+    const html = serializeHtml(wider.state.doc);
+
+    expect(count(html, 'tr')).toBe(2);
+    expect(count(html, 'th')).toBe(3);
+    expect(count(html, 'td')).toBe(3);
+  });
+
+  it('deletes the whole table', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+    const removed = applyCommand(inserted.state, commands.tableDelete);
+
+    expect(removed.changed).toBe(true);
+    expect(serializeHtml(removed.state.doc)).not.toContain('<table');
+  });
+});
+
+describe('block spacing', () => {
+  it('sets a spacing token at the cursor', () => {
+    const initial = createEditorState('<p>Hello</p>');
+    const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 3)));
+    const result = applyCommand(selected, commands.setSpacing('lg'));
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toBe('<p data-e2-spacing="lg">Hello</p>');
+    expect(commands.getSpacing(result.state)).toBe('lg');
+  });
+
+  it('resets spacing to the default', () => {
+    const initial = createEditorState('<p data-e2-spacing="md">Hello</p>');
+    const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 3)));
+    const result = applyCommand(selected, commands.setSpacing(null));
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toBe('<p>Hello</p>');
+    expect(commands.getSpacing(result.state)).toBeNull();
+  });
+
+  it('applies spacing to every selected block', () => {
+    const initial = createEditorState('<p>One</p><h2>Two</h2>');
+    const selected = initial.apply(
+      initial.tr.setSelection(TextSelection.create(initial.doc, 1, initial.doc.content.size - 1)),
+    );
+    const result = applyCommand(selected, commands.setSpacing('sm'));
+    const html = serializeHtml(result.state.doc);
+
+    expect(html).toBe('<p data-e2-spacing="sm">One</p><h2 data-e2-spacing="sm">Two</h2>');
+  });
+
+  it('round-trips the spacing attribute', () => {
+    const html = '<h2 data-e2-spacing="xl">Title</h2><p data-e2-spacing="none">Body</p>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('drops unknown spacing tokens while parsing', () => {
+    expect(serializeHtml(parseHtml('<p data-e2-spacing="huge">Body</p>'))).toBe('<p>Body</p>');
+  });
+
+  it('rejects invalid spacing values', () => {
+    const initial = createEditorState('<p>Hello</p>');
+
+    expect(commands.setSpacing('huge' as never)(initial)).toBe(false);
+  });
+});

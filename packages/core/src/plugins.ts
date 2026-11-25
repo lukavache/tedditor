@@ -12,6 +12,7 @@ import {
 import { keymap } from 'prosemirror-keymap';
 import type { MarkType } from 'prosemirror-model';
 import type { Plugin } from 'prosemirror-state';
+import { columnResizing, goToNextCell, tableEditing } from 'prosemirror-tables';
 import {
   insertHardBreak,
   liftListItemCommand,
@@ -99,6 +100,21 @@ function buildKeymap() {
   });
 }
 
+function buildTableKeymap() {
+  return keymap({
+    Tab: goToNextCell(1),
+    'Shift-Tab': goToNextCell(-1),
+  });
+}
+
 export function buildPlugins(): Plugin[] {
-  return [history(), buildInputRules(), buildKeymap(), keymap(baseKeymap)];
+  return [
+    history(),
+    buildInputRules(),
+    buildKeymap(),
+    buildTableKeymap(),
+    keymap(baseKeymap),
+    tableEditing(),
+    columnResizing(),
+  ];
 }

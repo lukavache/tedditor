@@ -1,9 +1,22 @@
 import { setBlockType, toggleMark, wrapIn } from 'prosemirror-commands';
 import { redo, undo } from 'prosemirror-history';
-import type { NodeType, Node as PMNode } from 'prosemirror-model';
+import type { NodeType, Node as PMNode, Schema } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
-import type { Command } from 'prosemirror-state';
-import { schema } from './schema';
+import { type Command, type EditorState, TextSelection } from 'prosemirror-state';
+import {
+  addColumnAfter,
+  addColumnBefore,
+  addRowAfter,
+  addRowBefore,
+  deleteColumn,
+  deleteRow,
+  deleteTable,
+  isInTable,
+  mergeCells,
+  splitCell,
+  toggleHeaderRow,
+} from 'prosemirror-tables';
+import { isSpacingValue, type SpacingValue, schema } from './schema';
 
 const strong = schema.marks.strong!;
 const em = schema.marks.em!;
@@ -97,6 +110,135 @@ export const insertHardBreak: Command = (state, dispatch) => {
   dispatch?.(state.tr.replaceSelectionWith(schema.nodes.hard_break!.create()).scrollIntoView());
   return true;
 };
+
+/**
+ * Sets a spacing token on every selected block, or on the block at the cursor.
+ * Spacing is stored on the node and serialized as `data-e2-spacing`.
+ */
+export function setSpacing(spacing: SpacingValue | null): Command {
+  return (state, dispatch) => {
+    if (spacing != null && !isSpacingValue(spacing)) return false;
+
+    const { from, to, $from } = state.selection;
+
+    if (from === to) {
+      let depth = $from.depth;
+      while (depth > 0 && !('spacing' in $from.node(depth).attrs)) depth -= 1;
+      if (depth === 0) return false;
+
+      const node = $from.node(depth);
+      if (node.attrs.spacing === spacing) return false;
+
+      if (dispatch) {
+        dispatch(
+          state.tr.setNodeMarkup($from.before(depth), undefined, { ...node.attrs, spacing }),
+        );
+      }
+
+      return true;
+    }
+
+    const positions: number[] = [];
+
+    state.doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock && 'spacing' in node.attrs) positions.push(pos);
+    });
+
+    if (positions.length === 0) return false;
+
+    if (dispatch) {
+      const tr = state.tr;
+
+      for (const pos of positions) {
+        const node = state.doc.nodeAt(pos);
+        if (!node) continue;
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, spacing });
+      }
+
+      dispatch(tr);
+    }
+
+    return true;
+  };
+}
+
+/** Returns the spacing token of the textblock at the cursor, if any. */
+export function getSpacing(state: EditorState): SpacingValue | null {
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (!('spacing' in node.attrs)) continue;
+
+    return isSpacingValue(node.attrs.spacing) ? node.attrs.spacing : null;
+  }
+
+  return null;
+}
+
+export interface InsertTableOptions {
+  rows?: number;
+  cols?: number;
+  withHeaderRow?: boolean;
+}
+
+function createTableNode(
+  tableSchema: Schema,
+  rows: number,
+  cols: number,
+  withHeaderRow: boolean,
+): PMNode {
+  const tableType = tableSchema.nodes.table!;
+  const rowType = tableSchema.nodes.table_row!;
+  const cellType = tableSchema.nodes.table_cell!;
+  const headerType = tableSchema.nodes.table_header!;
+
+  const rowNodes: PMNode[] = [];
+
+  for (let row = 0; row < rows; row += 1) {
+    const cells: PMNode[] = [];
+
+    for (let col = 0; col < cols; col += 1) {
+      const type = withHeaderRow && row === 0 ? headerType : cellType;
+      cells.push(type.createAndFill()!);
+    }
+
+    rowNodes.push(rowType.create(undefined, cells));
+  }
+
+  return tableType.create(undefined, rowNodes);
+}
+
+/** Inserts a table and places the cursor in its first cell. */
+export function insertTable(options: InsertTableOptions = {}): Command {
+  const { rows = 3, cols = 3, withHeaderRow = true } = options;
+
+  return (state, dispatch) => {
+    const node = createTableNode(state.schema, rows, cols, withHeaderRow);
+
+    if (dispatch) {
+      const offset = state.tr.selection.from + 1;
+      const tr = state.tr.replaceSelectionWith(node);
+      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(offset, tr.doc.content.size))));
+      dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+export const tableAddRowBefore: Command = addRowBefore;
+export const tableAddRowAfter: Command = addRowAfter;
+export const tableAddColumnBefore: Command = addColumnBefore;
+export const tableAddColumnAfter: Command = addColumnAfter;
+export const tableDeleteRow: Command = deleteRow;
+export const tableDeleteColumn: Command = deleteColumn;
+export const tableDelete: Command = deleteTable;
+export const tableMergeCells: Command = mergeCells;
+export const tableSplitCell: Command = splitCell;
+export const tableToggleHeaderRow: Command = toggleHeaderRow;
+
+export { isInTable as isSelectionInTable };
 
 export const undoCommand: Command = undo;
 export const redoCommand: Command = redo;

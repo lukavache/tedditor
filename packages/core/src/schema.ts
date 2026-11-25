@@ -1,6 +1,7 @@
 import OrderedMap from 'orderedmap';
 import { type MarkSpec, type NodeSpec, Schema } from 'prosemirror-model';
 import { addListNodes } from 'prosemirror-schema-list';
+import { tableNodes } from 'prosemirror-tables';
 
 export const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
@@ -15,24 +16,63 @@ export function isSafeUrl(url: string): boolean {
   }
 }
 
+/** Spacing tokens available on block nodes. Rendered through the editor stylesheet. */
+export const SPACING_VALUES = ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
+
+export type SpacingValue = (typeof SPACING_VALUES)[number];
+
+export function isSpacingValue(value: unknown): value is SpacingValue {
+  return typeof value === 'string' && (SPACING_VALUES as readonly string[]).includes(value);
+}
+
+/** Attribute name used in serialized HTML so spacing survives a round-trip. */
+export const SPACING_ATTR = 'data-e2-spacing';
+
+const spacingAttr = {
+  default: null,
+  validate: (value: unknown) => {
+    if (value != null && !isSpacingValue(value)) {
+      throw new RangeError(
+        `Invalid spacing "${String(value)}". Expected one of: ${SPACING_VALUES.join(', ')}.`,
+      );
+    }
+  },
+};
+
+function readBlockAttrs(dom: HTMLElement | string): { spacing: SpacingValue | null } {
+  if (typeof dom === 'string') return { spacing: null };
+
+  const spacing = dom.getAttribute(SPACING_ATTR);
+  return { spacing: isSpacingValue(spacing) ? spacing : null };
+}
+
+function writeBlockAttrs(node: { attrs: Record<string, unknown> }): Record<string, string> {
+  const attrs: Record<string, string> = {};
+
+  if (isSpacingValue(node.attrs.spacing)) attrs[SPACING_ATTR] = node.attrs.spacing;
+
+  return attrs;
+}
+
 const baseNodes: Record<string, NodeSpec> = {
   doc: { content: 'block+' },
   paragraph: {
     group: 'block',
     content: 'inline*',
-    parseDOM: [{ tag: 'p' }],
-    toDOM: () => ['p', 0],
+    attrs: { spacing: spacingAttr },
+    parseDOM: [{ tag: 'p', getAttrs: readBlockAttrs }],
+    toDOM: (node) => ['p', writeBlockAttrs(node), 0],
   },
   heading: {
-    attrs: { level: { default: 1 } },
+    attrs: { level: { default: 1 }, spacing: spacingAttr },
     content: 'inline*',
     group: 'block',
     defining: true,
     parseDOM: [1, 2, 3, 4, 5, 6].map((level) => ({
       tag: `h${level}`,
-      attrs: { level },
+      getAttrs: (dom: HTMLElement | string) => ({ level, ...readBlockAttrs(dom) }),
     })),
-    toDOM: (node) => [`h${node.attrs.level}`, 0],
+    toDOM: (node) => [`h${node.attrs.level}`, writeBlockAttrs(node), 0],
   },
   blockquote: {
     group: 'block',
@@ -67,7 +107,15 @@ const baseNodes: Record<string, NodeSpec> = {
   },
 };
 
-const nodes = addListNodes(OrderedMap.from(baseNodes), 'paragraph block*', 'block');
+const tableNodeSpecs = tableNodes({
+  tableGroup: 'block',
+  cellContent: 'block+',
+  cellAttributes: {},
+});
+
+const nodes = addListNodes(OrderedMap.from(baseNodes), 'paragraph block*', 'block').append(
+  tableNodeSpecs,
+);
 
 const marks: Record<string, MarkSpec> = {
   strong: {

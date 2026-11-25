@@ -42,6 +42,23 @@ describe('sanitizeHtml', () => {
     expect(result).not.toContain('<style');
     expect(result).toContain('Hello');
   });
+
+  it('keeps table markup and strips event handlers', () => {
+    const result = sanitizeHtml(
+      '<table onclick="alert(1)"><tbody><tr><td colspan="2">Cell</td></tr></tbody></table>',
+    );
+
+    expect(result).toContain('<table>');
+    expect(result).toContain('colspan="2"');
+    expect(result).toContain('Cell');
+    expect(result).not.toContain('onclick');
+  });
+
+  it('keeps the spacing attribute', () => {
+    const result = sanitizeHtml('<p data-e2-spacing="lg">Hello</p>');
+
+    expect(result).toBe('<p data-e2-spacing="lg">Hello</p>');
+  });
 });
 
 describe('isSafeUrl', () => {

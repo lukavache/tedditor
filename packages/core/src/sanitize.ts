@@ -25,9 +25,29 @@ const ALLOWED_TAGS = [
   'ul',
   'ol',
   'li',
+  'table',
+  'caption',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'td',
+  'th',
+  'colgroup',
+  'col',
 ];
 
-const ALLOWED_ATTR = ['href', 'title', 'target', 'rel'];
+const ALLOWED_ATTR = [
+  'href',
+  'title',
+  'target',
+  'rel',
+  'colspan',
+  'rowspan',
+  'span',
+  'data-colwidth',
+  'data-e2-spacing',
+];
 
 let purifier: DOMPurifyInstance | undefined;
 

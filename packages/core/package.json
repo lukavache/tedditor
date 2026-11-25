@@ -32,7 +32,8 @@
     "prosemirror-keymap": "^1.2.3",
     "prosemirror-model": "^1.25.13",
     "prosemirror-schema-list": "^1.6.0",
-    "prosemirror-state": "^1.4.4"
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

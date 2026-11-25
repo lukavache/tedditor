@@ -321,7 +321,17 @@ interface ResponsiveSpacing {
 }
 ```
 
-**Rendering**
+**Phase 0 spike (shipped subset)**
+
+The first implementation uses a token model instead of arbitrary values; see
+`docs/adr/0006-token-based-spacing.md`:
+
+- `spacing` is `none | xs | sm | md | lg | xl | null` on `paragraph` and `heading`.
+- Serialized as `data-e2-spacing`; unknown values are dropped on parse and rejected by commands.
+- CSS sets `--e2-block-gap` per block, and a container query scales tokens for narrow editors.
+- Public API: `editor.setSpacing(token | null)` / `editor.getSpacing()`.
+
+**Rendering (full model)**
 
 - Node attrs store `spacing`, `blockWidth`, `align` and optional per-breakpoint overrides.
 - A per-editor stylesheet is generated and scoped by editor instance ID.
@@ -602,27 +612,36 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   - `size-limit` and `publint`/`attw` are not wired up yet.
 - [x] Set up CI with typecheck, lint, unit tests, build and a Playwright job.
   - Bundle-size and package-publishing checks are still to be added.
-- [x] Write ADRs 0001–0005 (engine, vanilla UI, source mode, styling, package boundaries).
-- [ ] Run four spikes:
+- [x] Write ADRs 0001–0006 (engine, vanilla UI, source mode, styling, package boundaries, token
+      spacing).
+- [x] Run four spikes:
   1. ProseMirror + `prosemirror-tables` + spacing attrs + container-query stylesheet.
   2. CodeMirror 6 + `vscode-html-languageservice` completion/lint + formatter worker.
   3. `<edit2-editor>` custom element with form association + React/Vue wrappers.
   4. HTML round-trip corpus + sanitizer allowlist.
-  - Spike 4 has a first version: the HTML round-trip and sanitizer tests in `packages/core/test/document.test.ts`.
+  - Spike 1 is done: tables, row/column/merge/delete commands, contextual toolbar buttons, token
+    spacing with `data-e2-spacing` and a container query (ADR-0006). Spike demo lives in the
+    playground.
+  - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
+    `packages/core/test/document.test.ts`, plus table and spacing cases.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
 - [ ] Freeze the HTML output contract and event names for alpha.
 
-**Current Phase 0 state (walking skeleton)**
+**Current Phase 0 state (spikes 1 and 4 in progress)**
 
-- `@edit2/core`: ProseMirror schema, sanitized parse/serialize, commands, input rules, keymap.
-- `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, read-only, destroy.
+- `@edit2/core`: ProseMirror schema with tables, sanitized parse/serialize, commands (formatting,
+  lists, quotes, tables, spacing), input rules, table keymap.
+- `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
+  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, read-only, destroy.
 - `edit2`: meta package re-exporting core and dom.
-- Playground at `http://localhost:5173` with live HTML output.
-- 25 unit tests and 4 Playwright tests passing.
+- Playground at `http://localhost:5173` with live HTML output, a table, a spacing select and an
+  insert-table button.
+- 42 unit tests and 6 Playwright tests passing.
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
-- Known gaps: no custom element yet, no tables/images/file manager, no source mode, no Starlight docs.
+- Known gaps: no custom element yet, no images/file manager, no source mode, no Starlight docs,
+  spacing is token-only, no row/column header options in the UI.
 
-**Next in Phase 0:** spike 1 (tables + spacing), spike 2 (source mode), spike 3 (custom element), publish/CI hardening.
+**Next in Phase 0:** spike 2 (source mode), spike 3 (custom element), publish/CI hardening.
 
 **Deliverables:** repo, ADRs, four spike demos, CI green, docs skeleton.
 

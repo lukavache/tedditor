@@ -4,6 +4,9 @@ import { defineConfig } from 'vite';
 const resolvePath = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
+  server: {
+    strictPort: true,
+  },
   resolve: {
     alias: [
       {

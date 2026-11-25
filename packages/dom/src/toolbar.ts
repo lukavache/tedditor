@@ -1,4 +1,4 @@
-import { schema } from '@edit2/core';
+import { commands, schema } from '@edit2/core';
 import type { EditorState } from 'prosemirror-state';
 import type { Edit2Editor } from './editor';
 
@@ -15,6 +15,13 @@ export type ToolbarCommand =
   | 'bulletList'
   | 'orderedList'
   | 'blockquote'
+  | 'table'
+  | 'addRow'
+  | 'addColumn'
+  | 'deleteRow'
+  | 'deleteColumn'
+  | 'mergeCells'
+  | 'deleteTable'
   | 'undo'
   | 'redo';
 
@@ -40,8 +47,26 @@ export const toolbarPresets = {
     'bulletList',
     'orderedList',
     'blockquote',
+    '|',
+    'table',
+    'addRow',
+    'addColumn',
+    'deleteRow',
+    'deleteColumn',
+    'mergeCells',
+    'deleteTable',
   ],
 } satisfies Record<string, ToolbarItem[]>;
+
+/** Commands that only make sense while the cursor is inside a table. */
+const TABLE_COMMANDS = new Set<ToolbarCommand>([
+  'addRow',
+  'addColumn',
+  'deleteRow',
+  'deleteColumn',
+  'mergeCells',
+  'deleteTable',
+]);
 
 interface ButtonConfig {
   label: string;
@@ -62,6 +87,13 @@ const BUTTONS: Record<ToolbarCommand, ButtonConfig> = {
   bulletList: { label: '•', title: 'Bullet list', shortcut: 'Mod+Shift+8' },
   orderedList: { label: '1.', title: 'Ordered list', shortcut: 'Mod+Shift+7' },
   blockquote: { label: 'Quote', title: 'Blockquote', shortcut: 'Mod+Shift+9' },
+  table: { label: '▦', title: 'Insert table' },
+  addRow: { label: '+ Row', title: 'Add row below' },
+  addColumn: { label: '+ Col', title: 'Add column right' },
+  deleteRow: { label: '− Row', title: 'Delete row' },
+  deleteColumn: { label: '− Col', title: 'Delete column' },
+  mergeCells: { label: 'Merge', title: 'Merge selected cells' },
+  deleteTable: { label: 'Delete table', title: 'Delete table' },
   undo: { label: '↶', title: 'Undo', shortcut: 'Mod+Z' },
   redo: { label: '↷', title: 'Redo', shortcut: 'Mod+Shift+Z' },
 };
@@ -121,6 +153,13 @@ function isActive(state: EditorState, command: ToolbarCommand): boolean {
       return ancestorActive(state, 'ordered_list');
     case 'blockquote':
       return ancestorActive(state, 'blockquote');
+    case 'table':
+    case 'addRow':
+    case 'addColumn':
+    case 'deleteRow':
+    case 'deleteColumn':
+    case 'mergeCells':
+    case 'deleteTable':
     case 'undo':
     case 'redo':
       return false;
@@ -172,8 +211,11 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
   }
 
   const update = () => {
+    const inTable = commands.isSelectionInTable(editor.state);
+
     for (const { button, command } of buttons) {
       button.setAttribute('aria-pressed', String(isActive(editor.state, command)));
+      if (TABLE_COMMANDS.has(command)) button.hidden = !inTable;
     }
   };
 

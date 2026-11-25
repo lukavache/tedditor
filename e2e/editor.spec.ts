@@ -6,6 +6,31 @@ test('renders initial content and clean HTML output', async ({ page }) => {
   await expect(page.locator('.e2-prosemirror h1')).toHaveText('Edit2');
   await expect(page.locator('#output')).toContainText('<h1>Edit2</h1>');
   await expect(page.locator('#output')).toContainText('<strong>CMS and admin panels</strong>');
+  await expect(page.locator('.e2-prosemirror table')).toBeVisible();
+  await expect(page.locator('#output')).toContainText('<table>');
+  await expect(page.locator('#output')).toContainText('data-e2-spacing="lg"');
+});
+
+test('inserts a table and reveals the table tools', async ({ page }) => {
+  await page.goto('/');
+
+  const addRow = page.locator('button[data-command="addRow"]');
+  await expect(addRow).toBeHidden();
+
+  await page.locator('.e2-prosemirror').click();
+  await page.locator('#insert-table').click();
+
+  await expect(page.locator('.e2-prosemirror table')).toHaveCount(2);
+  await expect(addRow).toBeVisible();
+});
+
+test('applies a spacing token from the host UI', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('.e2-prosemirror p').first().click();
+  await page.selectOption('#spacing', 'xl');
+
+  await expect(page.locator('#output')).toContainText('data-e2-spacing="xl"');
 });
 
 test('edits content and formats it from the toolbar', async ({ page }) => {

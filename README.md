@@ -31,8 +31,24 @@ The current skeleton supports:
 - Bold, italic, underline, strikethrough and inline code
 - Bullet and ordered lists
 - Blockquotes
+- Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
+- Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
 - Undo/redo
 - Clean HTML output
+
+```ts
+import { createEditor } from 'edit2';
+import 'edit2/style.css';
+
+const editor = createEditor({
+  target: '#editor',
+  content: '<p>Hello</p>',
+  toolbar: 'full',
+});
+
+editor.insertTable({ rows: 3, cols: 3 });
+editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
+```
 
 ## Packages
 

@@ -2,7 +2,9 @@ import {
   type ChangePayload,
   commands,
   createEditorState,
+  type InsertTableOptions,
   parseHtml,
+  type SpacingValue,
   serializeHtml,
 } from '@edit2/core';
 import type { EditorState, Plugin, Transaction } from 'prosemirror-state';
@@ -127,6 +129,25 @@ export class Edit2Editor {
     this.view.setProps({ editable: () => !this.readOnly });
   }
 
+  /** Sets a spacing token on the selected blocks, or `null` to reset. */
+  setSpacing(spacing: SpacingValue | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setSpacing(spacing)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getSpacing(): SpacingValue | null {
+    return commands.getSpacing(this.view.state);
+  }
+
+  insertTable(options?: InsertTableOptions): boolean {
+    const { state, view } = this;
+    const handled = commands.insertTable(options)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
   focus(): void {
     this.view.focus();
   }
@@ -186,6 +207,20 @@ export class Edit2Editor {
         return commands.toggleOrderedList(state, dispatch, view);
       case 'blockquote':
         return commands.toggleBlockquote(state, dispatch, view);
+      case 'table':
+        return commands.insertTable()(state, dispatch, view);
+      case 'addRow':
+        return commands.tableAddRowAfter(state, dispatch, view);
+      case 'addColumn':
+        return commands.tableAddColumnAfter(state, dispatch, view);
+      case 'deleteRow':
+        return commands.tableDeleteRow(state, dispatch, view);
+      case 'deleteColumn':
+        return commands.tableDeleteColumn(state, dispatch, view);
+      case 'mergeCells':
+        return commands.tableMergeCells(state, dispatch, view);
+      case 'deleteTable':
+        return commands.tableDelete(state, dispatch, view);
       case 'undo':
         return commands.undoCommand(state, dispatch, view);
       case 'redo':

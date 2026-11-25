@@ -1,20 +1,9 @@
-import type { Command, EditorState } from 'prosemirror-state';
 import { TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { commands } from '../src';
 import { serializeHtml } from '../src/document';
 import { createEditorState } from '../src/state';
-
-function applyCommand(state: EditorState, command: Command) {
-  let next = state;
-  let changed = false;
-
-  changed = command(state, (tr) => {
-    next = state.apply(tr);
-  });
-
-  return { changed, state: next };
-}
+import { applyCommand } from './helpers';
 
 describe('commands', () => {
   it('toggles bold on a selection', () => {

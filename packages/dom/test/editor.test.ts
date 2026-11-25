@@ -120,6 +120,33 @@ describe('createEditor', () => {
     editor.destroy();
   });
 
+  it('hides table tools until the cursor is inside a table', () => {
+    const editor = mount();
+
+    const addRow = container.querySelector<HTMLButtonElement>('button[data-command="addRow"]');
+    expect(addRow?.hidden).toBe(true);
+
+    editor.insertTable({ rows: 2, cols: 2 });
+
+    expect(editor.getHTML()).toContain('<table>');
+    expect(addRow?.hidden).toBe(false);
+
+    editor.destroy();
+  });
+
+  it('sets block spacing through the public API', () => {
+    const editor = mount();
+
+    expect(editor.setSpacing('lg')).toBe(true);
+    expect(editor.getSpacing()).toBe('lg');
+    expect(editor.getHTML()).toBe('<p data-e2-spacing="lg">Hello</p>');
+
+    expect(editor.setSpacing(null)).toBe(true);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
   it('hides the toolbar when disabled', () => {
     const editor = mount({ toolbar: false });
 
