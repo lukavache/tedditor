@@ -15,6 +15,10 @@
     },
     "test": {
       "dependsOn": ["^build"]
+    },
+    "check:package": {
+      "dependsOn": ["build"],
+      "outputs": []
     }
   }
 }

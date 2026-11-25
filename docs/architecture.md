@@ -73,7 +73,8 @@ toolbar click ──► command ──► transaction ──► new state
 - `@edit2/dom` owns the editor view and UI. Framework wrappers must stay thin.
 - Feature packages register schema nodes, commands, toolbar items and UI slots through the
   plugin API.
-- The public HTML contract is semantic and sanitized; no vendor classes in content.
+- The public HTML contract is semantic and sanitized; no vendor classes in content. The frozen
+  element, attribute, URL and event rules live in [html-output-contract.md](./html-output-contract.md).
 - Source mode is a separate package loaded with `import()` so CodeMirror never enters the initial
   bundle. `@edit2/dom` owns the toggle and applies source text through the normal parse/sanitize
   path.

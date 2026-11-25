@@ -27,6 +27,12 @@ describe('document parsing and serialization', () => {
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
+
+  it('keeps the start number of ordered lists', () => {
+    const html = '<ol start="3"><li><p>Three</p></li><li><p>Four</p></li></ol>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
 });
 
 describe('sanitizeHtml', () => {

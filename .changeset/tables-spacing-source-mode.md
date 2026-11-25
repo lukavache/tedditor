@@ -47,4 +47,9 @@ File manager: new `@edit2/file-manager` package with the `FileManagerAdapter` co
 validation, a reusable hidden file picker, a data-URL helper and `createUploadAdapter()` for
 multipart endpoints (headers, extra fields, response mapping, progress and `AbortSignal` support).
 Uploads emit `edit2:upload-start`, `edit2:upload-progress`, `edit2:upload-success` and
-`edit2:upload-error` on the editor root.
+`edit2:upload-error` on the editor root. Progress now includes `uploadId`, so concurrent uploads can
+be correlated.
+
+Packaging: every published package exposes separate `import` and `require` type conditions, so
+TypeScript resolves the ESM and CJS builds correctly under Node16/NodeNext resolution. Bundles are
+checked with `size-limit`, and `publint`/`attw` run in CI.

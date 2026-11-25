@@ -623,9 +623,10 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   - npm availability was checked on 2026-11-19: `edit2`, `edit2-editor` and `@edit2/core` were unclaimed. Registering them is still pending.
 - [x] Add `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`. `SUPPORT.md` is still missing.
 - [x] Scaffold the monorepo: pnpm workspaces, Turborepo, TypeScript strict, Biome (lint + format), Vitest, Playwright, Changesets.
-  - `size-limit` and `publint`/`attw` are not wired up yet.
+  - `size-limit` budgets and `publint`/`attw` package checks are wired into `pnpm size`,
+    `pnpm check:packages` and CI.
 - [x] Set up CI with typecheck, lint, unit tests, build and a Playwright job.
-  - Bundle-size and package-publishing checks are still to be added.
+  - The quality job also runs bundle-size budgets and package-publishing checks.
 - [x] Write ADRs 0001–0007 (engine, vanilla UI, source mode, styling, package boundaries, token
       spacing, images/file manager).
 - [x] Run the feasibility spikes:
@@ -651,7 +652,10 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
     runtime validation, a reusable file picker and an XHR multipart upload adapter. A data-URL
     fallback keeps offline demos working. See ADR-0007.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
-- [ ] Freeze the HTML output contract and event names for alpha.
+- [x] Freeze the HTML output contract and event names for alpha.
+  - `docs/html-output-contract.md` defines the allowed HTML, URL policy, event payloads and the
+    versioning rules. Ordered-list `start` values were added to the sanitizer allowlist while
+    writing it.
 
 **Current Phase 0 state (all five spikes have a first version)**
 
@@ -671,16 +675,17 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
   insert-table button, image upload with mock progress, the source-mode toggle, and a separate
   form/custom-element page.
-- 103 unit tests and 13 Playwright tests passing.
-- `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
+- 104 unit tests and 13 Playwright tests passing.
+- `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm check:packages` and
+  `pnpm size` all pass.
 - Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no browse modal, image
   caption/alt prompt or `@edit2/image` package yet, no attachment/link picker, no S3/Cloudinary
   example adapters, no Starlight docs, spacing is token-only, no row/column header options in the UI,
   source mode has no Emmet, worker formatting, split preview or lossy warning, and its chunk needs
   trimming.
 
-**Next in Phase 0:** publish/CI hardening (npm reservation, `size-limit`, `publint`/`attw`), then
-Phase 1.
+**Next in Phase 0:** reserve the npm names (`edit2`, `@edit2` scope) and create the GitHub org and
+domain; that needs the maintainer's accounts. Everything else is ready for Phase 1.
 
 **Deliverables:** repo, ADRs, five spike demos, CI green, docs skeleton.
 

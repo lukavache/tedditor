@@ -90,8 +90,12 @@ describe('image uploads', () => {
     };
     const editor = mount({ fileManager });
     const events: string[] = [];
+    const uploadIds: string[] = [];
     for (const name of ['edit2:upload-start', 'edit2:upload-progress', 'edit2:upload-success']) {
-      editor.root.addEventListener(name, () => events.push(name));
+      editor.root.addEventListener(name, (event) => {
+        events.push(name);
+        uploadIds.push((event as CustomEvent<{ uploadId: string }>).detail.uploadId);
+      });
     }
 
     const inserted = await editor.insertImageFile(createPngFile());
@@ -102,6 +106,8 @@ describe('image uploads', () => {
       '<img src="https://cdn.example.test/final.png" alt="A pixel" width="640" height="480">',
     );
     expect(events).toEqual(['edit2:upload-start', 'edit2:upload-progress', 'edit2:upload-success']);
+    expect(new Set(uploadIds).size).toBe(1);
+    expect(uploadIds[0]).toBeTruthy();
 
     editor.destroy();
   });

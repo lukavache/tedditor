@@ -50,6 +50,7 @@ const ALLOWED_ATTR = [
   'colspan',
   'rowspan',
   'span',
+  'start',
   'data-colwidth',
   'data-e2-spacing',
 ];

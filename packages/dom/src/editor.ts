@@ -300,7 +300,7 @@ export class Edit2Editor {
     this.emitUpload('edit2:upload-start', { file, uploadId });
 
     try {
-      const attrs = await this.uploadImage(file);
+      const attrs = await this.uploadImage(file, uploadId);
 
       if (inserted) {
         commands.updateImage({ ...attrs, uploadId: null }, uploadId)(
@@ -430,7 +430,7 @@ export class Edit2Editor {
     this.root.remove();
   }
 
-  private async uploadImage(file: File): Promise<ImageOptions> {
+  private async uploadImage(file: File, uploadId: string): Promise<ImageOptions> {
     const adapter = this.fileManager;
 
     if (!adapter?.upload) {
@@ -441,6 +441,7 @@ export class Edit2Editor {
       onProgress: (progress) => {
         this.emitUpload('edit2:upload-progress', {
           file,
+          uploadId,
           loaded: progress.loaded,
           total: progress.total,
           percent: progress.percent,
