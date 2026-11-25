@@ -26,3 +26,22 @@ Use **CodeMirror 6** as the default source editor, with:
 - The feature set is close to Monaco without the full weight.
 - Formatting and lint rules need their own tests and size budgets.
 - The source editor interface must be abstracted so Monaco can replace it.
+
+## Phase 0 spike results
+
+- `@edit2/source-code` exists with `createSourceEditor()`, a `SourceEditor` interface and a
+  theme driven by Edit2 CSS variables. `@edit2/dom` loads it with `import()` only when the user
+  first toggles source mode, and exposes `editor.toggleSourceMode()`.
+- Entering source mode formats the HTML with the HTML language service's formatter and focuses
+  CodeMirror. `Mod-Enter` applies the source, `Escape` returns to WYSIWYG. Applying goes through
+  `parseHtml` + the sanitizer, and skips the transaction when the result matches the document.
+- Completion and hover work for HTML tags/attributes and for CSS inside `<style>` blocks. CSS
+  validation uses `doValidation` per style block and maps ranges back to the host document.
+- **The HTML language service has no diagnostics API** (neither 4.x nor 5.x). HTML linting is a
+  local tag-balance check built on the service scanner; optional end tags are ignored.
+- **Bundle measurement:** initial editor chunk grew by ~1 KB gzip. The lazy source chunk is
+  ~2.05 MB minified / ~481 KB gzip, dominated by the VS Code CSS/HTML data tables. That is above
+  the eventual budget, so the next step is a separate lazy data chunk or a curated CMS data
+  provider, measured before 1.0.
+- Still open: Emmet, formatting in a Web Worker, split-pane live preview, a lossy-content warning
+  when markup is dropped, search UI polish and the Monaco adapter.

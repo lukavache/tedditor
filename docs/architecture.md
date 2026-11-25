@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phase 0 walking skeleton with the tables and spacing spike merged:
+Phase 0 walking skeleton with the tables, spacing and source-mode spikes merged:
 
 - ProseMirror-based headless core
 - Clean HTML parse/serialize
@@ -11,6 +11,8 @@ Phase 0 walking skeleton with the tables and spacing spike merged:
 - Commands for formatting, headings, lists, quotes, history, tables and block spacing
 - Token-based block spacing serialized as `data-e2-spacing` (ADR-0006)
 - Vanilla DOM toolbar and editor lifecycle, with contextual table tools
+- Source mode in `@edit2/source-code`: lazy-loaded CodeMirror, HTML/CSS completion and hover,
+  CSS validation, HTML tag diagnostics, formatter (ADR-0003)
 - Vite playground
 - Vitest and Playwright tests
 
@@ -27,6 +29,8 @@ Host app (React / Vue / Angular / vanilla / CDN)
         (schema, commands, plugins, serialize)
                     │
               ProseMirror
+
+@edit2/dom ──(dynamic import)──► @edit2/source-code ──► CodeMirror 6
 ```
 
 ## Data flow
@@ -47,6 +51,9 @@ toolbar click ──► command ──► transaction ──► new state
 - Feature packages register schema nodes, commands, toolbar items and UI slots through the
   plugin API.
 - The public HTML contract is semantic and sanitized; no vendor classes in content.
+- Source mode is a separate package loaded with `import()` so CodeMirror never enters the initial
+  bundle. `@edit2/dom` owns the toggle and applies source text through the normal parse/sanitize
+  path.
 - Table structure comes from `prosemirror-tables`; cells contain block nodes so block spacing and
   future blocks work inside tables.
 - Block spacing is an attribute plus CSS custom properties. The generated-stylesheet model in

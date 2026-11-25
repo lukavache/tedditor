@@ -383,6 +383,20 @@ export interface FileManagerAdapter {
 
 ### 4.7 Source Mode Model
 
+**Phase 0 spike (shipped subset)**
+
+See `docs/adr/0003-source-mode-codemirror.md` for results and measurements.
+
+- `@edit2/source-code` wraps CodeMirror 6 behind a `SourceEditor` interface.
+- `@edit2/dom` lazy-loads it with `import()`; the initial editor bundle grows by ~1 KB gzip.
+- Toggle from the toolbar (`HTML` button) or `editor.toggleSourceMode()`.
+- HTML is formatted on entry; `Mod-Enter` applies, `Escape` exits.
+- Completion/hover for HTML and for CSS inside `<style>`; CSS validation mapped to the document.
+- HTML tag-balance diagnostics are local because the language service ships no diagnostics.
+- Open: Emmet, worker formatting, split preview, lossy warning, Monaco adapter, bundle trimming.
+
+**Full model**
+
 - Toggle between WYSIWYG and source without losing undo history where possible.
 - **Enter source mode:** serialize current document to formatted HTML.
 - **Edit:** CodeMirror 6 with syntax highlighting, bracket matching, search, Emmet, completion and lint.
@@ -622,26 +636,31 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
   - Spike 1 is done: tables, row/column/merge/delete commands, contextual toolbar buttons, token
     spacing with `data-e2-spacing` and a container query (ADR-0006). Spike demo lives in the
     playground.
+  - Spike 2 is done: `@edit2/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
+    hover, CSS validation, local HTML tag diagnostics, formatter on entry, `Mod-Enter` apply and
+    `Escape` exit. Measured at ~481 KB gzip in its own chunk; trimming is a follow-up.
   - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
     `packages/core/test/document.test.ts`, plus table and spacing cases.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
 - [ ] Freeze the HTML output contract and event names for alpha.
 
-**Current Phase 0 state (spikes 1 and 4 in progress)**
+**Current Phase 0 state (spikes 1, 2 and 4 in progress)**
 
 - `@edit2/core`: ProseMirror schema with tables, sanitized parse/serialize, commands (formatting,
   lists, quotes, tables, spacing), input rules, table keymap.
 - `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
-  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, read-only, destroy.
+  tools, `setSpacing()` / `getSpacing()` / `insertTable()`, source-mode toggle, read-only, destroy.
+- `@edit2/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
 - `edit2`: meta package re-exporting core and dom.
-- Playground at `http://localhost:5173` with live HTML output, a table, a spacing select and an
-  insert-table button.
-- 42 unit tests and 6 Playwright tests passing.
+- Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
+  insert-table button and the source-mode toggle.
+- 52 unit tests and 7 Playwright tests passing.
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
-- Known gaps: no custom element yet, no images/file manager, no source mode, no Starlight docs,
-  spacing is token-only, no row/column header options in the UI.
+- Known gaps: no custom element yet, no images/file manager, no Starlight docs, spacing is
+  token-only, no row/column header options in the UI, source mode has no Emmet, worker formatting,
+  split preview or lossy warning, and its chunk needs trimming.
 
-**Next in Phase 0:** spike 2 (source mode), spike 3 (custom element), publish/CI hardening.
+**Next in Phase 0:** spike 3 (custom element), publish/CI hardening, source-mode bundle work.
 
 **Deliverables:** repo, ADRs, four spike demos, CI green, docs skeleton.
 

@@ -22,6 +22,7 @@ export type ToolbarCommand =
   | 'deleteColumn'
   | 'mergeCells'
   | 'deleteTable'
+  | 'source'
   | 'undo'
   | 'redo';
 
@@ -55,6 +56,8 @@ export const toolbarPresets = {
     'deleteColumn',
     'mergeCells',
     'deleteTable',
+    '|',
+    'source',
   ],
 } satisfies Record<string, ToolbarItem[]>;
 
@@ -94,6 +97,7 @@ const BUTTONS: Record<ToolbarCommand, ButtonConfig> = {
   deleteColumn: { label: '− Col', title: 'Delete column' },
   mergeCells: { label: 'Merge', title: 'Merge selected cells' },
   deleteTable: { label: 'Delete table', title: 'Delete table' },
+  source: { label: 'HTML', title: 'HTML source' },
   undo: { label: '↶', title: 'Undo', shortcut: 'Mod+Z' },
   redo: { label: '↷', title: 'Redo', shortcut: 'Mod+Shift+Z' },
 };
@@ -160,6 +164,7 @@ function isActive(state: EditorState, command: ToolbarCommand): boolean {
     case 'deleteColumn':
     case 'mergeCells':
     case 'deleteTable':
+    case 'source':
     case 'undo':
     case 'redo':
       return false;
@@ -168,7 +173,8 @@ function isActive(state: EditorState, command: ToolbarCommand): boolean {
 
 export interface Toolbar {
   element: HTMLElement;
-  update(): void;
+  /** Updates pressed/disabled/hidden states. `sourceActive` reflects source mode. */
+  update(sourceActive?: boolean): void;
   destroy(): void;
 }
 
@@ -210,12 +216,15 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     element.append(button);
   }
 
-  const update = () => {
+  const update = (sourceActive = false) => {
     const inTable = commands.isSelectionInTable(editor.state);
 
     for (const { button, command } of buttons) {
-      button.setAttribute('aria-pressed', String(isActive(editor.state, command)));
+      const pressed = command === 'source' ? sourceActive : isActive(editor.state, command);
+
+      button.setAttribute('aria-pressed', String(pressed));
       if (TABLE_COMMANDS.has(command)) button.hidden = !inTable;
+      button.disabled = sourceActive && command !== 'source';
     }
   };
 

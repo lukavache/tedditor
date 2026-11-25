@@ -7,6 +7,7 @@ import {
   type SpacingValue,
   serializeHtml,
 } from '@edit2/core';
+import type { SourceEditor } from '@edit2/source-code';
 import type { EditorState, Plugin, Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { createPlaceholderPlugin } from './placeholder';
@@ -28,6 +29,8 @@ export interface Edit2Config {
   autofocus?: boolean;
   /** Accessible name for the editable region. */
   ariaLabel?: string;
+  /** Show the source-mode toggle in the toolbar. Defaults to true. */
+  sourceMode?: boolean;
   onChange?: (payload: ChangePayload) => void;
   onReady?: (editor: Edit2Editor) => void;
 }
@@ -55,7 +58,12 @@ export class Edit2Editor {
   readonly toolbar: Toolbar | null;
 
   private readonly options: Edit2Config;
+  private readonly content: HTMLElement;
   private readOnly: boolean;
+  private sourceContainer: HTMLElement | null = null;
+  private sourceEditor: SourceEditor | null = null;
+  private sourcePending = false;
+  private destroyed = false;
 
   constructor(config: Edit2Config) {
     const target = resolveTarget(config.target);
@@ -68,12 +76,17 @@ export class Edit2Editor {
     this.root.className = 'e2-editor';
     this.root.dataset.theme = config.theme ?? 'light';
 
-    const items = resolveToolbar(config.toolbar);
+    const resolved = resolveToolbar(config.toolbar);
+    const items =
+      resolved && config.sourceMode === false
+        ? resolved.filter((item) => item !== 'source')
+        : resolved;
     this.toolbar = items ? createToolbar(this, items) : null;
     if (this.toolbar) this.root.append(this.toolbar.element);
 
     const content = document.createElement('div');
     content.className = 'e2-content';
+    this.content = content;
     this.root.append(content);
 
     target.replaceChildren(this.root);
@@ -106,7 +119,12 @@ export class Edit2Editor {
     return this.view.state;
   }
 
+  get isSourceMode(): boolean {
+    return this.sourceEditor !== null;
+  }
+
   getHTML(): string {
+    if (this.sourceEditor) return this.sourceEditor.getValue();
     return serializeHtml(this.view.state.doc);
   }
 
@@ -115,6 +133,11 @@ export class Edit2Editor {
   }
 
   setHTML(html: string): void {
+    if (this.sourceEditor) {
+      this.sourceEditor.setValue(html);
+      return;
+    }
+
     const doc = parseHtml(html);
     const transaction = this.view.state.tr.replaceWith(
       0,
@@ -127,6 +150,7 @@ export class Edit2Editor {
   setReadOnly(readOnly: boolean): void {
     this.readOnly = readOnly;
     this.view.setProps({ editable: () => !this.readOnly });
+    this.sourceEditor?.setReadOnly(readOnly);
   }
 
   /** Sets a spacing token on the selected blocks, or `null` to reset. */
@@ -148,17 +172,104 @@ export class Edit2Editor {
     return handled;
   }
 
+  /**
+   * Toggles source mode. The CodeMirror editor is loaded on demand, so it is not part of the
+   * initial bundle. Returns the resulting state.
+   */
+  async toggleSourceMode(force?: boolean): Promise<boolean> {
+    const next = force ?? !this.isSourceMode;
+    if (this.destroyed || this.sourcePending || next === this.isSourceMode) {
+      return this.isSourceMode;
+    }
+
+    if (!next) {
+      this.applySourceMode();
+      return false;
+    }
+
+    this.sourcePending = true;
+    this.toolbar?.update(this.isSourceMode);
+
+    try {
+      const { createSourceEditor, formatHtml } = await import('@edit2/source-code');
+      if (this.destroyed) return false;
+
+      const container = document.createElement('div');
+      container.className = 'e2-source';
+
+      const editor = createSourceEditor({
+        value: formatHtml(this.getHTML()),
+        ariaLabel: `${this.options.ariaLabel ?? 'Rich text editor'} HTML source`,
+        readOnly: this.readOnly,
+        onChange: (value) => {
+          this.options.onChange?.({ html: value, json: this.getJSON() });
+        },
+        onApply: () => {
+          void this.toggleSourceMode(false);
+        },
+        onExit: () => {
+          void this.toggleSourceMode(false);
+        },
+      });
+
+      container.append(editor.element);
+      this.content.after(container);
+
+      this.sourceContainer = container;
+      this.sourceEditor = editor;
+      this.content.hidden = true;
+      this.root.classList.add('e2-editor--source');
+
+      editor.focus();
+      return true;
+    } finally {
+      this.sourcePending = false;
+      this.toolbar?.update(this.isSourceMode);
+    }
+  }
+
+  private applySourceMode(): void {
+    const editor = this.sourceEditor;
+    const container = this.sourceContainer;
+    const value = editor?.getValue();
+
+    editor?.destroy();
+    container?.remove();
+    this.sourceEditor = null;
+    this.sourceContainer = null;
+    this.content.hidden = false;
+    this.root.classList.remove('e2-editor--source');
+
+    if (value != null) {
+      const nextHtml = serializeHtml(parseHtml(value));
+      if (nextHtml !== serializeHtml(this.view.state.doc)) this.setHTML(value);
+    }
+
+    this.toolbar?.update(false);
+    this.view.focus();
+  }
+
   focus(): void {
+    if (this.sourceEditor) {
+      this.sourceEditor.focus();
+      return;
+    }
+
     this.view.focus();
   }
 
   run(command: ToolbarCommand): boolean {
     const handled = this.execute(command);
-    this.view.focus();
+    this.focus();
     return handled;
   }
 
   destroy(): void {
+    this.destroyed = true;
+    this.sourceEditor?.destroy();
+    this.sourceContainer?.remove();
+    this.sourceEditor = null;
+    this.sourceContainer = null;
     this.toolbar?.destroy();
     this.view.destroy();
     this.root.remove();
@@ -167,7 +278,7 @@ export class Edit2Editor {
   private dispatchTransaction = (transaction: Transaction) => {
     const state = this.view.state.apply(transaction);
     this.view.updateState(state);
-    this.toolbar?.update();
+    this.toolbar?.update(this.isSourceMode);
 
     if (transaction.docChanged) {
       this.options.onChange?.({
@@ -178,6 +289,8 @@ export class Edit2Editor {
   };
 
   private execute(command: ToolbarCommand): boolean {
+    if (this.isSourceMode && command !== 'source') return false;
+
     const state = this.view.state;
     const dispatch = this.view.dispatch;
     const view = this.view;
@@ -221,6 +334,9 @@ export class Edit2Editor {
         return commands.tableMergeCells(state, dispatch, view);
       case 'deleteTable':
         return commands.tableDelete(state, dispatch, view);
+      case 'source':
+        void this.toggleSourceMode();
+        return true;
       case 'undo':
         return commands.undoCommand(state, dispatch, view);
       case 'redo':

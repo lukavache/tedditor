@@ -8,6 +8,10 @@ export default defineConfig({
     alias: [
       { find: /^@edit2\/core$/, replacement: resolvePath('./packages/core/src/index.ts') },
       { find: /^@edit2\/dom$/, replacement: resolvePath('./packages/dom/src/index.ts') },
+      {
+        find: /^@edit2\/source-code$/,
+        replacement: resolvePath('./packages/source-code/src/index.ts'),
+      },
       { find: /^edit2$/, replacement: resolvePath('./packages/edit2/src/index.ts') },
     ],
   },

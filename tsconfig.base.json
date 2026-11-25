@@ -21,6 +21,7 @@
     "paths": {
       "@edit2/core": ["packages/core/src/index.ts"],
       "@edit2/dom": ["packages/dom/src/index.ts"],
+      "@edit2/source-code": ["packages/source-code/src/index.ts"],
       "edit2": ["packages/edit2/src/index.ts"]
     }
   },

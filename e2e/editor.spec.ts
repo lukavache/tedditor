@@ -80,3 +80,25 @@ test('read-only mode blocks editing', async ({ page }) => {
 
   await expect(page.locator('#output')).toHaveText(before ?? '');
 });
+
+test('edits HTML in source mode and applies it', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await expect(source).toBeVisible();
+  await expect(page.locator('.e2-prosemirror')).toBeHidden();
+  expect(await page.locator('.e2-source .cm-line').count()).toBeGreaterThan(1);
+
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('<h1>From source</h1><p>Edited in CodeMirror</p>');
+  await expect(page.locator('#output')).toContainText('<h1>From source</h1>');
+
+  await page.keyboard.press('ControlOrMeta+Enter');
+
+  await expect(page.locator('.e2-prosemirror h1')).toHaveText('From source');
+  await expect(page.locator('.e2-prosemirror p')).toHaveText('Edited in CodeMirror');
+  await expect(source).toBeHidden();
+});

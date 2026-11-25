@@ -33,6 +33,7 @@ The current skeleton supports:
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
 - Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
+- Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output
 
@@ -48,15 +49,17 @@ const editor = createEditor({
 
 editor.insertTable({ rows: 3, cols: 3 });
 editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
+await editor.toggleSourceMode(); // CodeMirror loads on demand
 ```
 
 ## Packages
 
-| Package          | Purpose                                                     |
-| ---------------- | ----------------------------------------------------------- |
-| `packages/core`  | Headless schema, state, commands, parsing and serialization |
-| `packages/dom`   | DOM mount, toolbar and editor lifecycle                     |
-| `packages/edit2` | Public meta package                                         |
+| Package                | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `packages/core`        | Headless schema, state, commands, parsing and serialization |
+| `packages/dom`         | DOM mount, toolbar and editor lifecycle                     |
+| `packages/source-code` | CodeMirror source mode with HTML/CSS intelligence           |
+| `packages/edit2`       | Public meta package                                         |
 
 ## Scripts
 
@@ -73,12 +76,13 @@ editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
 ## Repository layout
 
 ```text
-packages/core   Headless engine
-packages/dom    UI shell and editor lifecycle
-packages/edit2  Public package
-apps/playground Vite demo and manual test surface
-docs/           Architecture notes and ADRs
-e2e/            Playwright tests
+packages/core        Headless engine
+packages/dom         UI shell and editor lifecycle
+packages/source-code CodeMirror source mode (lazy-loaded)
+packages/edit2       Public package
+apps/playground      Vite demo and manual test surface
+docs/                Architecture notes and ADRs
+e2e/                 Playwright tests
 ```
 
 ## Contributing

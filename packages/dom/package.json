@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@edit2/core": "workspace:*",
+    "@edit2/source-code": "workspace:*",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.42.9"
   },
