@@ -157,6 +157,28 @@ describe('createEditor', () => {
     editor.destroy();
   });
 
+  it('exposes can and isActive and respects read-only mode', () => {
+    const editor = mount();
+
+    expect(editor.isActive('bold')).toBe(false);
+    expect(editor.can('bold')).toBe(true);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    selectAll(editor);
+    expect(editor.run('bold')).toBe(true);
+    expect(editor.isActive('bold')).toBe(true);
+
+    editor.setReadOnly(true);
+    expect(editor.can('italic')).toBe(false);
+    expect(editor.run('italic')).toBe(false);
+    expect(editor.getHTML()).toBe('<p><strong>Hello</strong></p>');
+
+    editor.setReadOnly(false);
+    expect(editor.can('italic')).toBe(true);
+
+    editor.destroy();
+  });
+
   it('emits change events with html and json', () => {
     const onChange = vi.fn();
     const editor = mount({ onChange });

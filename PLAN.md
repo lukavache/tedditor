@@ -704,7 +704,8 @@ selection/focus/blur events, with unit and Playwright coverage. Remaining Phase 
 **Core (`@edit2/core`)**
 
 - [ ] Schema builder from plugins; base schema for paragraphs, headings, lists, links, marks.
-- [ ] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`).
+- [ ] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`). (The
+      editor exposes `can` and `isActive`; a transactional `chain` is still pending.)
 - [x] History/undo-redo with sensible grouping.
 - [x] Keyboard shortcuts and configurable keymap.
 - [ ] Input rules (markdown-style shortcuts) and paste rules.

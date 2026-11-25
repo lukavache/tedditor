@@ -59,6 +59,8 @@ editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
 editor.setAlignment('center'); // left | center | right | justify | null
 editor.setColor('red'); // red | orange | yellow | green | blue | purple | gray | null
 editor.openLinkDialog(); // insert, edit or remove a link
+editor.can('bold'); // test a command without changing the document
+editor.isActive('bold'); // pressed state for the current selection
 await editor.toggleSourceMode(); // CodeMirror loads on demand
 ```
 

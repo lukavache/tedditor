@@ -18,8 +18,8 @@ node view and participate in list keyboard handling.
 Commands and API: `setAlignment`/`getAlignment`, `setTextColor`/`getTextColor`,
 `setHighlight`/`getHighlight`, `setLink`/`removeLink`/`getLink`, `toggleTaskList` and
 `clearFormatting`. The editor exposes matching `setColor`, `getColor`, `setHighlight`,
-`getHighlight`, `setLink`, `removeLink`, `getLink`, `toggleTaskList`, `clearFormatting` and
-`openLinkDialog` methods.
+`getHighlight`, `setLink`, `removeLink`, `getLink`, `toggleTaskList`, `clearFormatting`,
+`openLinkDialog`, `can` and `isActive` methods, and `run()` refuses edits in read-only mode.
 
 Toolbar: link, superscript, subscript, task list and clear-formatting buttons, plus alignment,
 text-color and highlight selects. Selects can be configured with the `align`, `color` and `highlight`

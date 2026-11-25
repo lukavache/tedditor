@@ -195,7 +195,7 @@ function blockActive(state: EditorState, nodeName: string, attrs?: Record<string
   return Object.entries(attrs).every(([key, value]) => node.attrs[key] === value);
 }
 
-function isActive(state: EditorState, command: ToolbarCommand): boolean {
+export function isCommandActive(state: EditorState, command: ToolbarCommand): boolean {
   switch (command) {
     case 'bold':
       return markActive(state, 'strong');
@@ -532,16 +532,16 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     const inTable = commands.isSelectionInTable(editor.state);
 
     for (const { button, command } of buttons) {
-      const pressed = command === 'source' ? sourceActive : isActive(editor.state, command);
+      const pressed = command === 'source' ? sourceActive : isCommandActive(editor.state, command);
 
       button.setAttribute('aria-pressed', String(pressed));
       if (TABLE_COMMANDS.has(command)) button.hidden = !inTable;
-      button.disabled = sourceActive && command !== 'source';
+      button.disabled = command !== 'source' && (sourceActive || editor.isReadOnly);
     }
 
     for (const { select, name } of selects) {
       select.value = selectValue(editor, name);
-      select.disabled = sourceActive;
+      select.disabled = sourceActive || editor.isReadOnly;
     }
 
     // Table commands appear and disappear, which changes how much fits in the row.

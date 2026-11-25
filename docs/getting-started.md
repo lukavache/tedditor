@@ -37,6 +37,8 @@ editor.setColor('red'); // named palette, null removes
 editor.setHighlight('yellow');
 editor.toggleTaskList();
 editor.openLinkDialog();
+editor.can('bold'); // dry-run a command
+editor.isActive('bold'); // current mark/block state
 editor.destroy();
 ```
 

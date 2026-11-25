@@ -41,6 +41,7 @@ import { createPlaceholderPlugin } from './placeholder';
 import { createTaskItemNodeView } from './task-item-view';
 import {
   createToolbar,
+  isCommandActive,
   type Toolbar,
   type ToolbarCommand,
   type ToolbarItem,
@@ -243,6 +244,10 @@ export class Edit2Editor {
 
   get isSourceMode(): boolean {
     return this.sourceEditor !== null;
+  }
+
+  get isReadOnly(): boolean {
+    return this.readOnly;
   }
 
   getHTML(): string {
@@ -578,9 +583,23 @@ export class Edit2Editor {
   }
 
   run(command: ToolbarCommand): boolean {
+    if (this.readOnly && command !== 'source') return false;
     const handled = this.execute(command);
     if (command !== 'link') this.focus();
     return handled;
+  }
+
+  /** Tests whether a command can run against the current state without changing it. */
+  can(command: ToolbarCommand): boolean {
+    if (this.readOnly && command !== 'source') return false;
+    if (this.isSourceMode && command !== 'source') return false;
+    return this.execute(command, false);
+  }
+
+  /** Reports whether a command's mark or block type is active at the selection. */
+  isActive(command: ToolbarCommand): boolean {
+    if (command === 'source') return this.isSourceMode;
+    return isCommandActive(this.view.state, command);
   }
 
   destroy(): void {
@@ -738,11 +757,11 @@ export class Edit2Editor {
     }
   };
 
-  private execute(command: ToolbarCommand): boolean {
+  private execute(command: ToolbarCommand, apply = true): boolean {
     if (this.isSourceMode && command !== 'source') return false;
 
     const state = this.view.state;
-    const dispatch = this.view.dispatch;
+    const dispatch = apply ? this.view.dispatch : undefined;
     const view = this.view;
 
     switch (command) {
@@ -761,7 +780,7 @@ export class Edit2Editor {
       case 'subscript':
         return commands.toggleSubscript(state, dispatch, view);
       case 'link':
-        this.openLinkDialog();
+        if (apply) this.openLinkDialog();
         return true;
       case 'clearFormatting':
         return commands.clearFormatting(state, dispatch, view);
@@ -782,7 +801,7 @@ export class Edit2Editor {
       case 'blockquote':
         return commands.toggleBlockquote(state, dispatch, view);
       case 'image':
-        void this.pickImage();
+        if (apply) void this.pickImage();
         return true;
       case 'table':
         return commands.insertTable()(state, dispatch, view);
@@ -799,7 +818,7 @@ export class Edit2Editor {
       case 'deleteTable':
         return commands.tableDelete(state, dispatch, view);
       case 'source':
-        void this.toggleSourceMode();
+        if (apply) void this.toggleSourceMode();
         return true;
       case 'undo':
         return commands.undoCommand(state, dispatch, view);
