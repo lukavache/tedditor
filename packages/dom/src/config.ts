@@ -1,4 +1,4 @@
-import { assertPlugin, type Edit2Plugin } from '@edit2/core';
+import { assertPlugin, type Edit2Plugin, type ImageLoading, isImageLoading } from '@edit2/core';
 import type { FileManagerAdapter } from '@edit2/file-manager';
 import type { Edit2Editor } from './editor';
 import { isToolbarItem, type ToolbarItem, toolbarPresets } from './toolbar';
@@ -26,6 +26,8 @@ export interface Edit2Config {
   bubbleMenu?: boolean;
   /** Show the floating actions toolbar when an image is selected. Defaults to true. */
   imageToolbar?: boolean;
+  /** Native loading strategy for images inserted through the editor. Defaults to "lazy". */
+  imageLoading?: ImageLoading | false;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
   fileManager?: FileManagerAdapter;
   /** Core plugins contributing ProseMirror plugins, commands and toolbar items. */
@@ -49,6 +51,7 @@ export interface NormalizedEdit2Config
     | 'sourceMode'
     | 'bubbleMenu'
     | 'imageToolbar'
+    | 'imageLoading'
     | 'autofocus'
   > {
   theme: Edit2Theme;
@@ -58,6 +61,7 @@ export interface NormalizedEdit2Config
   sourceMode: boolean;
   bubbleMenu: boolean;
   imageToolbar: boolean;
+  imageLoading: ImageLoading | null;
   autofocus: boolean;
 }
 
@@ -188,6 +192,14 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertBoolean('bubbleMenu', config.bubbleMenu);
   assertBoolean('imageToolbar', config.imageToolbar);
 
+  if (
+    config.imageLoading !== undefined &&
+    config.imageLoading !== false &&
+    !isImageLoading(config.imageLoading)
+  ) {
+    throw new TypeError('Edit2: "imageLoading" must be "lazy", "eager" or false.');
+  }
+
   if (config.theme !== undefined && !THEMES.includes(config.theme)) {
     throw new TypeError('Edit2: "theme" must be "light", "dark" or "auto".');
   }
@@ -213,6 +225,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     sourceMode: config.sourceMode ?? true,
     bubbleMenu: config.bubbleMenu ?? true,
     imageToolbar: config.imageToolbar ?? true,
+    imageLoading: config.imageLoading === false ? null : (config.imageLoading ?? 'lazy'),
     autofocus: config.autofocus ?? false,
     plugins,
   };

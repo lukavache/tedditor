@@ -114,6 +114,10 @@ const editor = createEditor({
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
   events.
+- New images get `loading="lazy"`. Set `imageLoading: "eager"` to load immediately, or
+  `imageLoading: false` / `image-loading="false"` to omit the attribute.
+- File items may return `srcset` and `sizes`, which are copied onto the inserted image; existing
+  `srcset`/`sizes` attributes survive a round-trip.
 - Click an image to open its floating toolbar: align left/center/right, float left/right so text
   wraps around it, edit alt text and title, insert or edit a link, toggle a caption, replace the
   file, or delete the image. Replacing keeps the size, alignment and alt text. Floats are stored as

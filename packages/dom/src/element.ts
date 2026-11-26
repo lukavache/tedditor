@@ -16,6 +16,7 @@ const OBSERVED_ATTRIBUTES = [
   'source-mode',
   'bubble-menu',
   'image-toolbar',
+  'image-loading',
   'name',
 ];
 
@@ -42,6 +43,13 @@ function parseToolbar(value: string | null): Edit2Config['toolbar'] {
 
 function parseTheme(value: string | null): Theme {
   return value === 'dark' || value === 'auto' ? value : 'light';
+}
+
+function parseImageLoading(value: string | null): Edit2Config['imageLoading'] {
+  if (value === 'false' || value === 'none') return false;
+  if (value === 'eager') return 'eager';
+  if (value === 'lazy') return 'lazy';
+  return undefined;
 }
 
 /** Content is empty when it has no text and no embedded media or rules. */
@@ -184,6 +192,7 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'source-mode':
       case 'bubble-menu':
       case 'image-toolbar':
+      case 'image-loading':
         this.remount();
         break;
       default:
@@ -222,6 +231,7 @@ export class Edit2EditorElement extends HTMLElementBase {
         sourceMode: this.getAttribute('source-mode') !== 'false',
         bubbleMenu: this.getAttribute('bubble-menu') !== 'false',
         imageToolbar: this.getAttribute('image-toolbar') !== 'false',
+        imageLoading: parseImageLoading(this.getAttribute('image-loading')),
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
         onSelection: (selection) => this.emit('edit2:selection', selection),

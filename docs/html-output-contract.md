@@ -78,6 +78,10 @@ created directly through `setLink()`; set it yourself for new-tab links created 
   parent paragraph. Images are not justified.
 - Images may carry `data-e2-float="left|right"`. Floats let following text wrap around the image and
   are stored on the image itself. A floated image cannot have a caption; wrapping removes the float.
+- `srcset` and `sizes` are preserved and may be supplied by a `FileItem` when inserting from the media
+  browser.
+- `loading` is either `lazy` or `eager`. New images default to `lazy`; set `imageLoading: false` to
+  omit the attribute entirely. Unknown values are dropped on parse.
 
 Captioned images are wrapped in a figure:
 

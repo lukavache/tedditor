@@ -81,6 +81,20 @@ export function isImageFloat(value: unknown): value is ImageFloat {
 /** Attribute name used in serialized HTML so image floats survive a round-trip. */
 export const IMAGE_FLOAT_ATTR = 'data-e2-float';
 
+/** Native lazy-loading strategies supported by the image node. */
+export const IMAGE_LOADING_VALUES = ['lazy', 'eager'] as const;
+
+export type ImageLoading = (typeof IMAGE_LOADING_VALUES)[number];
+
+export function isImageLoading(value: unknown): value is ImageLoading {
+  return typeof value === 'string' && (IMAGE_LOADING_VALUES as readonly string[]).includes(value);
+}
+
+/** Trims optional text attributes and stores empty values as `null`. */
+export function optionalText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value : null;
+}
+
 /** Named colors for the text color and highlight marks. The stylesheet owns the actual values. */
 export const COLOR_VALUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'] as const;
 
@@ -239,6 +253,18 @@ const baseNodes: Record<string, NodeSpec> = {
           }
         },
       },
+      srcset: { default: null },
+      sizes: { default: null },
+      loading: {
+        default: null,
+        validate: (value: unknown) => {
+          if (value != null && !isImageLoading(value)) {
+            throw new RangeError(
+              `Invalid image loading "${String(value)}". Expected one of: ${IMAGE_LOADING_VALUES.join(', ')}.`,
+            );
+          }
+        },
+      },
       /** Internal marker used to find an image while its upload is in flight. Never serialized. */
       uploadId: { default: null },
     },
@@ -263,6 +289,11 @@ const baseNodes: Record<string, NodeSpec> = {
             float: isImageFloat(dom.getAttribute(IMAGE_FLOAT_ATTR))
               ? (dom.getAttribute(IMAGE_FLOAT_ATTR) as ImageFloat)
               : null,
+            srcset: optionalText(dom.getAttribute('srcset')),
+            sizes: optionalText(dom.getAttribute('sizes')),
+            loading: isImageLoading(dom.getAttribute('loading'))
+              ? (dom.getAttribute('loading') as ImageLoading)
+              : null,
           };
         },
       },
@@ -278,6 +309,9 @@ const baseNodes: Record<string, NodeSpec> = {
       if (typeof node.attrs.height === 'number') attrs.height = String(node.attrs.height);
       if (isImageAlignment(node.attrs.alignment)) attrs[ALIGNMENT_ATTR] = node.attrs.alignment;
       if (isImageFloat(node.attrs.float)) attrs[IMAGE_FLOAT_ATTR] = node.attrs.float;
+      if (optionalText(node.attrs.srcset)) attrs.srcset = node.attrs.srcset;
+      if (optionalText(node.attrs.sizes)) attrs.sizes = node.attrs.sizes;
+      if (isImageLoading(node.attrs.loading)) attrs.loading = node.attrs.loading;
 
       return ['img', attrs];
     },

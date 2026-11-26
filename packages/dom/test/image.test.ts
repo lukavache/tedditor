@@ -48,7 +48,61 @@ describe('image insertion', () => {
     const editor = mount();
 
     expect(editor.insertImage({ src: 'https://cdn.example.test/cat.png', alt: 'Cat' })).toBe(true);
-    expect(editor.getHTML()).toContain('<img src="https://cdn.example.test/cat.png" alt="Cat">');
+    expect(editor.getHTML()).toContain(
+      '<img src="https://cdn.example.test/cat.png" alt="Cat" loading="lazy">',
+    );
+
+    editor.destroy();
+  });
+
+  it('applies lazy loading to inserted images by default', () => {
+    const editor = mount();
+
+    editor.insertImage({ src: 'https://cdn.example.test/cat.png', alt: 'Cat' });
+    expect(editor.getHTML()).toContain('loading="lazy"');
+
+    editor.destroy();
+  });
+
+  it('can disable or override the default loading strategy', () => {
+    const eager = mount({ imageLoading: 'eager' });
+    eager.insertImage({ src: 'https://cdn.example.test/cat.png' });
+    expect(eager.getHTML()).toContain('loading="eager"');
+
+    const off = mount({ imageLoading: false });
+    off.insertImage({ src: 'https://cdn.example.test/cat.png' });
+    expect(off.getHTML()).not.toContain('loading');
+
+    const perImage = mount({ imageLoading: 'lazy' });
+    perImage.insertImage({ src: 'https://cdn.example.test/cat.png', loading: null });
+    expect(perImage.getHTML()).not.toContain('loading');
+
+    eager.destroy();
+    off.destroy();
+    perImage.destroy();
+  });
+
+  it('rejects invalid loading strategies at mount', () => {
+    expect(() => mount({ imageLoading: 'auto' as never })).toThrow(/imageLoading/);
+  });
+
+  it('copies responsive attributes from a browsed file', () => {
+    const editor = mount();
+
+    editor.insertImageItem({
+      id: 'cat',
+      name: 'cat.png',
+      url: 'https://cdn.example.test/cat.png',
+      mime: 'image/png',
+      srcset:
+        'https://cdn.example.test/cat-320.png 320w, https://cdn.example.test/cat-640.png 640w',
+      sizes: '50vw',
+    });
+
+    const html = editor.getHTML();
+    expect(html).toContain('srcset="https://cdn.example.test/cat-320.png 320w');
+    expect(html).toContain('sizes="50vw"');
+    expect(html).toContain('loading="lazy"');
 
     editor.destroy();
   });
@@ -120,7 +174,7 @@ describe('image uploads', () => {
     expect(inserted).toBe(true);
     expect(fileManager.upload).toHaveBeenCalledOnce();
     expect(editor.getHTML()).toContain(
-      '<img src="https://cdn.example.test/final.png" alt="A pixel" width="640" height="480">',
+      '<img src="https://cdn.example.test/final.png" alt="A pixel" width="640" height="480" loading="lazy">',
     );
     expect(events).toEqual(['edit2:upload-start', 'edit2:upload-progress', 'edit2:upload-success']);
     expect(new Set(uploadIds).size).toBe(1);

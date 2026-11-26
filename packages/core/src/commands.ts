@@ -21,13 +21,16 @@ import {
   type ColorValue,
   type ImageAlignment,
   type ImageFloat,
+  type ImageLoading,
   isAlignmentValue,
   isColorValue,
   isImageAlignment,
   isImageFloat,
+  isImageLoading,
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
+  optionalText,
   type SpacingValue,
   schema,
 } from './schema';
@@ -579,6 +582,9 @@ export interface ImageOptions {
   height?: number | null;
   alignment?: ImageAlignment | null;
   float?: ImageFloat | null;
+  srcset?: string | null;
+  sizes?: string | null;
+  loading?: ImageLoading | null;
   /** Internal marker used to find the image while its upload is in flight. */
   uploadId?: string | null;
 }
@@ -600,6 +606,9 @@ function imageAttrsFrom(options: ImageOptions): Record<string, unknown> {
     height: positiveDimension(options.height),
     alignment: isImageAlignment(options.alignment) ? options.alignment : null,
     float: isImageFloat(options.float) ? options.float : null,
+    srcset: optionalText(options.srcset),
+    sizes: optionalText(options.sizes),
+    loading: isImageLoading(options.loading) ? options.loading : null,
     uploadId: options.uploadId ?? null,
   };
 }
@@ -617,6 +626,11 @@ function imagePatchFrom(attrs: ImageAttrsUpdate): Record<string, unknown> {
   }
   if (attrs.float !== undefined) {
     patch.float = isImageFloat(attrs.float) ? attrs.float : null;
+  }
+  if (attrs.srcset !== undefined) patch.srcset = optionalText(attrs.srcset);
+  if (attrs.sizes !== undefined) patch.sizes = optionalText(attrs.sizes);
+  if (attrs.loading !== undefined) {
+    patch.loading = isImageLoading(attrs.loading) ? attrs.loading : null;
   }
   if (attrs.uploadId !== undefined) patch.uploadId = attrs.uploadId;
 

@@ -665,7 +665,10 @@ export class Edit2Editor {
     if (this.isSourceMode) return false;
 
     const { state, view } = this;
-    const handled = commands.insertImage(options)(state, view.dispatch, view);
+    const handled = commands.insertImage({
+      ...options,
+      loading: options.loading !== undefined ? options.loading : this.options.imageLoading,
+    })(state, view.dispatch, view);
     if (handled) view.focus();
     return handled;
   }
@@ -687,6 +690,8 @@ export class Edit2Editor {
       alt: item.alt ?? stripFileExtension(item.name),
       width: item.width ?? null,
       height: item.height ?? null,
+      srcset: item.srcset ?? null,
+      sizes: item.sizes ?? null,
     });
   }
 
@@ -732,6 +737,7 @@ export class Edit2Editor {
       inserted = commands.insertImage({
         src: previewUrl,
         alt: stripFileExtension(file.name),
+        loading: this.options.imageLoading,
         uploadId,
       })(this.view.state, this.view.dispatch, this.view);
     }
@@ -743,13 +749,16 @@ export class Edit2Editor {
       if (this.destroyed) return false;
 
       if (inserted) {
-        commands.updateImage({ ...attrs, uploadId: null }, uploadId)(
+        commands.updateImage(
+          { ...attrs, loading: this.options.imageLoading, uploadId: null },
+          uploadId,
+        )(this.view.state, this.view.dispatch, this.view);
+      } else {
+        commands.insertImage({ ...attrs, loading: this.options.imageLoading })(
           this.view.state,
           this.view.dispatch,
           this.view,
         );
-      } else {
-        commands.insertImage(attrs)(this.view.state, this.view.dispatch, this.view);
       }
 
       this.emitUpload('edit2:upload-success', { file, uploadId });
@@ -1189,6 +1198,8 @@ export class Edit2Editor {
       ...(item.alt !== undefined ? { alt: item.alt } : {}),
       ...(item.width !== undefined ? { width: item.width } : {}),
       ...(item.height !== undefined ? { height: item.height } : {}),
+      ...(item.srcset !== undefined ? { srcset: item.srcset } : {}),
+      ...(item.sizes !== undefined ? { sizes: item.sizes } : {}),
     };
   }
 

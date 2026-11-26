@@ -777,7 +777,8 @@ Playwright coverage.
 - [x] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment,
       `data-e2-float` wrapping and `<figure>`/`<figcaption>` captions ship)_
 - [x] Replace image while preserving attributes.
-- [ ] Optional `srcset`/`sizes` and lazy loading.
+- [x] Optional `srcset`/`sizes` and lazy loading. _(`srcset`/`sizes` round-trip and copy from file
+      items; inserted images default to `loading="lazy"` with `imageLoading` opt-out)_
 - [x] Alt-text prompt/warning for accessibility.
 - [x] Image toolbar with size, align, link, replace, delete. _(align, alt, caption, link, replace
       and delete ship; size buttons missing because handles already cover resizing)_

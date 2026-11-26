@@ -8,6 +8,10 @@ export interface FileItem {
   width?: number;
   height?: number;
   alt?: string;
+  /** Responsive candidates, copied to the inserted `<img>` when provided. */
+  srcset?: string;
+  /** Layout hint paired with `srcset`, copied to the inserted `<img>` when provided. */
+  sizes?: string;
   metadata?: Record<string, unknown>;
 }
 

@@ -27,7 +27,9 @@ test('uploads an image through the toolbar picker', async ({ page }) => {
 
   await expect(image).toHaveAttribute('src', /^data:image\/png;base64,/);
   await expect(image).toHaveAttribute('alt', 'pixel');
+  await expect(image).toHaveAttribute('loading', 'lazy');
   await expect(page.locator('#output')).toContainText('<img src="data:image/png;base64,');
+  await expect(page.locator('#output')).toContainText('loading="lazy"');
 });
 
 test('shows move and resize affordances on the image', async ({ page }) => {

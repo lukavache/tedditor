@@ -1,4 +1,4 @@
-import { isImageAlignment, isImageFloat } from '@edit2/core';
+import { isImageAlignment, isImageFloat, isImageLoading } from '@edit2/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 
@@ -154,6 +154,16 @@ export function createImageNodeView(
     const title = currentNode.attrs.title == null ? '' : String(currentNode.attrs.title);
     if (title) img.title = title;
     else img.removeAttribute('title');
+
+    for (const name of ['srcset', 'sizes'] as const) {
+      const value = currentNode.attrs[name];
+      if (typeof value === 'string' && value.trim() !== '') img.setAttribute(name, value);
+      else img.removeAttribute(name);
+    }
+
+    const loading = isImageLoading(currentNode.attrs.loading) ? currentNode.attrs.loading : null;
+    if (loading) img.setAttribute('loading', loading);
+    else img.removeAttribute('loading');
 
     const { width } = readSize(currentNode);
     if (width) {

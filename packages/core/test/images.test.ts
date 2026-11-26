@@ -46,6 +46,58 @@ describe('images', () => {
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
+  it('round-trips responsive image attributes', () => {
+    const html =
+      '<p><img src="/uploads/cat.png" alt="" srcset="/cat-320.png 320w, /cat-640.png 640w" sizes="(min-width: 600px) 50vw, 100vw" loading="lazy"></p>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('drops unknown loading values', () => {
+    const result = serializeHtml(
+      parseHtml('<p><img src="/uploads/cat.png" alt="" loading="auto"></p>'),
+    );
+
+    expect(result).not.toContain('loading');
+  });
+
+  it('inserts responsive images with the requested loading strategy', () => {
+    const initial = createEditorState('<p>Hello</p>');
+    const result = applyCommand(
+      initial,
+      commands.insertImage({
+        src: '/uploads/cat.png',
+        srcset: '/cat-320.png 320w, /cat-640.png 640w',
+        sizes: '50vw',
+        loading: 'lazy',
+      }),
+    );
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toBe(
+      '<p><img src="/uploads/cat.png" alt="" srcset="/cat-320.png 320w, /cat-640.png 640w" sizes="50vw" loading="lazy">Hello</p>',
+    );
+  });
+
+  it('updates and clears responsive image attributes', () => {
+    const initial = createEditorState('<p><img src="/uploads/cat.png" alt="Cat"></p>');
+    const selected = initial.apply(initial.tr.setSelection(NodeSelection.create(initial.doc, 1)));
+    const withSrcset = applyCommand(
+      selected,
+      commands.updateImage({ srcset: '/cat-640.png 640w', sizes: '100vw', loading: 'eager' }),
+    );
+
+    expect(serializeHtml(withSrcset.state.doc)).toContain('srcset="/cat-640.png 640w"');
+    expect(serializeHtml(withSrcset.state.doc)).toContain('loading="eager"');
+
+    const cleared = applyCommand(
+      withSrcset.state,
+      commands.updateImage({ srcset: null, sizes: null, loading: null }),
+    );
+
+    expect(serializeHtml(cleared.state.doc)).toBe('<p><img src="/uploads/cat.png" alt="Cat"></p>');
+  });
+
   it('updates the selected image float', () => {
     const initial = createEditorState('<p><img src="/uploads/cat.png" alt="Cat"></p>');
     const selected = initial.apply(initial.tr.setSelection(NodeSelection.create(initial.doc, 1)));
