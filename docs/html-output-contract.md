@@ -20,21 +20,20 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 
 ### Blocks
 
-| Node            | Output                                                                        |
-| --------------- | ----------------------------------------------------------------------------- |
-| Paragraph       | `<p>…</p>`                                                                    |
-| Heading 1–6     | `<h1>…</h1>` … `<h6>…</h6>`                                                   |
-| Blockquote      | `<blockquote><p>…</p></blockquote>`                                           |
-| Code block      | `<pre><code>…</code></pre>`                                                   |
-| Horizontal rule | `<hr>`                                                                        |
-| Hard break      | `<br>`                                                                        |
-| Bullet list     | `<ul><li><p>…</p></li></ul>`                                                  |
-| Ordered list    | `<ol><li><p>…</p></li></ol>`, with `start` when ≠ 1                           |
-| Task list       | `<ul data-e2-task-list="true"><li data-e2-checked="false"><p>…</p></li></ul>` |
-| Table           | `<table><tbody><tr><th>…</th><td>…</td></tr></tbody></table>`                 |
-
-Tables keep `colspan`, `rowspan` and `data-colwidth` on cells. Header cells are `<th>`, body cells
-are `<td>`.
+| Node                                                                                               | Output                                                                        |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Paragraph                                                                                          | `<p>…</p>`                                                                    |
+| Heading 1–6                                                                                        | `<h1>…</h1>` … `<h6>…</h6>`                                                   |
+| Blockquote                                                                                         | `<blockquote><p>…</p></blockquote>`                                           |
+| Code block                                                                                         | `<pre><code>…</code></pre>`                                                   |
+| Horizontal rule                                                                                    | `<hr>`                                                                        |
+| Hard break                                                                                         | `<br>`                                                                        |
+| Bullet list                                                                                        | `<ul><li><p>…</p></li></ul>`                                                  |
+| Ordered list                                                                                       | `<ol><li><p>…</p></li></ol>`, with `start` when ≠ 1                           |
+| Task list                                                                                          | `<ul data-e2-task-list="true"><li data-e2-checked="false"><p>…</p></li></ul>` |
+| Table                                                                                              | `<table><tbody><tr><th>…</th><td>…</td></tr></tbody></table>`                 |
+| Tables keep `colspan`, `rowspan` and `data-colwidth` on cells. Header cells are `<th>`, body cells |
+| are `<td>`.                                                                                        |
 
 Tables and cells carry presentation attributes:
 
@@ -46,6 +45,12 @@ Tables and cells carry presentation attributes:
 | `data-e2-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
 | `data-e2-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
 | `data-e2-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+
+A table may start with a plain-text `<caption>`:
+
+```html
+<table><caption>Quarterly revenue</caption><tbody>…</tbody></table>
+```
 
 Absent attributes mean the default presentation. Unknown values are dropped on parse. The
 stylesheet owns all visual output; no inline `style` is emitted.

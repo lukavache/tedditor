@@ -13,6 +13,8 @@ import type { EditorView } from 'prosemirror-view';
 export interface TableToolbarOptions {
   root: HTMLElement;
   isEnabled: () => boolean;
+  /** Opens the caption editor for the table at the current selection. */
+  onCaption: () => void;
 }
 
 const TEMPLATE = `
@@ -47,6 +49,7 @@ const TEMPLATE = `
   <span class="e2-table-toolbar__group" role="group" aria-label="Table">
     <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="toggleHeaderRow" title="Toggle header row" aria-label="Toggle header row" aria-pressed="false">Header row</button>
     <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Distribute column widths evenly">Even</button>
+    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="caption" title="Edit table caption" aria-label="Edit table caption" aria-pressed="false">Caption</button>
     <button type="button" class="e2-button e2-table-toolbar__button e2-table-toolbar__button--danger" data-table-command="deleteTable" title="Delete table" aria-label="Delete table">Delete</button>
   </span>
 `;
@@ -127,6 +130,7 @@ class TableToolbarView {
     const headerRow = this.element.querySelector<HTMLButtonElement>(
       '[data-table-command="toggleHeaderRow"]',
     );
+    const caption = this.element.querySelector<HTMLButtonElement>('[data-table-command="caption"]');
 
     const hasHeaderRow = table.firstChild?.firstChild?.type.name === 'table_header';
 
@@ -145,6 +149,7 @@ class TableToolbarView {
     }
 
     headerRow?.setAttribute('aria-pressed', String(hasHeaderRow));
+    caption?.setAttribute('aria-pressed', String(Boolean(table.attrs.caption)));
 
     const cell = this.currentCell(view);
     const align = (cell?.attrs.horizontalAlign as CellAlign | null) ?? null;
@@ -223,6 +228,11 @@ class TableToolbarView {
     }
 
     const name = button.dataset.tableCommand;
+    if (name === 'caption') {
+      this.options.onCaption();
+      return;
+    }
+
     if (!name || !isTableCommandName(name)) return;
 
     TABLE_COMMANDS[name](this.view.state, this.view.dispatch, this.view);

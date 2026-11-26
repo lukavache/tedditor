@@ -383,6 +383,7 @@ tableNodeSpecs.table = {
     bordered: { default: false },
     striped: { default: false },
     compact: { default: false },
+    caption: { default: null },
   },
   parseDOM: [
     {
@@ -390,13 +391,20 @@ tableNodeSpecs.table = {
       getAttrs: (dom) => {
         if (typeof dom === 'string') return false;
 
+        const caption = Array.from(dom.children).find(
+          (child) => child.tagName.toLowerCase() === 'caption',
+        );
+
         return {
           bordered: dom.getAttribute('data-e2-bordered') === 'true',
           striped: dom.getAttribute('data-e2-striped') === 'true',
           compact: dom.getAttribute('data-e2-compact') === 'true',
+          caption: caption?.textContent?.trim() || null,
         };
       },
     },
+    // The caption is stored as a table attribute, so its text must not also become a row.
+    { tag: 'caption', ignore: true },
   ],
   toDOM: (node) => {
     const attrs: Record<string, string> = {};
@@ -404,7 +412,12 @@ tableNodeSpecs.table = {
     if (node.attrs.striped) attrs['data-e2-striped'] = 'true';
     if (node.attrs.compact) attrs['data-e2-compact'] = 'true';
 
-    return ['table', attrs, ['tbody', 0]];
+    const caption =
+      typeof node.attrs.caption === 'string' && node.attrs.caption.trim()
+        ? [['caption', node.attrs.caption]]
+        : [];
+
+    return ['table', attrs, ...caption, ['tbody', 0]];
   },
 };
 

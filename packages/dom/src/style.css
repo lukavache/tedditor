@@ -938,6 +938,10 @@
     inset-block-start: 3.25rem;
   }
 
+  .e2-table-caption-dialog {
+    inset-block-start: 3.25rem;
+  }
+
   .e2-image-dialog__hint {
     margin: 0;
     font-size: 0.75rem;
@@ -972,6 +976,15 @@
     font-weight: 700;
     text-align: start;
     background: var(--e2-color-surface);
+  }
+
+  .e2-content .e2-prosemirror caption {
+    padding: var(--e2-space-1) 0 var(--e2-space-2);
+    color: var(--e2-color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: start;
+    caption-side: top;
   }
 
   .e2-content .e2-prosemirror [data-e2-cell-align="left"] {

@@ -59,6 +59,7 @@ import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
+import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableToolbarPlugin } from './table-toolbar';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
@@ -135,6 +136,7 @@ export class Edit2Editor {
   private draggedImage: { pos: number } | null = null;
   private linkDialog: LinkDialogHandle | null = null;
   private imageDialog: ImageDialogHandle | null = null;
+  private tableCaptionDialog: TableCaptionDialogHandle | null = null;
   private browseModal: BrowseModalHandle | null = null;
   private readonly uploads = new Map<string, { file: File; controller: AbortController }>();
   private readonly failedUploads = new Map<string, FailedUpload>();
@@ -207,6 +209,7 @@ export class Edit2Editor {
         createTableToolbarPlugin({
           root: this.root,
           isEnabled: () => !this.readOnly && !this.isSourceMode,
+          onCaption: () => this.openTableCaptionDialog(),
         }),
       );
     }
@@ -746,6 +749,36 @@ export class Edit2Editor {
     return this.runTableCommand(commands.tableDistributeColumns);
   }
 
+  /** Sets or clears the plain-text caption of the table at the cursor. */
+  setTableCaption(caption: string | null): boolean {
+    return this.runTableCommand(commands.setTableCaption(caption));
+  }
+
+  /** Returns the caption of the table at the cursor. */
+  getTableCaption(): string | null {
+    return commands.getTableCaption(this.state);
+  }
+
+  /** Opens the caption editor for the table at the cursor. */
+  openTableCaptionDialog(): void {
+    if (this.readOnly || this.isSourceMode) return;
+    if (!commands.isSelectionInTable(this.state)) return;
+
+    this.tableCaptionDialog?.destroy();
+    this.tableCaptionDialog = createTableCaptionDialog(this.root, {
+      initialCaption: this.getTableCaption() ?? '',
+      onApply: (caption) => {
+        this.setTableCaption(caption);
+        this.view.focus();
+      },
+      onClose: () => {
+        this.tableCaptionDialog = null;
+      },
+    });
+
+    this.tableCaptionDialog.open();
+  }
+
   private runTableCommand(command: Command): boolean {
     const { state, view } = this;
     const handled = command(state, view.dispatch, view);
@@ -1263,6 +1296,8 @@ export class Edit2Editor {
     this.linkDialog = null;
     this.imageDialog?.destroy();
     this.imageDialog = null;
+    this.tableCaptionDialog?.destroy();
+    this.tableCaptionDialog = null;
     this.browseModal?.destroy();
     this.browseModal = null;
     this.sourceEditor?.destroy();

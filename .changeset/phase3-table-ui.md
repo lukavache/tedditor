@@ -22,3 +22,6 @@ New commands: `setTableCellAlignment`, `setTableCellVerticalAlignment`, `setTabl
 
 Excel and Google Sheets clipboard tables are covered by fixture tests, including Sheets' HTML
 origin wrapper and multi-line cells.
+
+Tables also support a plain-text `<caption>`, editable from the floating toolbar or through
+`setTableCaption()` / `getTableCaption()` / `openTableCaptionDialog()`.

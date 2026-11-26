@@ -975,6 +975,33 @@ export function toggleTableStyle(flag: TableStyleFlag): Command {
   };
 }
 
+/** Returns the caption of the table at the cursor, or null. */
+export function getTableCaption(state: EditorState): string | null {
+  const found = findTable(state.selection.$from);
+  const caption = found?.node.attrs.caption;
+
+  return typeof caption === 'string' && caption.trim() ? caption : null;
+}
+
+/** Sets or clears the plain-text caption of the table at the cursor. */
+export function setTableCaption(caption: string | null): Command {
+  return (state, dispatch) => {
+    const found = findTable(state.selection.$from);
+    if (!found) return false;
+
+    const next = typeof caption === 'string' && caption.trim() ? caption.trim() : null;
+    if (found.node.attrs.caption === next) return false;
+
+    if (dispatch) {
+      dispatch(
+        state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, caption: next }),
+      );
+    }
+
+    return true;
+  };
+}
+
 /** Gives every column the same width, preserving the table's total width. */
 export const tableDistributeColumns: Command = (state, dispatch) => {
   const found = findTable(state.selection.$from);

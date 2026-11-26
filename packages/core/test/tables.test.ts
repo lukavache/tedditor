@@ -174,6 +174,48 @@ describe('tables', () => {
     expect(even.changed).toBe(true);
     expect(html.match(/data-colwidth="120"/g)).toHaveLength(6);
   });
+
+  it('sets, reads and clears a table caption', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+
+    const captioned = applyCommand(inserted.state, commands.setTableCaption('  Quarterly  '));
+    expect(captioned.changed).toBe(true);
+    expect(commands.getTableCaption(captioned.state)).toBe('Quarterly');
+    expect(serializeHtml(captioned.state.doc)).toContain('<caption>Quarterly</caption>');
+
+    const cleared = applyCommand(captioned.state, commands.setTableCaption(null));
+    expect(cleared.changed).toBe(true);
+    expect(commands.getTableCaption(cleared.state)).toBeNull();
+    expect(serializeHtml(cleared.state.doc)).not.toContain('<caption>');
+  });
+
+  it('round-trips a table caption before the table body', () => {
+    const html =
+      '<table><caption>Revenue</caption><tbody><tr><td><p>1</p></td></tr></tbody></table>';
+
+    const doc = parseHtml(html);
+
+    expect(serializeHtml(doc)).toBe(html);
+  });
+
+  it('keeps header and body rows when a caption is present', () => {
+    const html =
+      '<table><caption>Revenue</caption><thead><tr><th><p>Quarter</p></th></tr></thead><tbody><tr><td><p>Q1</p></td></tr></tbody></table>';
+
+    const output = serializeHtml(parseHtml(html));
+
+    expect(output).toContain('<caption>Revenue</caption>');
+    expect(output).toContain('<th><p>Quarter</p></th>');
+    expect(output).toContain('<td><p>Q1</p></td>');
+  });
+
+  it('returns false when setting a caption outside a table', () => {
+    const initial = createEditorState('<p>Intro</p>');
+
+    expect(commands.setTableCaption('Nope')(initial)).toBe(false);
+    expect(commands.getTableCaption(initial)).toBeNull();
+  });
 });
 
 describe('block spacing', () => {

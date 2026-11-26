@@ -830,7 +830,7 @@ Playwright coverage.
 - [x] Cell alignment (horizontal/vertical) and background controls.
 - [ ] Per-cell border controls.
 - [x] Striped/bordered/compact presets.
-- [ ] Table caption.
+- [x] Table caption.
 - [x] Floating table menu.
 - [ ] Right-click context menu.
 - [x] Keyboard navigation and ARIA table semantics.

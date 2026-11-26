@@ -230,7 +230,12 @@ editor.setTableCellBackground('blue');
 editor.setTableStyle({ striped: true });
 editor.toggleTableStyle('bordered');
 editor.distributeTableColumns();
+editor.openTableCaptionDialog();
 ```
+
+Captions are plain text stored as a `<caption>` before the table body. Use
+`editor.setTableCaption()`, `editor.getTableCaption()` or the caption button in the floating table
+toolbar; an empty caption removes the element.
 
 The same operations exist as `commands.*` functions in `@edit2/core`. Cell alignment, vertical
 alignment and background are stored as `data-e2-cell-align`, `data-e2-cell-valign` and

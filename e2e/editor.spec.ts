@@ -44,6 +44,11 @@ test('inserts a table from the grid picker and edits it with the floating toolba
 
   await page.locator('.e2-table-toolbar [data-cell-align="center"]').click();
   await expect(page.locator('#output')).toContainText('data-e2-cell-align="center"');
+
+  await page.locator('.e2-table-toolbar [data-table-command="caption"]').click();
+  await page.locator('.e2-table-caption-dialog input[name="caption"]').fill('Quarterly revenue');
+  await page.locator('.e2-table-caption-dialog button[type="submit"]').click();
+  await expect(page.locator('#output')).toContainText('<caption>Quarterly revenue</caption>');
 });
 
 test('applies a spacing token from the host UI', async ({ page }) => {

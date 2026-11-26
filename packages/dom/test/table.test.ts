@@ -124,6 +124,46 @@ describe('table toolbar', () => {
     editor.destroy();
   });
 
+  it('edits a table caption from the floating toolbar', () => {
+    const editor = mount();
+    editor.insertTable({ rows: 2, cols: 2 });
+
+    editor.root
+      .querySelector<HTMLButtonElement>('.e2-table-toolbar [data-table-command="caption"]')
+      ?.click();
+
+    const dialog = editor.root.querySelector<HTMLElement>('.e2-table-caption-dialog');
+    expect(dialog).not.toBeNull();
+
+    const input = dialog?.querySelector<HTMLInputElement>('input[name="caption"]');
+    if (input) input.value = 'Quarterly revenue';
+    dialog?.querySelector<HTMLFormElement>('form')?.requestSubmit();
+
+    expect(editor.getHTML()).toContain('<caption>Quarterly revenue</caption>');
+    expect(editor.getTableCaption()).toBe('Quarterly revenue');
+    expect(editor.root.querySelector('.e2-table-caption-dialog')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('removes a table caption', () => {
+    const editor = mount();
+    editor.insertTable({ rows: 2, cols: 2 });
+    editor.setTableCaption('Temporary');
+
+    editor.root
+      .querySelector<HTMLButtonElement>('.e2-table-toolbar [data-table-command="caption"]')
+      ?.click();
+    editor.root
+      .querySelector<HTMLButtonElement>('.e2-table-caption-dialog [data-action="remove"]')
+      ?.click();
+
+    expect(editor.getHTML()).not.toContain('<caption>');
+    expect(editor.getTableCaption()).toBeNull();
+
+    editor.destroy();
+  });
+
   it('can be disabled through config', () => {
     const container = document.createElement('div');
     document.body.append(container);
