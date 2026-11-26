@@ -12,6 +12,7 @@ import {
   type ImageOptions,
   type InsertTableOptions,
   isImageAlignment,
+  isSafeImageUrl,
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
@@ -23,7 +24,10 @@ import {
 } from '@edit2/core';
 import {
   assertFileManagerAdapter,
+  type BrowseContext,
+  type BrowseModalHandle,
   createFilePicker,
+  type FileItem,
   type FileManagerAdapter,
   FileManagerError,
   type FilePicker,
@@ -111,6 +115,7 @@ export class Edit2Editor {
   private draggedImage: { pos: number } | null = null;
   private linkDialog: LinkDialogHandle | null = null;
   private imageDialog: ImageDialogHandle | null = null;
+  private browseModal: BrowseModalHandle | null = null;
   private shiftPressed = false;
   private destroyed = false;
 
@@ -479,9 +484,71 @@ export class Edit2Editor {
     const target = this.selectedImagePos();
     if (target == null) return false;
 
+    if (this.canBrowseFiles()) {
+      const [item] = await this.browseFiles({ kind: 'image', accept: 'image/*' });
+      return item ? this.replaceImageWithItem(item, target) : false;
+    }
+
     const files = await this.imagePicker.open();
     const file = files[0];
     return file ? this.replaceImageFile(file, target) : false;
+  }
+
+  /**
+   * Opens the media browser. Uses the adapter's `browse()` when the host has its own modal, or the
+   * built-in browser backed by `list()` and `upload()`. Resolves with the chosen files, or `[]`.
+   */
+  async browseFiles(context: BrowseContext = {}): Promise<FileItem[]> {
+    if (this.destroyed) return [];
+
+    const request: BrowseContext = {
+      kind: context.kind ?? 'image',
+      accept: context.accept ?? (context.kind === 'file' ? undefined : 'image/*'),
+      multiple: context.multiple ?? false,
+    };
+
+    this.root.dispatchEvent(
+      new CustomEvent<BrowseContext>('edit2:file-browse', {
+        detail: request,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+
+    const adapter = this.fileManager;
+    if (!adapter) return [];
+
+    if (adapter.browse) {
+      try {
+        const result = await adapter.browse(request);
+        if (!result) return [];
+        return Array.isArray(result) ? result : [result];
+      } catch (error) {
+        this.reportError(toEdit2Error(error));
+        return [];
+      }
+    }
+
+    if (!adapter.list) return [];
+
+    const { createBrowseModal } = await import('@edit2/file-manager');
+    if (this.destroyed) return [];
+
+    this.browseModal?.destroy();
+    const modal = createBrowseModal({
+      ...request,
+      adapter,
+      root: this.root,
+      onError: (error) => this.reportError(toEdit2Error(error)),
+    });
+    this.browseModal = modal;
+
+    try {
+      return await modal.open();
+    } finally {
+      modal.destroy();
+      if (this.browseModal === modal) this.browseModal = null;
+    }
   }
 
   /** Returns the current selection as serializable offsets. */
@@ -500,7 +567,14 @@ export class Edit2Editor {
   /** Replaces the image adapter, for example after an async upload client is ready. */
   setFileManager(adapter: FileManagerAdapter | null | false): void {
     if (adapter) assertFileManagerAdapter(adapter);
+    this.browseModal?.destroy();
+    this.browseModal = null;
     this.fileManager = adapter || null;
+  }
+
+  /** Whether the current adapter can list or browse stored files. */
+  canBrowseFiles(): boolean {
+    return Boolean(this.fileManager?.browse || this.fileManager?.list);
   }
 
   /** Inserts an image directly, for example from a URL field in the host UI. */
@@ -513,9 +587,35 @@ export class Edit2Editor {
     return handled;
   }
 
+  /** Inserts a file returned by the media browser. */
+  insertImageItem(item: FileItem): boolean {
+    if (this.readOnly || this.isSourceMode) return false;
+
+    const src = this.fileManager?.resolveUrl?.(item, 'original') ?? item.url;
+    if (!isSafeImageUrl(src)) {
+      this.reportError(
+        new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
+      );
+      return false;
+    }
+
+    return this.insertImage({
+      src,
+      alt: item.alt ?? stripFileExtension(item.name),
+      width: item.width ?? null,
+      height: item.height ?? null,
+    });
+  }
+
   /** Opens the image picker and inserts the chosen files. */
   async pickImage(): Promise<void> {
     if (this.readOnly || this.isSourceMode) return;
+
+    if (this.canBrowseFiles()) {
+      const items = await this.browseFiles({ kind: 'image', accept: 'image/*', multiple: true });
+      for (const item of items) this.insertImageItem(item);
+      return;
+    }
 
     const files = await this.imagePicker.open();
     for (const file of files) {
@@ -693,7 +793,45 @@ export class Edit2Editor {
     return true;
   }
 
+  private replaceImageWithItem(item: FileItem, pos: number): boolean {
+    const current = this.imageNodeAt(pos);
+    if (!current) return false;
+
+    const src = this.fileManager?.resolveUrl?.(item, 'original') ?? item.url;
+    if (!isSafeImageUrl(src)) {
+      this.reportError(
+        new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
+      );
+      return false;
+    }
+
+    const keepSize =
+      typeof current.attrs.width === 'number'
+        ? { width: current.attrs.width, height: null }
+        : typeof item.width === 'number'
+          ? { width: item.width, height: item.height ?? null }
+          : {};
+
+    const changed = this.updateImageAt(pos, {
+      src,
+      uploadId: null,
+      ...keepSize,
+      ...(isImageAlignment(current.attrs.alignment) ? { alignment: current.attrs.alignment } : {}),
+      ...(current.attrs.alt ? { alt: String(current.attrs.alt) } : {}),
+      ...(current.attrs.title ? { title: String(current.attrs.title) } : {}),
+    });
+
+    if (changed) this.selectImageAt(pos);
+    return changed;
+  }
+
   private async replaceImageAt(pos: number): Promise<void> {
+    if (this.canBrowseFiles()) {
+      const [item] = await this.browseFiles({ kind: 'image', accept: 'image/*' });
+      if (item) this.replaceImageWithItem(item, pos);
+      return;
+    }
+
     const files = await this.imagePicker.open();
     const file = files[0];
     if (file) await this.replaceImageFile(file, pos);
@@ -834,6 +972,8 @@ export class Edit2Editor {
     this.linkDialog = null;
     this.imageDialog?.destroy();
     this.imageDialog = null;
+    this.browseModal?.destroy();
+    this.browseModal = null;
     this.sourceEditor?.destroy();
     this.sourceContainer?.remove();
     this.sourceEditor = null;

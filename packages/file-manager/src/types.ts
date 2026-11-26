@@ -50,6 +50,9 @@ export interface ListQuery {
   limit?: number;
 }
 
+/** A page of files. Adapters may return a bare array when they do not paginate. */
+export type FileListResult = FileItem[] | { items: FileItem[]; nextCursor?: string | null };
+
 /**
  * The integration point between Edit2 and a host's storage.
  *
@@ -59,7 +62,7 @@ export interface ListQuery {
 export interface FileManagerAdapter {
   browse?(context: BrowseContext): Promise<FileItem | FileItem[] | null>;
   upload?(file: File, context: UploadContext): Promise<FileItem>;
-  list?(query: ListQuery): Promise<FileItem[]>;
+  list?(query: ListQuery): Promise<FileListResult>;
   remove?(item: FileItem): Promise<void>;
   resolveUrl?(item: FileItem, variant?: UrlVariant): string;
   getMetadata?(item: FileItem): Promise<FileMetadata>;

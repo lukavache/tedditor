@@ -141,6 +141,23 @@ test('warns about a missing alt text and removes the image', async ({ page }) =>
   await expect(page.locator('#output')).not.toContainText('<img');
 });
 
+test('browses and inserts a file from the built-in media browser', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#browse-media').click();
+
+  const dialog = page.locator('.e2-browse');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.e2-browse__card')).toHaveCount(2);
+
+  await dialog.locator('.e2-browse__card').first().click();
+  await expect(dialog.locator('.e2-browse__count')).toHaveText('1 selected');
+  await dialog.locator('[data-action="confirm"]').click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.e2-prosemirror .e2-image')).toHaveCount(1);
+  await expect(page.locator('#output')).toContainText('alt="Sample cat"');
+});
+
 test('moves an image by dragging without duplicating it', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

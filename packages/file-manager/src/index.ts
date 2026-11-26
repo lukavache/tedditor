@@ -1,3 +1,8 @@
+export {
+  type BrowseModalHandle,
+  type BrowseModalOptions,
+  createBrowseModal,
+} from './browse';
 export { FileManagerError, type FileManagerErrorCode } from './errors';
 export { readFileAsDataUrl, stripFileExtension } from './file';
 export {
@@ -10,6 +15,7 @@ export type {
   BrowseContext,
   FileItem,
   FileKind,
+  FileListResult,
   FileManagerAdapter,
   FileMetadata,
   ListQuery,

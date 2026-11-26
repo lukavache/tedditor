@@ -6,4 +6,5 @@ const root = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(root, '../dist');
 
 mkdirSync(dist, { recursive: true });
-copyFileSync(resolve(root, '../../dom/src/style.css'), resolve(dist, 'style.css'));
+// The dom build concatenates @edit2/file-manager's modal styles into its stylesheet.
+copyFileSync(resolve(root, '../../dom/dist/style.css'), resolve(dist, 'style.css'));

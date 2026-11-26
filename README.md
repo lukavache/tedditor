@@ -118,11 +118,30 @@ const editor = createEditor({
 - `imageToolbar: false` (or `image-toolbar="false"` on the element) disables the floating toolbar.
 - Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
   production HTML.
-- If your media library has its own modal, implement `browse()` instead of `upload()`.
-- `resolveUrl(item, 'thumbnail')` can serve transformed variants.
+- If your media library has its own modal, implement `browse()`; Edit2 calls it and skips the
+  built-in browser. Return one item or an array.
+- Without `browse()`, implement `list()` and Edit2 opens its built-in media browser with search,
+  thumbnails, upload, drag-drop and cursor pagination. `list()` may return `FileItem[]` or
+  `{ items, nextCursor }`.
+- `resolveUrl(item, 'thumbnail')` can serve transformed variants in the browser and
+  `resolveUrl(item, 'original')` is used for inserted images.
 
-Events are dispatched on `editor.root` and bubble through `<edit2-editor>`: `edit2:upload-start`,
-`edit2:upload-progress`, `edit2:upload-success` and `edit2:upload-error`.
+```ts
+const fileManager = {
+  async list({ query, kind, cursor, limit = 24 }) {
+    const response = await fetch(
+      `/api/media?q=${encodeURIComponent(query ?? '')}&kind=${kind}&cursor=${cursor ?? ''}&limit=${limit}`,
+    );
+    const body = await response.json();
+    return { items: body.items, nextCursor: body.nextCursor };
+  },
+  upload: createUploadAdapter({ endpoint: '/api/uploads' }).upload,
+};
+```
+
+Media-browser events are dispatched on `editor.root` and bubble through `<edit2-editor>`:
+`edit2:file-browse`, `edit2:upload-start`, `edit2:upload-progress`, `edit2:upload-success` and
+`edit2:upload-error`.
 
 ### Custom element
 

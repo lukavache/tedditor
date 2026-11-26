@@ -272,3 +272,100 @@ describe('image controls', () => {
     editor.destroy();
   });
 });
+
+describe('media browser', () => {
+  const ITEM = {
+    id: 'cat',
+    name: 'cat.png',
+    url: 'https://cdn.example.test/cat.png',
+    mime: 'image/png',
+    alt: 'A cat',
+    width: 320,
+    height: 200,
+  };
+
+  it('uses the adapter browse() method before the native picker', async () => {
+    const browse = vi.fn(async () => ITEM);
+    const editor = mount({ fileManager: { browse } });
+
+    await editor.pickImage();
+
+    expect(browse).toHaveBeenCalledWith({
+      kind: 'image',
+      accept: 'image/*',
+      multiple: true,
+    });
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/cat.png"');
+    expect(editor.getHTML()).toContain('alt="A cat"');
+    expect(editor.getHTML()).toContain('width="320"');
+
+    editor.destroy();
+  });
+
+  it('opens the built-in browser when the adapter can list files', async () => {
+    const editor = mount({
+      fileManager: { list: vi.fn(async () => [ITEM]) },
+    });
+    const onBrowse = vi.fn();
+    editor.root.addEventListener('edit2:file-browse', onBrowse);
+
+    const promise = editor.pickImage();
+
+    await vi.waitFor(() => expect(container.querySelectorAll('.e2-browse__card')).toHaveLength(1));
+    expect(onBrowse).toHaveBeenCalledOnce();
+
+    container.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    container
+      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await promise;
+
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/cat.png"');
+    expect(container.querySelector('.e2-browse')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('replaces an image with a browsed item and keeps its layout', async () => {
+    const editor = mount({
+      content:
+        '<p><img src="https://cdn.example.test/old.png" alt="Old" width="120" data-e2-align="right"></p>',
+      fileManager: { list: vi.fn(async () => [ITEM]) },
+    });
+    selectImage(editor);
+
+    const promise = editor.replaceImage();
+    await vi.waitFor(() => expect(container.querySelectorAll('.e2-browse__card')).toHaveLength(1));
+
+    container.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    container
+      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    await expect(promise).resolves.toBe(true);
+
+    const html = editor.getHTML();
+    expect(html).toContain('src="https://cdn.example.test/cat.png"');
+    expect(html).toContain('alt="Old"');
+    expect(html).toContain('width="120"');
+    expect(html).toContain('data-e2-align="right"');
+
+    editor.destroy();
+  });
+
+  it('reports whether the adapter can browse', () => {
+    const editor = mount();
+    expect(editor.canBrowseFiles()).toBe(false);
+
+    editor.setFileManager({ upload: async (file) => ({ ...ITEM, name: file.name }) });
+    expect(editor.canBrowseFiles()).toBe(false);
+
+    editor.setFileManager({ list: async () => [] });
+    expect(editor.canBrowseFiles()).toBe(true);
+
+    editor.setFileManager({ browse: async () => null });
+    expect(editor.canBrowseFiles()).toBe(true);
+
+    editor.destroy();
+  });
+});

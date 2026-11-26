@@ -162,6 +162,29 @@ editor.setFileManager(fileManager);
 
 For `<edit2-editor>`, call `element.setFileManager(fileManager)` after mount.
 
+If you do not have a media modal, implement `list()` instead of `browse()` and Edit2 shows its
+built-in browser: search, thumbnails, upload, drag-drop and cursor pagination. Return a
+`FileItem[]`, or `{ items, nextCursor }` to enable the "Load more" button. The image button and the
+image toolbar's replace action use the same browser, and `editor.browseFiles()` opens it directly
+for host UI.
+
+```ts
+import { createBrowseModal, type FileManagerAdapter } from '@edit2/file-manager';
+import '@edit2/file-manager/style.css';
+
+const fileManager: FileManagerAdapter = {
+  async list({ query, kind, cursor }) {
+    const response = await fetch(`/api/media?q=${query ?? ''}&kind=${kind}&cursor=${cursor ?? ''}`);
+    const page = await response.json();
+    return { items: page.items, nextCursor: page.nextCursor };
+  },
+};
+
+// Optional: open the same browser from a custom media button.
+const browser = createBrowseModal({ adapter: fileManager, kind: 'file', multiple: true });
+const files = await browser.open();
+```
+
 Images render through a node view while editing. Hovering shows four corner handles; dragging one
 resizes while keeping the aspect ratio, and the size is committed as `width`/`height` attributes
 when the pointer is released. A badge shows the current dimensions. Dragging the image body moves

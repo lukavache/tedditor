@@ -787,12 +787,13 @@ Playwright coverage.
 
 - [x] `FileManagerAdapter` types and runtime validation.
 - [x] Default upload adapter with configurable endpoint, headers, field name and response mapping.
-- [ ] Built-in browse modal: grid/list, search, breadcrumbs, upload, drag-drop, selection.
-- [ ] "Use my own modal" handoff via promise-based `browse`.
+- [x] Built-in browse modal: grid/list, search, breadcrumbs, upload, drag-drop, selection.
+      _(grid, search, upload, drag-drop, cursor pagination and selection ship; list view and
+      breadcrumbs wait for folder support)_
+- [x] "Use my own modal" handoff via promise-based `browse`.
 - [ ] Attachment/link picker using the same adapter.
-- [ ] URL transforms for thumbnails/variants.
+- [x] URL transforms for thumbnails/variants.
 - [x] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
-      _(upload events ship; `fileBrowse` arrives with the browse modal)_
 - [ ] Example adapters: local Express upload, S3 presigned URL, Cloudinary.
 
 **Quality**

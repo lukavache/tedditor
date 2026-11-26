@@ -132,6 +132,7 @@ Callbacks passed to `createEditor()` and custom events use the same payloads.
 | `onFocus()` / `onBlur()`           | `createEditor()` option | Called when the editable surface gains or loses focus   |
 | `edit2:focus` / `edit2:blur`       | `<edit2-editor>`        | No detail                                               |
 | `onError(error)`                   | `createEditor()` option | `Edit2Error` with a `code` and a human-readable message |
+| `edit2:file-browse`                | `editor.root`, bubbles  | `{ kind, accept, multiple }`                            |
 | `edit2:upload-start`               | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
 | `edit2:upload-progress`            | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`            |
 | `edit2:upload-success`             | `editor.root`, bubbles  | `{ file, uploadId }`                                    |

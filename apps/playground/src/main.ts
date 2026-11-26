@@ -1,4 +1,10 @@
-import { createEditor, type FileManagerAdapter, readFileAsDataUrl, type SpacingValue } from 'edit2';
+import {
+  createEditor,
+  type FileItem,
+  type FileManagerAdapter,
+  readFileAsDataUrl,
+  type SpacingValue,
+} from 'edit2';
 import 'edit2/style.css';
 import './demo.css';
 
@@ -119,6 +125,44 @@ spacingSelect?.addEventListener('change', () => {
 
 document.querySelector<HTMLButtonElement>('#insert-table')?.addEventListener('click', () => {
   editor.insertTable({ rows: 3, cols: 3 });
+});
+
+const SAMPLE_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAA0klEQVR4nO3RMQ0AIADAMMygDPmIABkko0f/JRtz7UPXeB2AwRiMwZ8yOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gOIPjDI4zOM7gLpahuFZii7nLAAAAAElFTkSuQmCC';
+
+const sampleFiles: FileItem[] = [
+  {
+    id: 'sample-cat',
+    name: 'cat.png',
+    url: SAMPLE_PNG,
+    mime: 'image/png',
+    width: 120,
+    height: 80,
+    alt: 'Sample cat',
+  },
+  {
+    id: 'sample-pixel',
+    name: 'pixel.png',
+    url: SAMPLE_PNG,
+    mime: 'image/png',
+    width: 120,
+    height: 80,
+    alt: 'Sample pixel',
+  },
+];
+
+// Demonstrates the built-in media browser, backed by list() and upload().
+const browseFileManager: FileManagerAdapter = {
+  async list({ query }) {
+    const needle = (query ?? '').trim().toLowerCase();
+    return sampleFiles.filter((item) => item.name.toLowerCase().includes(needle));
+  },
+  upload: mockFileManager.upload,
+};
+
+document.querySelector<HTMLButtonElement>('#browse-media')?.addEventListener('click', () => {
+  editor.setFileManager(browseFileManager);
+  void editor.pickImage();
 });
 
 document.querySelector<HTMLButtonElement>('#set-content')?.addEventListener('click', () => {

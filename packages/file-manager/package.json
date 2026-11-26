@@ -17,17 +17,20 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./style.css": "./dist/style.css"
   },
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/copy-css.mjs",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "check:package": "publint --strict && attw --pack ."
+    "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"
   },
   "dependencies": {
     "@edit2/core": "workspace:*"
