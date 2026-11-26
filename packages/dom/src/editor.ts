@@ -14,6 +14,7 @@ import {
   type ImageAttrsUpdate,
   type ImageFloat,
   type ImageOptions,
+  type InsertTableFromCsvOptions,
   type InsertTableOptions,
   isImageAlignment,
   isSafeImageUrl,
@@ -727,6 +728,14 @@ export class Edit2Editor {
   insertTable(options?: InsertTableOptions): boolean {
     const { state, view } = this;
     const handled = commands.insertTable(options)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  /** Inserts a table parsed from CSV, semicolon- or tab-separated text. */
+  insertTableFromCsv(csv: string, options?: InsertTableFromCsvOptions): boolean {
+    const { state, view } = this;
+    const handled = commands.insertTableFromCsv(csv, options)(state, view.dispatch, view);
     view.focus();
     return handled;
   }

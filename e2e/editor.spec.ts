@@ -69,6 +69,27 @@ test('opens a table actions menu on right-click', async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
+test('imports a table from a CSV file', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('.e2-prosemirror').click();
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.locator('.e2-toolbar-row button[data-command="table"]').click();
+  await page.locator('.e2-table-picker__import').click();
+
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name: 'people.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Name,Score\nAda,10\nGrace,12'),
+  });
+
+  const table = page.locator('.e2-prosemirror table').last();
+  await expect(table.locator('tr')).toHaveCount(3);
+  await expect(page.locator('#output')).toContainText('<th><p>Name</p></th>');
+  await expect(page.locator('#output')).toContainText('<td><p>Grace</p></td>');
+});
+
 test('applies a spacing token from the host UI', async ({ page }) => {
   await page.goto('/');
 

@@ -438,6 +438,9 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
             onSelect: (rows, cols) => {
               editor.insertTable({ rows, cols });
             },
+            onImportCsv: (text) => {
+              editor.insertTableFromCsv(text);
+            },
           });
           editor.root.append(tablePicker.element);
         }

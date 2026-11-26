@@ -243,6 +243,17 @@ Captions are plain text stored as a `<caption>` before the table body. Use
 `editor.setTableCaption()`, `editor.getTableCaption()` or the caption button in the floating table
 toolbar; an empty caption removes the element.
 
+The grid picker also has an **Import CSV** action. It reads comma-, semicolon- or tab-separated
+text, treats the first record as a header row and pads short records. The same operation is
+available programmatically:
+
+```ts
+editor.insertTableFromCsv('Name,Score\nAda,10\nGrace,12');
+editor.insertTableFromCsv(tsv, { delimiter: '\t', withHeaderRow: false });
+```
+
+Quoted fields, escaped quotes and newlines inside quotes follow RFC 4180.
+
 The same operations exist as `commands.*` functions in `@edit2/core`. Cell alignment, vertical
 alignment and background are stored as `data-e2-cell-align`, `data-e2-cell-valign` and
 `data-e2-cell-bg`; table presets use `data-e2-bordered`, `data-e2-striped` and `data-e2-compact`.

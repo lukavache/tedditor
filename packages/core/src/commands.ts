@@ -21,6 +21,8 @@ import {
   toggleHeaderColumn,
   toggleHeaderRow,
 } from 'prosemirror-tables';
+import type { CsvParseOptions } from './csv';
+import { parseCsv } from './csv';
 import {
   type AlignmentValue,
   type CellAlign,
@@ -573,6 +575,91 @@ export function insertTable(options: InsertTableOptions = {}): Command {
 
   return (state, dispatch) => {
     const node = createTableNode(state.schema, rows, cols, withHeaderRow);
+
+    if (dispatch) {
+      const offset = state.tr.selection.from + 1;
+      const tr = state.tr.replaceSelectionWith(node);
+      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(offset, tr.doc.content.size))));
+      dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+export interface InsertTableFromCsvOptions extends CsvParseOptions {
+  /** Render the first record as a header row. Defaults to true. */
+  withHeaderRow?: boolean;
+}
+
+function cellFromText(schema: Schema, text: string): PMNode {
+  const paragraph = schema.nodes.paragraph!;
+  const lines = text.split(/\r\n|\r|\n/);
+
+  return schema.nodes.table_cell!.create(
+    undefined,
+    lines.map((line) =>
+      line ? paragraph.create(undefined, schema.text(line)) : paragraph.createAndFill()!,
+    ),
+  );
+}
+
+function headerCellFromText(schema: Schema, text: string): PMNode {
+  const paragraph = schema.nodes.paragraph!;
+  const lines = text.split(/\r\n|\r|\n/);
+
+  return schema.nodes.table_header!.create(
+    undefined,
+    lines.map((line) =>
+      line ? paragraph.create(undefined, schema.text(line)) : paragraph.createAndFill()!,
+    ),
+  );
+}
+
+/** Builds a table node from parsed CSV rows, padding short records to the widest row. */
+export function createTableFromCsv(
+  schema: Schema,
+  csv: string,
+  options: InsertTableFromCsvOptions = {},
+): PMNode | null {
+  const { delimiter, withHeaderRow = true } = options;
+  const rows = parseCsv(csv, { delimiter });
+  if (rows.length === 0) return null;
+
+  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+  if (width === 0) return null;
+
+  const rowType = schema.nodes.table_row!;
+  const rowNodes = rows.map((record, rowIndex) => {
+    const cells: PMNode[] = [];
+
+    for (let column = 0; column < width; column += 1) {
+      const text = record[column] ?? '';
+      cells.push(
+        withHeaderRow && rowIndex === 0
+          ? headerCellFromText(schema, text)
+          : cellFromText(schema, text),
+      );
+    }
+
+    return rowType.create(undefined, cells);
+  });
+
+  return schema.nodes.table!.create(undefined, rowNodes);
+}
+
+/** Inserts a table built from CSV (or semicolon/tab-separated) text. */
+export function insertTableFromCsv(csv: string, options: InsertTableFromCsvOptions = {}): Command {
+  return (state, dispatch) => {
+    let node: PMNode | null;
+
+    try {
+      node = createTableFromCsv(state.schema, csv, options);
+    } catch {
+      return false;
+    }
+
+    if (!node) return false;
 
     if (dispatch) {
       const offset = state.tr.selection.from + 1;

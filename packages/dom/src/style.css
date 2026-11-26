@@ -1198,6 +1198,20 @@
     background: var(--e2-color-primary-soft);
     border-color: var(--e2-color-primary);
   }
+
+  .e2-table-picker__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: var(--e2-space-2);
+    margin-block-start: var(--e2-space-2);
+    border-block-start: 1px solid var(--e2-color-border);
+  }
+
+  .e2-table-picker__import {
+    height: 1.75rem;
+    padding: 0 var(--e2-space-2);
+    font-size: 0.75rem;
+  }
 }
 
 @layer e2.theme {

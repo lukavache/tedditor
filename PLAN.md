@@ -835,7 +835,7 @@ Playwright coverage.
 - [x] Right-click context menu.
 - [x] Keyboard navigation and ARIA table semantics.
 - [x] Paste from Excel/Google Sheets with fixture tests.
-- [ ] CSV import (optional v1.0 stretch).
+- [x] CSV import (optional v1.0 stretch).
 
 **Responsive layout**
 

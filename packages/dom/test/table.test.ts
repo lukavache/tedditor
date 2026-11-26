@@ -67,6 +67,16 @@ describe('table picker', () => {
 
     editor.destroy();
   });
+
+  it('offers a CSV import action', () => {
+    const editor = mount();
+    tableButton(editor).click();
+
+    const picker = editor.root.querySelector<HTMLElement>('.e2-table-picker');
+    expect(picker?.querySelector('.e2-table-picker__import')).not.toBeNull();
+
+    editor.destroy();
+  });
 });
 
 describe('table toolbar', () => {
@@ -277,6 +287,18 @@ describe('table cell attributes', () => {
 
     expect(editor.distributeTableColumns()).toBe(true);
     expect(editor.getHTML().match(/data-colwidth="120"/g)).toHaveLength(6);
+
+    editor.destroy();
+  });
+
+  it('imports a table from CSV through the public API', () => {
+    const editor = mount();
+
+    expect(editor.insertTableFromCsv('Name,Score\nAda,10\nGrace,12')).toBe(true);
+
+    const html = editor.getHTML();
+    expect(html).toContain('<th><p>Name</p></th>');
+    expect(html).toContain('<td><p>Grace</p></td>');
 
     editor.destroy();
   });

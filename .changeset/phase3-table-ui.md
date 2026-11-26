@@ -30,3 +30,7 @@ Tables also support a plain-text `<caption>`, editable from the floating toolbar
 
 Right-clicking inside a table opens a compact actions menu with the structural commands and caption
 editing. Disable it with `tableContextMenu: false` or `table-context-menu="false"`.
+
+The insert-table picker can also import CSV (plus semicolon- and tab-separated text) as a table.
+`parseCsv()` and `insertTableFromCsv()` are exported from `@edit2/core`; the editor has a matching
+`insertTableFromCsv()` method. Quoted fields, escaped quotes and embedded newlines are supported.

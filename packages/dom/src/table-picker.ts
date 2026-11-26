@@ -5,6 +5,8 @@ export interface TablePickerOptions {
   root: HTMLElement;
   /** Called with the chosen size; the picker closes before the callback runs. */
   onSelect: (rows: number, columns: number) => void;
+  /** Called with the text of a chosen CSV file. When omitted, the import button is hidden. */
+  onImportCsv?: (text: string, file: File) => void;
 }
 
 export interface TablePickerHandle {
@@ -18,7 +20,11 @@ export interface TablePickerHandle {
  * A hover-to-size grid for inserting tables, in the style of word processors. Rows and columns are
  * highlighted as the pointer or keyboard focus moves, and the label announces the current size.
  */
-export function createTablePicker({ root, onSelect }: TablePickerOptions): TablePickerHandle {
+export function createTablePicker({
+  root,
+  onSelect,
+  onImportCsv,
+}: TablePickerOptions): TablePickerHandle {
   const element = document.createElement('div');
   element.className = 'e2-table-picker';
   element.hidden = true;
@@ -77,6 +83,44 @@ export function createTablePicker({ root, onSelect }: TablePickerOptions): Table
   }
 
   element.addEventListener('pointerleave', () => highlight(0, 0));
+
+  let importInput: HTMLInputElement | null = null;
+
+  if (onImportCsv) {
+    const footer = document.createElement('div');
+    footer.className = 'e2-table-picker__footer';
+
+    const importButton = document.createElement('button');
+    importButton.type = 'button';
+    importButton.className = 'e2-button e2-table-picker__import';
+    importButton.textContent = 'Import CSV';
+    importButton.title = 'Insert a table from a CSV file';
+
+    importInput = document.createElement('input');
+    importInput.type = 'file';
+    importInput.accept = '.csv,text/csv';
+    importInput.className = 'e2-file-input';
+    importInput.addEventListener('change', () => {
+      const file = importInput?.files?.[0];
+      importInput!.value = '';
+
+      if (!file) return;
+
+      void file
+        .text()
+        .then((text) => {
+          close();
+          onImportCsv(text, file);
+        })
+        .catch(() => {
+          // Unreadable file: leave the picker open so the user can retry.
+        });
+    });
+
+    importButton.addEventListener('click', () => importInput?.click());
+    footer.append(importButton, importInput);
+    element.append(footer);
+  }
 
   element.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement | null;

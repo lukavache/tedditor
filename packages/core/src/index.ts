@@ -1,6 +1,7 @@
 export type {
   ImageAttrsUpdate,
   ImageOptions,
+  InsertTableFromCsvOptions,
   InsertTableOptions,
   LinkAttrs,
   LinkOptions,
@@ -8,6 +9,7 @@ export type {
   TableStyleOptions,
 } from './commands';
 export * as commands from './commands';
+export { type CsvParseOptions, parseCsv } from './csv';
 export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
 export {
   Edit2Emitter,
