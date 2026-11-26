@@ -623,6 +623,29 @@
     text-decoration: line-through;
   }
 
+  .e2-content .e2-prosemirror figure {
+    margin-block: var(--e2-space-4) var(--e2-space-3);
+    margin-inline: 0;
+  }
+
+  .e2-content .e2-prosemirror figure > p {
+    margin-block: 0;
+  }
+
+  .e2-content .e2-prosemirror figcaption {
+    margin-block-start: var(--e2-space-2);
+    color: var(--e2-color-muted);
+    font-size: 0.875em;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .e2-content .e2-prosemirror figcaption:empty::before {
+    content: "Add a caption";
+    color: var(--e2-color-muted);
+    opacity: 0.65;
+  }
+
   .e2-content .e2-prosemirror img {
     max-width: 100%;
     height: auto;

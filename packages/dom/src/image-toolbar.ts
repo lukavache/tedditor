@@ -13,6 +13,7 @@ export interface ImageToolbarOptions {
   isEnabled: () => boolean;
   onAlign(target: ImageTarget, alignment: ImageAlignment): void;
   onAlt(target: ImageTarget): void;
+  onCaption(target: ImageTarget): void;
   onLink(target: ImageTarget): void;
   onReplace(target: ImageTarget): void;
   onDelete(target: ImageTarget): void;
@@ -26,6 +27,7 @@ const TEMPLATE = `
   </span>
   <span class="e2-image-toolbar__group" role="group" aria-label="Image actions">
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit alt text">Alt</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="caption" title="Toggle caption" aria-pressed="false">Caption</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="link" title="Edit image link">Link</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="replace" title="Replace image">Replace</button>
     <button type="button" class="e2-button e2-image-toolbar__button e2-image-toolbar__button--danger" data-image-action="delete" title="Delete image">Delete</button>
@@ -97,6 +99,23 @@ class ImageToolbarView {
     altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
     altButton?.setAttribute('aria-label', hasAlt ? 'Edit alt text' : 'Edit alt text (missing)');
     altButton?.setAttribute('title', hasAlt ? 'Edit alt text' : 'Alt text is missing');
+
+    const captionButton = this.element.querySelector<HTMLButtonElement>(
+      '[data-image-action="caption"]',
+    );
+    const hasCaption = this.hasFigureAncestor(target.pos);
+    captionButton?.setAttribute('aria-pressed', String(hasCaption));
+    captionButton?.setAttribute('title', hasCaption ? 'Remove caption' : 'Add caption');
+  }
+
+  private hasFigureAncestor(pos: number): boolean {
+    const $pos = this.view.state.doc.resolve(pos);
+
+    for (let depth = $pos.depth; depth > 0; depth -= 1) {
+      if ($pos.node(depth).type.name === 'figure') return true;
+    }
+
+    return false;
   }
 
   private position(view: EditorView, target: ImageTarget): void {
@@ -131,6 +150,9 @@ class ImageToolbarView {
     switch (button.dataset.imageAction) {
       case 'alt':
         this.options.onAlt(this.target);
+        break;
+      case 'caption':
+        this.options.onCaption(this.target);
         break;
       case 'link':
         this.options.onLink(this.target);

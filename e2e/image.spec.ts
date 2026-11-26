@@ -97,6 +97,33 @@ test('aligns a selected image from the floating toolbar', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('data-e2-align="center"');
 });
 
+test('adds and edits a caption from the image toolbar', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+  await page.locator('.e2-image-toolbar [data-image-action="caption"]').click();
+
+  const caption = editor.locator('figcaption');
+  await expect(caption).toBeVisible();
+  await caption.click();
+  await page.keyboard.type('A test image');
+
+  await expect(page.locator('#output')).toContainText('<figcaption>A test image</figcaption>');
+
+  await editor.locator('.e2-image__img').click();
+  const toolbar = page.locator('.e2-image-toolbar');
+  await expect(toolbar.locator('[data-image-action="caption"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await toolbar.locator('[data-image-action="caption"]').click();
+
+  await expect(editor.locator('figure')).toHaveCount(0);
+  await expect(page.locator('#output')).toContainText('<p>A test image</p>');
+});
+
 test('edits alt text from the image toolbar', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

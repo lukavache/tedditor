@@ -175,6 +175,20 @@ const baseNodes: Record<string, NodeSpec> = {
     parseDOM: [{ tag: 'hr' }],
     toDOM: () => ['hr'],
   },
+  figure: {
+    group: 'block',
+    content: 'block+',
+    defining: true,
+    parseDOM: [{ tag: 'figure' }],
+    toDOM: () => ['figure', 0],
+  },
+  figcaption: {
+    group: 'block',
+    content: 'inline*',
+    defining: true,
+    parseDOM: [{ tag: 'figcaption' }],
+    toDOM: () => ['figcaption', 0],
+  },
   hard_break: {
     inline: true,
     group: 'inline',

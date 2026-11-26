@@ -710,6 +710,166 @@ export function removeImage(uploadId?: string | null): Command {
   };
 }
 
+interface ImageFigureContext {
+  pos: number;
+  node: PMNode;
+  $pos: ReturnType<EditorState['doc']['resolve']>;
+  figure: PMNode | null;
+  figureDepth: number;
+}
+
+function imageFigureContext(state: EditorState): ImageFigureContext | null {
+  const found = findImage(state);
+  if (!found) return null;
+
+  const $pos = state.doc.resolve(found.pos);
+  let figureDepth = -1;
+
+  for (let depth = $pos.depth; depth > 0; depth -= 1) {
+    if ($pos.node(depth).type.name === 'figure') {
+      figureDepth = depth;
+      break;
+    }
+  }
+
+  return {
+    ...found,
+    $pos,
+    figure: figureDepth > 0 ? $pos.node(figureDepth) : null,
+    figureDepth,
+  };
+}
+
+function figureCaption(figure: PMNode): { node: PMNode; offset: number } | null {
+  let caption: { node: PMNode; offset: number } | null = null;
+
+  figure.forEach((child, offset) => {
+    if (!caption && child.type.name === 'figcaption') caption = { node: child, offset };
+  });
+
+  return caption;
+}
+
+/** Wraps the selected image in a `<figure>` with an editable `<figcaption>`. */
+export function wrapImageInFigure(caption = ''): Command {
+  return (state, dispatch) => {
+    const context = imageFigureContext(state);
+    if (!context || context.figure) return false;
+
+    const { node, $pos } = context;
+    const paragraph = $pos.parent;
+    const figureType = state.schema.nodes.figure;
+    const captionType = state.schema.nodes.figcaption;
+    if (paragraph.type.name !== 'paragraph' || !figureType || !captionType) return false;
+
+    const offset = $pos.parentOffset;
+    const before = paragraph.content.cut(0, offset);
+    const after = paragraph.content.cut(offset + node.nodeSize);
+    const paragraphStart = $pos.before($pos.depth);
+    const paragraphEnd = $pos.after($pos.depth);
+    const blocks: PMNode[] = [];
+
+    if (before.size) blocks.push(paragraph.type.create(paragraph.attrs, before));
+
+    const imageParagraph = paragraph.type.create(paragraph.attrs, node);
+    const captionNode = captionType.create(null, caption ? state.schema.text(caption) : undefined);
+    blocks.push(figureType.create(null, [imageParagraph, captionNode]));
+
+    if (after.size) blocks.push(paragraph.type.create(paragraph.attrs, after));
+
+    if (dispatch) {
+      const tr = state.tr.replaceWith(paragraphStart, paragraphEnd, blocks);
+      const figureStart = paragraphStart + (before.size ? before.size + 2 : 0);
+      const captionStart = figureStart + 1 + imageParagraph.nodeSize + 1;
+      tr.setSelection(TextSelection.near(tr.doc.resolve(captionStart)));
+      dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+/** Removes the `<figure>` wrapper and turns the caption into a normal paragraph. */
+export function unwrapImageFigure(): Command {
+  return (state, dispatch) => {
+    const context = imageFigureContext(state);
+    if (!context?.figure || context.figureDepth < 1) return false;
+
+    const { figure, figureDepth, $pos, pos } = context;
+    const paragraphType = state.schema.nodes.paragraph;
+    if (!paragraphType) return false;
+
+    const figureStart = $pos.before(figureDepth);
+    const figureEnd = $pos.after(figureDepth);
+    const blocks: PMNode[] = [];
+    const caption = figureCaption(figure);
+
+    figure.forEach((child) => {
+      if (child.type.name !== 'figcaption') blocks.push(child);
+    });
+
+    if (caption && caption.node.content.size > 0) {
+      blocks.push(paragraphType.create(null, caption.node.content));
+    }
+    if (blocks.length === 0) blocks.push(paragraphType.create());
+
+    if (dispatch) {
+      const tr = state.tr.replaceWith(figureStart, figureEnd, blocks);
+      tr.setSelection(TextSelection.near(tr.doc.resolve(tr.mapping.map(pos))));
+      dispatch(tr);
+    }
+
+    return true;
+  };
+}
+
+/** Adds or removes the figure caption on the selected image. */
+export const toggleImageCaption: Command = (state, dispatch, view) =>
+  imageFigureContext(state)?.figure
+    ? unwrapImageFigure()(state, dispatch, view)
+    : wrapImageInFigure()(state, dispatch, view);
+
+/** Sets the selected image's caption, wrapping it in a figure when needed. */
+export function setImageCaption(caption: string): Command {
+  return (state, dispatch) => {
+    const context = imageFigureContext(state);
+    if (!context) return false;
+    if (!context.figure) return wrapImageInFigure(caption)(state, dispatch);
+
+    const captionType = state.schema.nodes.figcaption;
+    if (!captionType) return false;
+
+    const { figure, figureDepth, $pos } = context;
+    const existing = figureCaption(figure);
+    const figureStart = $pos.before(figureDepth);
+    const figureEnd = $pos.after(figureDepth);
+    const content = caption ? state.schema.text(caption) : undefined;
+
+    if (dispatch) {
+      const tr = state.tr;
+
+      if (existing) {
+        const captionStart = figureStart + 1 + existing.offset;
+        tr.replaceWith(captionStart + 1, captionStart + existing.node.nodeSize - 1, content ?? []);
+      } else {
+        tr.insert(figureEnd - 1, captionType.create(null, content));
+      }
+
+      dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+  };
+}
+
+/** Returns the caption of the selected image, or `null` when it has no figure. */
+export function getImageCaption(state: EditorState): string | null {
+  const context = imageFigureContext(state);
+  if (!context?.figure) return null;
+
+  return figureCaption(context.figure)?.node.textContent ?? '';
+}
+
 export const tableAddRowBefore: Command = addRowBefore;
 export const tableAddRowAfter: Command = addRowAfter;
 export const tableAddColumnBefore: Command = addColumnBefore;

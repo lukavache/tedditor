@@ -6,7 +6,7 @@ export type {
   LinkOptions,
 } from './commands';
 export * as commands from './commands';
-export { parseHtml, serializeHtml } from './document';
+export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
 export {
   Edit2Emitter,
   type Edit2EventMap,

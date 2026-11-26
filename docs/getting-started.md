@@ -194,12 +194,16 @@ when the pointer is released. A badge shows the current dimensions. Dragging the
 it (hold Ctrl, or Alt on macOS, to copy) and drops land at the pointer. Images without a stored size
 keep their intrinsic dimensions.
 
-Clicking an image selects it and opens a floating toolbar with alignment, alt text, link, replace
-and delete actions. Alignment is stored as `data-e2-align`; replacing a file keeps the previous
-width, alignment and alt text. Images that have no alt text show an "Add alt text" pill on hover or
-selection. The toolbar can be turned off with `imageToolbar: false` or `image-toolbar="false"`; the
-matching editor APIs are `setImageAlignment()`, `setImageAlt()`, `openImageDialog()`,
-`openImageLink()`, `replaceImage()` and `removeImage()`.
+Clicking an image selects it and opens a floating toolbar with alignment, alt text, caption, link,
+replace and delete actions. Alignment is stored as `data-e2-align`; replacing a file keeps the
+previous width, alignment and alt text. Images that have no alt text show an "Add alt text" pill on
+hover or selection. The toolbar can be turned off with `imageToolbar: false` or
+`image-toolbar="false"`; the matching editor APIs are `setImageAlignment()`, `setImageAlt()`,
+`openImageDialog()`, `openImageLink()`, `replaceImage()` and `removeImage()`.
+
+Captions wrap the image in `<figure>` with an editable `<figcaption>`. Use the toolbar toggle or
+`editor.setImageCaption()`, `editor.toggleImageCaption()` and `editor.getImageCaption()`. Removing a
+caption keeps its text as a paragraph after the image.
 
 ## Scripts
 

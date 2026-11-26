@@ -112,6 +112,97 @@ describe('images', () => {
   });
 });
 
+describe('image captions', () => {
+  function selectImage(state: ReturnType<typeof createEditorState>) {
+    let pos = -1;
+    state.doc.descendants((node, nodePos) => {
+      if (node.type.name !== 'image') return undefined;
+      pos = nodePos;
+      return false;
+    });
+    if (pos < 0) throw new Error('Image not found.');
+    return state.apply(state.tr.setSelection(NodeSelection.create(state.doc, pos)));
+  }
+
+  it('round-trips figure markup', () => {
+    const html =
+      '<figure><p><img src="/cat.png" alt="Cat"></p><figcaption>A cat</figcaption></figure>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('wraps loose figure images in a paragraph', () => {
+    const result = serializeHtml(
+      parseHtml('<figure><img src="/cat.png" alt="Cat"><figcaption>A cat</figcaption></figure>'),
+    );
+
+    expect(result).toBe(
+      '<figure><p><img src="/cat.png" alt="Cat"></p><figcaption>A cat</figcaption></figure>',
+    );
+  });
+
+  it('wraps the selected image and focuses an empty caption', () => {
+    const initial = selectImage(createEditorState('<p><img src="/cat.png" alt="Cat"></p>'));
+    const result = applyCommand(initial, commands.wrapImageInFigure());
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toBe(
+      '<figure><p><img src="/cat.png" alt="Cat"></p><figcaption></figcaption></figure>',
+    );
+    expect(result.state.selection.$from.parent.type.name).toBe('figcaption');
+  });
+
+  it('keeps text around the image when wrapping', () => {
+    const initial = selectImage(
+      createEditorState('<p>Before <img src="/cat.png" alt="Cat"> after</p>'),
+    );
+    const result = applyCommand(initial, commands.wrapImageInFigure('A cat'));
+    const html = serializeHtml(result.state.doc);
+
+    expect(html).toContain('<p>Before </p>');
+    expect(html).toContain('<p> after</p>');
+    expect(html).toContain('<figure>');
+    expect(html).toContain('<figcaption>A cat</figcaption>');
+  });
+
+  it('sets and reads the caption through the selection', () => {
+    const wrapped = applyCommand(
+      selectImage(createEditorState('<p><img src="/cat.png" alt="Cat"></p>')),
+      commands.wrapImageInFigure(),
+    );
+    const updated = applyCommand(selectImage(wrapped.state), commands.setImageCaption('A cat'));
+
+    expect(updated.changed).toBe(true);
+    expect(serializeHtml(updated.state.doc)).toContain('<figcaption>A cat</figcaption>');
+    expect(commands.getImageCaption(updated.state)).toBe('A cat');
+  });
+
+  it('unwraps the figure and keeps the caption as a paragraph', () => {
+    const initial = selectImage(
+      createEditorState(
+        '<figure><p><img src="/cat.png" alt="Cat"></p><figcaption>A cat</figcaption></figure>',
+      ),
+    );
+    const result = applyCommand(initial, commands.unwrapImageFigure());
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toBe(
+      '<p><img src="/cat.png" alt="Cat"></p><p>A cat</p>',
+    );
+  });
+
+  it('toggles a caption on and off', () => {
+    const initial = selectImage(createEditorState('<p><img src="/cat.png" alt="Cat"></p>'));
+    const wrapped = applyCommand(initial, commands.toggleImageCaption);
+
+    expect(serializeHtml(wrapped.state.doc)).toContain('<figure>');
+
+    const unwrapped = applyCommand(selectImage(wrapped.state), commands.toggleImageCaption);
+
+    expect(serializeHtml(unwrapped.state.doc)).toBe('<p><img src="/cat.png" alt="Cat"></p>');
+  });
+});
+
 describe('isSafeImageUrl', () => {
   it('accepts web, blob and image data URLs', () => {
     expect(isSafeImageUrl('https://cdn.example.test/a.png')).toBe(true);

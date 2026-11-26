@@ -230,6 +230,47 @@ describe('image controls', () => {
     editor.destroy();
   });
 
+  it('adds and removes a caption from the image toolbar', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    const caption = container.querySelector<HTMLButtonElement>('[data-image-action="caption"]');
+    if (!caption) throw new Error('Caption button is missing.');
+    expect(caption.getAttribute('aria-pressed')).toBe('false');
+
+    caption.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).toContain('<figure>');
+    expect(editor.getHTML()).toContain('<figcaption></figcaption>');
+    expect(container.querySelector<HTMLElement>('.e2-image-toolbar')?.hidden).toBe(true);
+
+    selectImage(editor);
+    const reselected = container.querySelector<HTMLButtonElement>('[data-image-action="caption"]');
+    expect(reselected?.getAttribute('aria-pressed')).toBe('true');
+    reselected?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).not.toContain('<figure>');
+
+    editor.destroy();
+  });
+
+  it('exposes caption APIs', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    expect(editor.getImageCaption()).toBeNull();
+    expect(editor.setImageCaption('A relaxed cat')).toBe(true);
+    expect(editor.getHTML()).toContain('<figure>');
+    expect(editor.getHTML()).toContain('<figcaption>A relaxed cat</figcaption>');
+    expect(editor.getImageCaption()).toBe('A relaxed cat');
+
+    expect(editor.toggleImageCaption()).toBe(true);
+    expect(editor.getHTML()).not.toContain('<figure>');
+    expect(editor.getHTML()).toContain('<p>A relaxed cat</p>');
+
+    editor.destroy();
+  });
+
   it('can hide the image toolbar', () => {
     const editor = mount({ content: IMAGE, imageToolbar: false });
     selectImage(editor);

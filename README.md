@@ -115,8 +115,12 @@ const editor = createEditor({
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
   events.
 - Click an image to open its floating toolbar: align left/center/right, edit alt text and title,
-  insert or edit a link, replace the file, or delete the image. Replacing keeps the size, alignment
-  and alt text.
+  insert or edit a link, toggle a caption, replace the file, or delete the image. Replacing keeps
+  the size, alignment and alt text.
+- Captions use real `<figure>`/`<figcaption>` markup. Clicking Caption wraps the image in a figure
+  and moves the cursor into the caption; clicking it again moves the caption text into a paragraph
+  below the image. `editor.setImageCaption()`, `editor.toggleImageCaption()` and
+  `editor.getImageCaption()` drive the same flow from host code.
 - Images without alt text show an "Add alt text" pill when hovered or selected. Selecting an image
   hides the text bubble menu so the two toolbars never overlap.
 - `imageToolbar: false` (or `image-toolbar="false"` on the element) disables the floating toolbar.

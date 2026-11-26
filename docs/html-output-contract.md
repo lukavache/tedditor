@@ -77,13 +77,27 @@ created directly through `setLink()`; set it yourself for new-tab links created 
 - Images may carry `data-e2-align="left|center|right"`. Alignment is stored on the image, not on its
   parent paragraph. Images are not justified.
 
+Captioned images are wrapped in a figure:
+
+```html
+<figure>
+  <p><img src="https://cdn.example.com/a.png" alt="A cat"></p>
+  <figcaption>A cat on a mat</figcaption>
+</figure>
+```
+
+- The caption is a real `<figcaption>` block and remains editable in the document.
+- `figure` accepts block content, so figures copied from other editors keep their structure.
+- Loose `<img>` children of a pasted `<figure>` are wrapped in a paragraph before parsing.
+- Removing a caption keeps its text as a paragraph after the image instead of discarding it.
+
 ## Sanitization
 
 `parseHtml()` and `setHTML()` pass input through DOMPurify with an allowlist before parsing:
 
 - **Elements:** `p`, `h1`–`h6`, `strong`, `b`, `em`, `i`, `u`, `s`, `strike`, `del`, `code`, `pre`,
-  `span`, `sup`, `sub`, `a`, `blockquote`, `hr`, `br`, `img`, `ul`, `ol`, `li`, `table`, `caption`,
-  `thead`, `tbody`, `tfoot`, `tr`, `td`, `th`, `colgroup`, `col`.
+  `span`, `sup`, `sub`, `a`, `blockquote`, `hr`, `br`, `img`, `figure`, `figcaption`, `ul`, `ol`,
+  `li`, `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `td`, `th`, `colgroup`, `col`.
 - **Attributes:** `href`, `title`, `target`, `rel`, `src`, `alt`, `width`, `height`, `colspan`,
   `rowspan`, `span`, `start`, `data-colwidth`, `data-e2-spacing`, `data-e2-align`, `data-e2-color`,
   `data-e2-highlight`, `data-e2-task-list`, `data-e2-checked`.

@@ -26,6 +26,8 @@ const ALLOWED_TAGS = [
   'hr',
   'br',
   'img',
+  'figure',
+  'figcaption',
   'ul',
   'ol',
   'li',

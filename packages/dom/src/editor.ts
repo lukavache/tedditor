@@ -16,6 +16,7 @@ import {
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
+  normalizeFigureHtml,
   parseHtml,
   type SelectionInfo,
   type SpacingValue,
@@ -186,6 +187,7 @@ export class Edit2Editor {
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onAlign: (target, alignment) => this.setImageAlignmentAt(target.pos, alignment),
           onAlt: (target) => this.openImageDialog(target.pos),
+          onCaption: (target) => this.toggleImageCaption(target.pos),
           onLink: (target) => this.openImageLink(target),
           onReplace: (target) => void this.replaceImageAt(target.pos),
           onDelete: (target) => this.removeImageAt(target.pos),
@@ -197,6 +199,7 @@ export class Edit2Editor {
       state: createEditorState(initialHtml, plugins),
       editable: () => !this.readOnly,
       dispatchTransaction: this.dispatchTransaction,
+      transformPastedHTML: (html) => normalizeFigureHtml(html),
       handleDOMEvents: {
         drop: this.handleDrop,
         paste: this.handlePaste,
@@ -456,6 +459,50 @@ export class Edit2Editor {
     const handled = commands.updateImage({ alt })(state, view.dispatch, view);
     if (handled) view.focus();
     return handled;
+  }
+
+  /** Adds or removes the caption of the selected image, or the image at `pos`. */
+  toggleImageCaption(pos?: number): boolean {
+    const target = pos ?? this.imagePosAroundSelection();
+    if (target == null) return false;
+
+    this.selectImageAt(target);
+    const { state, view } = this;
+    const handled = commands.toggleImageCaption(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Sets the selected image's caption, wrapping it in a figure when needed. */
+  setImageCaption(caption: string, pos?: number): boolean {
+    const target = pos ?? this.imagePosAroundSelection();
+    if (target == null) return false;
+
+    this.selectImageAt(target);
+    const { state, view } = this;
+    const handled = commands.setImageCaption(caption)(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Returns the caption of the selected image, or `null` when it has no figure. */
+  getImageCaption(pos?: number): string | null {
+    const target = pos ?? this.imagePosAroundSelection() ?? this.view.state.selection.from;
+    const $pos = this.view.state.doc.resolve(target);
+
+    for (let depth = $pos.depth; depth > 0; depth -= 1) {
+      const node = $pos.node(depth);
+      if (node.type.name !== 'figure') continue;
+
+      let caption: string | null = null;
+      node.forEach((child) => {
+        if (child.type.name === 'figcaption') caption = child.textContent;
+      });
+
+      return caption;
+    }
+
+    return null;
   }
 
   /** Removes the selected image. */
@@ -837,6 +884,32 @@ export class Edit2Editor {
     const { $from } = selection;
     if ($from.nodeAfter?.type === imageType) return $from.pos;
     if ($from.nodeBefore?.type === imageType) return $from.pos - $from.nodeBefore.nodeSize;
+
+    return null;
+  }
+
+  /** Finds the image even when the cursor is inside its caption. */
+  private imagePosAroundSelection(): number | null {
+    const direct = this.selectedImagePos();
+    if (direct != null) return direct;
+
+    const { $from } = this.view.state.selection;
+
+    for (let depth = $from.depth; depth > 0; depth -= 1) {
+      const ancestor = $from.node(depth);
+      if (ancestor.type.name !== 'figure') continue;
+
+      const start = $from.start(depth);
+      let found: number | null = null;
+
+      ancestor.descendants((node, offset) => {
+        if (found != null || node.type.name !== 'image') return undefined;
+        found = start + offset;
+        return false;
+      });
+
+      return found;
+    }
 
     return null;
   }
