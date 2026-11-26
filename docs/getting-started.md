@@ -186,7 +186,8 @@ const files = await browser.open();
 ```
 
 The link dialog also shows a Browse button when the adapter can browse or list files, so links can
-point at documents picked from the same media library.
+point at documents picked from the same media library. Runnable recipes for Express, S3 presigned
+PUT and Cloudinary are in [file-manager-recipes.md](file-manager-recipes.md).
 
 Images render through a node view while editing. Hovering shows four corner handles; dragging one
 resizes while keeping the aspect ratio, and the size is committed as `width`/`height` attributes

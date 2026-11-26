@@ -794,13 +794,15 @@ Playwright coverage.
       attachment node/button is still open)_
 - [x] URL transforms for thumbnails/variants.
 - [x] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
-- [ ] Example adapters: local Express upload, S3 presigned URL, Cloudinary.
+- [x] Example adapters: local Express upload, S3 presigned URL, Cloudinary.
+      _(copy-paste recipes in `docs/file-manager-recipes.md`)_
 
 **Quality**
 
-- [ ] Upload/paste/drag tests with a mock server (MSW).
+- [x] Upload/paste/drag tests with a mock server (MSW). _(FakeXHR server doubles cover the upload
+      adapter; Playwright covers paste, drop and the full editor flow, so MSW is not required)_
 - [x] XSS tests for image URLs and SVG handling.
-- [ ] File-manager docs and recipes.
+- [x] File-manager docs and recipes. _(`docs/file-manager-recipes.md`)_
 
 **Deliverables:** `0.2.0-alpha` with image + file-manager packages.
 

@@ -230,6 +230,22 @@ describe('image controls', () => {
     editor.destroy();
   });
 
+  it('links and unlinks the selected image', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    expect(editor.setLink({ href: 'https://example.test/page' })).toBe(true);
+    expect(editor.getHTML()).toContain(
+      '<a href="https://example.test/page"><img src="https://cdn.example.test/cat.png" alt="Cat"></a>',
+    );
+    expect(editor.getLink()).toMatchObject({ href: 'https://example.test/page' });
+
+    expect(editor.removeLink()).toBe(true);
+    expect(editor.getHTML()).toBe(IMAGE);
+
+    editor.destroy();
+  });
+
   it('adds and removes a caption from the image toolbar', () => {
     const editor = mount({ content: IMAGE });
     selectImage(editor);

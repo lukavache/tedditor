@@ -153,6 +153,9 @@ Media-browser events are dispatched on `editor.root` and bubble through `<edit2-
 `edit2:file-browse`, `edit2:upload-start`, `edit2:upload-progress`, `edit2:upload-success` and
 `edit2:upload-error`.
 
+Copy-paste recipes for Express, S3 presigned PUT, Cloudinary, a custom `browse()` modal and cursor
+pagination live in [`docs/file-manager-recipes.md`](docs/file-manager-recipes.md).
+
 ### Custom element
 
 ```ts
