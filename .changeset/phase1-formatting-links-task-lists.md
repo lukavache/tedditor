@@ -19,7 +19,13 @@ Commands and API: `setAlignment`/`getAlignment`, `setTextColor`/`getTextColor`,
 `setHighlight`/`getHighlight`, `setLink`/`removeLink`/`getLink`, `toggleTaskList` and
 `clearFormatting`. The editor exposes matching `setColor`, `getColor`, `setHighlight`,
 `getHighlight`, `setLink`, `removeLink`, `getLink`, `toggleTaskList`, `clearFormatting`,
-`openLinkDialog`, `can` and `isActive` methods, and `run()` refuses edits in read-only mode.
+`openLinkDialog`, `can`, `isActive` and `chain` methods, typed `on`/`off` events, plugin commands
+through `runCommand`, and `run()` refuses edits in read-only mode.
+
+Phase 1 also adds fail-fast config validation (themes, presets, toolbar tokens, callbacks, plugins),
+a plugin registry for ProseMirror plugins, named commands and toolbar items, a typed event emitter
+(`ready`, `change`, `selection`, `focus`, `blur`, `error`) alongside the `on*` callbacks, and
+transaction-batched command chains that are discarded when any command fails.
 
 Toolbar: link, superscript, subscript, task list and clear-formatting buttons, plus alignment,
 text-color and highlight selects. Selects can be configured with the `align`, `color` and `highlight`

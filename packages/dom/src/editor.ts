@@ -1,18 +1,22 @@
 import {
   type AlignmentValue,
-  type ChangePayload,
   type ColorValue,
   commands,
   createEditorState,
+  createPluginRegistry,
+  Edit2Emitter,
   type Edit2Error,
+  type Edit2EventMap,
   type ImageOptions,
   type InsertTableOptions,
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
   parseHtml,
+  type SelectionInfo,
   type SpacingValue,
   serializeHtml,
+  type Unsubscribe,
 } from '@edit2/core';
 import {
   assertFileManagerAdapter,
@@ -26,6 +30,7 @@ import {
 import type { SourceEditor } from '@edit2/source-code';
 import { Fragment, Slice } from 'prosemirror-model';
 import {
+  type Command,
   type EditorState,
   NodeSelection,
   type Plugin,
@@ -35,48 +40,15 @@ import {
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
+import { type Edit2Config, type NormalizedEdit2Config, normalizeConfig } from './config';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
 import { createTaskItemNodeView } from './task-item-view';
-import {
-  createToolbar,
-  isCommandActive,
-  type Toolbar,
-  type ToolbarCommand,
-  type ToolbarItem,
-  toolbarPresets,
-} from './toolbar';
+import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
 
-export interface Edit2SelectionInfo {
-  from: number;
-  to: number;
-  empty: boolean;
-}
-
-export interface Edit2Config {
-  target: Element | string;
-  content?: string;
-  toolbar?: ToolbarItem[] | keyof typeof toolbarPresets | false;
-  theme?: 'light' | 'dark' | 'auto';
-  readOnly?: boolean;
-  placeholder?: string;
-  autofocus?: boolean;
-  /** Accessible name for the editable region. */
-  ariaLabel?: string;
-  /** Show the source-mode toggle in the toolbar. Defaults to true. */
-  sourceMode?: boolean;
-  /** Show a compact formatting menu next to text selections. Defaults to true. */
-  bubbleMenu?: boolean;
-  /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
-  fileManager?: FileManagerAdapter;
-  onChange?: (payload: ChangePayload) => void;
-  onSelection?: (selection: Edit2SelectionInfo) => void;
-  onFocus?: () => void;
-  onBlur?: () => void;
-  onReady?: (editor: Edit2Editor) => void;
-  onError?: (error: Edit2Error) => void;
-}
+export type Edit2SelectionInfo = SelectionInfo;
+export type { Edit2Config, Edit2DomPlugin, NormalizedEdit2Config } from './config';
 
 function resolveTarget(target: Element | string): Element {
   if (typeof target !== 'string') return target;
@@ -87,12 +59,6 @@ function resolveTarget(target: Element | string): Element {
   }
 
   return element;
-}
-
-function resolveToolbar(toolbar: Edit2Config['toolbar']): ToolbarItem[] | null {
-  if (toolbar === false) return null;
-  if (Array.isArray(toolbar)) return toolbar;
-  return toolbarPresets[toolbar ?? 'full'];
 }
 
 function createUploadId(): string {
@@ -126,8 +92,10 @@ export class Edit2Editor {
   readonly view: EditorView;
   readonly root: HTMLElement;
   readonly toolbar: Toolbar | null;
+  readonly events = new Edit2Emitter<Edit2EventMap>();
 
-  private readonly options: Edit2Config;
+  private readonly options: NormalizedEdit2Config;
+  private readonly registry: ReturnType<typeof createPluginRegistry>;
   private readonly content: HTMLElement;
   private readonly imagePicker: FilePicker;
   private fileManager: FileManagerAdapter | null;
@@ -140,24 +108,25 @@ export class Edit2Editor {
   private shiftPressed = false;
   private destroyed = false;
 
-  constructor(config: Edit2Config) {
+  constructor(rawConfig: Edit2Config) {
+    const config = normalizeConfig(rawConfig);
     const target = resolveTarget(config.target);
     const initialHtml = config.content ?? target.innerHTML;
 
     this.options = config;
-    this.readOnly = config.readOnly ?? false;
+    this.readOnly = config.readOnly;
     if (config.fileManager) assertFileManagerAdapter(config.fileManager);
     this.fileManager = config.fileManager ?? null;
+    this.registry = createPluginRegistry(config.plugins);
 
     this.root = document.createElement('div');
     this.root.className = 'e2-editor';
-    this.root.dataset.theme = config.theme ?? 'light';
+    this.root.dataset.theme = config.theme;
 
-    const resolved = resolveToolbar(config.toolbar);
     const items =
-      resolved && config.sourceMode === false
-        ? resolved.filter((item) => item !== 'source')
-        : resolved;
+      config.toolbar && config.sourceMode === false
+        ? config.toolbar.filter((item) => item !== 'source')
+        : config.toolbar;
     this.toolbar = items ? createToolbar(this, items) : null;
     if (this.toolbar) this.root.append(this.toolbar.element);
 
@@ -171,7 +140,7 @@ export class Edit2Editor {
 
     target.replaceChildren(this.root);
 
-    const plugins: Plugin[] = [];
+    const plugins: Plugin[] = [...this.registry.plugins];
     if (config.placeholder) plugins.push(createPlaceholderPlugin(config.placeholder));
     if (config.bubbleMenu !== false) {
       plugins.push(
@@ -201,10 +170,12 @@ export class Edit2Editor {
           return false;
         },
         focus: () => {
+          this.events.emit('focus');
           this.options.onFocus?.();
           return false;
         },
         blur: () => {
+          this.events.emit('blur');
           this.options.onBlur?.();
           return false;
         },
@@ -236,6 +207,23 @@ export class Edit2Editor {
     }
 
     config.onReady?.(this);
+
+    // Deferred so listeners attached immediately after createEditor() also receive `ready`.
+    queueMicrotask(() => {
+      if (!this.destroyed) this.events.emit('ready');
+    });
+  }
+
+  /** Subscribes to a typed editor event. Returns an unsubscribe function. */
+  on<K extends keyof Edit2EventMap>(
+    type: K,
+    listener: (payload: Edit2EventMap[K]) => void,
+  ): Unsubscribe {
+    return this.events.on(type, listener);
+  }
+
+  off<K extends keyof Edit2EventMap>(type: K, listener: (payload: Edit2EventMap[K]) => void): void {
+    this.events.off(type, listener);
   }
 
   get state(): EditorState {
@@ -602,8 +590,31 @@ export class Edit2Editor {
     return isCommandActive(this.view.state, command);
   }
 
+  /** Runs a command registered by a plugin. Returns false for unknown commands. */
+  runCommand(name: string): boolean {
+    if (this.readOnly || this.isSourceMode) return false;
+
+    const command = this.registry.command(name);
+    if (!command) return false;
+
+    const handled = command(this.view.state, this.view.dispatch, this.view);
+    if (handled) this.focus();
+    return handled;
+  }
+
+  /** Lists the command names contributed by registered plugins. */
+  get pluginCommands(): string[] {
+    return this.registry.names();
+  }
+
+  /** Starts a command chain that dispatches all successful commands as one batch. */
+  chain(): Edit2CommandChain {
+    return new Edit2CommandChain(this);
+  }
+
   destroy(): void {
     this.destroyed = true;
+    this.events.clear();
     this.linkDialog?.destroy();
     this.linkDialog = null;
     this.sourceEditor?.destroy();
@@ -647,6 +658,7 @@ export class Edit2Editor {
   }
 
   private reportError(error: Edit2Error): void {
+    this.events.emit('error', error);
     this.options.onError?.(error);
   }
 
@@ -742,26 +754,37 @@ export class Edit2Editor {
     this.toolbar?.update(this.isSourceMode);
 
     if (transaction.docChanged) {
-      this.options.onChange?.({
+      const payload = {
         html: this.getHTML(),
         json: this.getJSON(),
-      });
+      };
+      this.events.emit('change', payload);
+      this.options.onChange?.(payload);
     }
 
     if (!state.selection.eq(previousSelection)) {
-      this.options.onSelection?.({
+      const payload = {
         from: state.selection.from,
         to: state.selection.to,
         empty: state.selection.empty,
-      });
+      };
+      this.events.emit('selection', payload);
+      this.options.onSelection?.(payload);
     }
   };
 
   private execute(command: ToolbarCommand, apply = true): boolean {
     if (this.isSourceMode && command !== 'source') return false;
 
-    const state = this.view.state;
-    const dispatch = apply ? this.view.dispatch : undefined;
+    return this.executeCommand(command, this.view.state, apply ? this.view.dispatch : undefined);
+  }
+
+  /** Runs a built-in command against a supplied state. Used by chain() and toolbar updates. */
+  executeCommand(
+    command: ToolbarCommand,
+    state: EditorState,
+    dispatch?: (transaction: Transaction) => void,
+  ): boolean {
     const view = this.view;
 
     switch (command) {
@@ -780,8 +803,8 @@ export class Edit2Editor {
       case 'subscript':
         return commands.toggleSubscript(state, dispatch, view);
       case 'link':
-        if (apply) this.openLinkDialog();
-        return true;
+        if (dispatch) this.openLinkDialog();
+        return Boolean(dispatch);
       case 'clearFormatting':
         return commands.clearFormatting(state, dispatch, view);
       case 'paragraph':
@@ -801,8 +824,8 @@ export class Edit2Editor {
       case 'blockquote':
         return commands.toggleBlockquote(state, dispatch, view);
       case 'image':
-        if (apply) void this.pickImage();
-        return true;
+        if (dispatch) void this.pickImage();
+        return Boolean(dispatch);
       case 'table':
         return commands.insertTable()(state, dispatch, view);
       case 'addRow':
@@ -818,8 +841,8 @@ export class Edit2Editor {
       case 'deleteTable':
         return commands.tableDelete(state, dispatch, view);
       case 'source':
-        if (apply) void this.toggleSourceMode();
-        return true;
+        if (dispatch) void this.toggleSourceMode();
+        return Boolean(dispatch);
       case 'undo':
         return commands.undoCommand(state, dispatch, view);
       case 'redo':
@@ -830,4 +853,157 @@ export class Edit2Editor {
 
 export function createEditor(config: Edit2Config): Edit2Editor {
   return new Edit2Editor(config);
+}
+
+/**
+ * Accumulates commands and dispatches them together when `run()` is called. If any command fails,
+ * the whole chain is discarded, matching the behaviour of other editor command APIs.
+ */
+export class Edit2CommandChain {
+  private state: EditorState;
+  private readonly transactions: Transaction[] = [];
+  private failed = false;
+  private focusRequested = false;
+
+  constructor(private readonly editor: Edit2Editor) {
+    this.state = editor.state;
+  }
+
+  private dispatch = (transaction: Transaction): void => {
+    this.state = this.state.apply(transaction);
+    this.transactions.push(transaction);
+  };
+
+  private apply(command: ToolbarCommand): this {
+    if (this.failed) return this;
+
+    if (!this.editor.executeCommand(command, this.state, this.dispatch)) {
+      this.failed = true;
+    }
+
+    return this;
+  }
+
+  private applyCommand(command: Command): this {
+    if (this.failed) return this;
+
+    if (!command(this.state, this.dispatch, this.editor.view)) {
+      this.failed = true;
+    }
+
+    return this;
+  }
+
+  toggleBold(): this {
+    return this.apply('bold');
+  }
+
+  toggleItalic(): this {
+    return this.apply('italic');
+  }
+
+  toggleUnderline(): this {
+    return this.apply('underline');
+  }
+
+  toggleStrikethrough(): this {
+    return this.apply('strike');
+  }
+
+  toggleCode(): this {
+    return this.apply('code');
+  }
+
+  toggleSuperscript(): this {
+    return this.apply('superscript');
+  }
+
+  toggleSubscript(): this {
+    return this.apply('subscript');
+  }
+
+  setParagraph(): this {
+    return this.apply('paragraph');
+  }
+
+  /** Sets a heading level from 1 to 6. */
+  setHeading(level: 1 | 2 | 3 | 4 | 5 | 6): this {
+    return this.applyCommand(commands.setHeading(level));
+  }
+
+  toggleBulletList(): this {
+    return this.apply('bulletList');
+  }
+
+  toggleOrderedList(): this {
+    return this.apply('orderedList');
+  }
+
+  toggleTaskList(): this {
+    return this.apply('taskList');
+  }
+
+  toggleBlockquote(): this {
+    return this.apply('blockquote');
+  }
+
+  setAlignment(alignment: AlignmentValue | null): this {
+    return this.applyCommand(commands.setAlignment(alignment));
+  }
+
+  setSpacing(spacing: SpacingValue | null): this {
+    return this.applyCommand(commands.setSpacing(spacing));
+  }
+
+  setColor(color: ColorValue | null): this {
+    return this.applyCommand(commands.setTextColor(color));
+  }
+
+  setHighlight(color: ColorValue | null): this {
+    return this.applyCommand(commands.setHighlight(color));
+  }
+
+  setLink(options: LinkOptions): this {
+    return this.applyCommand(commands.setLink(options));
+  }
+
+  removeLink(): this {
+    return this.applyCommand(commands.removeLink);
+  }
+
+  clearFormatting(): this {
+    return this.applyCommand(commands.clearFormatting);
+  }
+
+  insertTable(options?: InsertTableOptions): this {
+    return this.applyCommand(commands.insertTable(options));
+  }
+
+  /** Focuses the editor after the chain runs. */
+  focus(): this {
+    this.focusRequested = true;
+    return this;
+  }
+
+  /** Reports whether every command so far can run. */
+  get can(): boolean {
+    return !this.failed;
+  }
+
+  /** Dispatches the accumulated transactions. Returns false when nothing changed. */
+  run(): boolean {
+    if (this.focusRequested) this.editor.focus();
+
+    if (this.failed || this.transactions.length === 0) {
+      this.transactions.length = 0;
+      return false;
+    }
+
+    for (const transaction of this.transactions) {
+      this.editor.view.dispatch(transaction);
+    }
+
+    this.transactions.length = 0;
+    return true;
+  }
 }

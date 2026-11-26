@@ -255,3 +255,131 @@ describe('createEditor', () => {
     expect(() => createEditor({ target: '#missing' })).toThrow(/target "#missing" was not found/);
   });
 });
+
+describe('config validation', () => {
+  it('rejects invalid themes, presets and toolbar items', () => {
+    expect(() => mount({ theme: 'sepia' as never })).toThrow(/theme/);
+    expect(() => mount({ toolbar: 'giant' as never })).toThrow(/unknown toolbar preset/);
+    expect(() => mount({ toolbar: ['bold', 'nope' as never] })).toThrow(/unsupported toolbar item/);
+  });
+
+  it('rejects duplicate plugins and malformed commands', () => {
+    const plugin = { name: 'duplicate' };
+
+    expect(() => mount({ plugins: [plugin, plugin] })).toThrow(/registered more than once/);
+    expect(() =>
+      mount({
+        plugins: [{ name: 'broken', commands: { oops: 'not a function' as never } }],
+      }),
+    ).toThrow(/invalid command entry/);
+  });
+
+  it('validates callbacks and boolean flags', () => {
+    expect(() => mount({ readOnly: 'yes' as never })).toThrow(/must be a boolean/);
+    expect(() => mount({ onChange: 'later' as never })).toThrow(/must be a function/);
+  });
+});
+
+describe('typed events', () => {
+  it('emits ready on the next microtask', async () => {
+    const editor = mount();
+    const ready = vi.fn();
+
+    editor.on('ready', ready);
+    await Promise.resolve();
+
+    expect(ready).toHaveBeenCalledTimes(1);
+
+    editor.destroy();
+  });
+
+  it('emits change and selection payloads', () => {
+    const editor = mount();
+    const change = vi.fn();
+    const selection = vi.fn();
+
+    editor.on('change', change);
+    editor.on('selection', selection);
+
+    editor.view.dispatch(editor.state.tr.insertText('!', 1));
+    selectAll(editor);
+
+    expect(change).toHaveBeenCalledWith({
+      html: '<p>!Hello</p>',
+      json: expect.any(Object),
+    });
+    expect(selection).toHaveBeenCalledWith({ from: 1, to: 7, empty: false });
+
+    editor.destroy();
+  });
+
+  it('unsubscribes listeners', () => {
+    const editor = mount();
+    const change = vi.fn();
+    const off = editor.on('change', change);
+
+    editor.view.dispatch(editor.state.tr.insertText('a', 1));
+    off();
+    editor.view.dispatch(editor.state.tr.insertText('b', 1));
+
+    expect(change).toHaveBeenCalledTimes(1);
+
+    editor.destroy();
+  });
+});
+
+describe('command chains and plugins', () => {
+  it('dispatches a chain once all commands succeed', () => {
+    const editor = mount();
+
+    selectAll(editor);
+    const changed = editor.chain().toggleBold().setAlignment('center').run();
+
+    expect(changed).toBe(true);
+    expect(editor.getHTML()).toBe('<p data-e2-align="center"><strong>Hello</strong></p>');
+
+    editor.destroy();
+  });
+
+  it('discards a chain when a command fails', () => {
+    const editor = mount();
+
+    selectAll(editor);
+    const changed = editor.chain().toggleBold().setLink({ href: 'javascript:alert(1)' }).run();
+
+    expect(changed).toBe(false);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('runs commands and appends toolbar items from plugins', () => {
+    const editor = mount({
+      toolbar: ['bold'],
+      plugins: [
+        {
+          name: 'insert-bang',
+          toolbar: ['italic'],
+          commands: {
+            insertBang: (state, dispatch) => {
+              dispatch?.(state.tr.insertText('!', 1));
+              return true;
+            },
+          },
+        },
+      ],
+    });
+
+    expect(editor.pluginCommands).toEqual(['insert-bang']);
+    expect(editor.runCommand('insertBang')).toBe(true);
+    expect(editor.runCommand('missing')).toBe(false);
+    expect(editor.getHTML()).toBe('<p>!Hello</p>');
+
+    const buttons = [...container.querySelectorAll('.e2-toolbar button[data-command]')].map(
+      (button) => button.getAttribute('data-command'),
+    );
+    expect(buttons).toEqual(['bold', 'italic']);
+
+    editor.destroy();
+  });
+});

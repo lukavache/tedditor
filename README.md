@@ -61,7 +61,27 @@ editor.setColor('red'); // red | orange | yellow | green | blue | purple | gray 
 editor.openLinkDialog(); // insert, edit or remove a link
 editor.can('bold'); // test a command without changing the document
 editor.isActive('bold'); // pressed state for the current selection
+editor.chain().focus().toggleBold().setAlignment('center').run(); // one batched update
+editor.on('change', ({ html }) => console.log(html)); // typed events
 await editor.toggleSourceMode(); // CodeMirror loads on demand
+```
+
+Plugins can add ProseMirror plugins, named commands and toolbar items:
+
+```ts
+const wordCount = {
+  name: 'word-count',
+  toolbar: ['italic'],
+  commands: {
+    insertBang: (state, dispatch) => {
+      dispatch?.(state.tr.insertText('!', 1));
+      return true;
+    },
+  },
+};
+
+const editor = createEditor({ target: '#editor', plugins: [wordCount] });
+editor.runCommand('insertBang'); // commands contributed by plugins
 ```
 
 ### Images and file managers

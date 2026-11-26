@@ -697,22 +697,24 @@ domain; that needs the maintainer's accounts. Everything else is ready for Phase
 
 **Goal:** A genuinely usable editor with a stable API, toolbar and clean output.
 
-**Progress (2026-11-25):** the formatting slice landed: superscript/subscript, task lists, alignment,
-text color/highlight, clear formatting, the link dialog, required form support and public
-selection/focus/blur events, with unit and Playwright coverage. Remaining Phase 1 items are below.
+**Progress (2026-11-26):** Phase 1 is complete apart from third-party schema extensions. Formatting,
+task lists, alignment, color/highlight, links, paste handling, the responsive toolbar, bubble menu,
+typed events, config validation, plugin commands and command chaining all ship with unit and
+Playwright coverage.
 
 **Core (`@edit2/core`)**
 
-- [ ] Schema builder from plugins; base schema for paragraphs, headings, lists, links, marks.
-- [ ] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`). (The
-      editor exposes `can` and `isActive`; a transactional `chain` is still pending.)
+- [x] Base schema for paragraphs, headings, lists, links, images, tables, task lists and marks.
+- [ ] Schema builder for third-party node/mark extensions. (The alpha schema is fixed; the plugin
+      registry covers ProseMirror plugins, commands and toolbar items.)
+- [x] Editor state, transaction wrapper, command bus (`commands`, `chain`, `can`, `isActive`).
 - [x] History/undo-redo with sensible grouping.
 - [x] Keyboard shortcuts and configurable keymap.
-- [ ] Input rules (markdown-style shortcuts) and paste rules.
+- [x] Input rules (markdown-style shortcuts) and paste rules.
 - [x] HTML serializer/parser with deterministic output.
 - [x] Sanitizer with allowlist and URL protocol checks.
-- [ ] Typed event emitter (`ready`, `change`, `selection`, `focus`, `blur`, `error`).
-- [ ] Options merge/validation and plugin registry.
+- [x] Typed event emitter (`ready`, `change`, `selection`, `focus`, `blur`, `error`).
+- [x] Options merge/validation and plugin registry.
 
 **Features**
 

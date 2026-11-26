@@ -1,0 +1,207 @@
+import { assertPlugin, type Edit2Plugin } from '@edit2/core';
+import type { FileManagerAdapter } from '@edit2/file-manager';
+import type { Edit2Editor } from './editor';
+import { isToolbarItem, type ToolbarItem, toolbarPresets } from './toolbar';
+
+export type Edit2Theme = 'light' | 'dark' | 'auto';
+
+/** A plugin that can also add items to the editor toolbar. */
+export interface Edit2DomPlugin extends Edit2Plugin {
+  toolbar?: ToolbarItem[];
+}
+
+export interface Edit2Config {
+  target: Element | string;
+  content?: string;
+  toolbar?: ToolbarItem[] | keyof typeof toolbarPresets | false;
+  theme?: Edit2Theme;
+  readOnly?: boolean;
+  placeholder?: string;
+  autofocus?: boolean;
+  /** Accessible name for the editable region. */
+  ariaLabel?: string;
+  /** Show the source-mode toggle in the toolbar. Defaults to true. */
+  sourceMode?: boolean;
+  /** Show a compact formatting menu next to text selections. Defaults to true. */
+  bubbleMenu?: boolean;
+  /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
+  fileManager?: FileManagerAdapter;
+  /** Core plugins contributing ProseMirror plugins, commands and toolbar items. */
+  plugins?: Edit2DomPlugin[];
+  onChange?: (payload: { html: string; json: Record<string, unknown> }) => void;
+  onSelection?: (selection: { from: number; to: number; empty: boolean }) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  onReady?: (editor: Edit2Editor) => void;
+  onError?: (error: Error & { code?: string; cause?: unknown }) => void;
+}
+
+/** Config after defaults are applied and values are validated. */
+export interface NormalizedEdit2Config
+  extends Omit<
+    Edit2Config,
+    'theme' | 'toolbar' | 'plugins' | 'readOnly' | 'sourceMode' | 'bubbleMenu' | 'autofocus'
+  > {
+  theme: Edit2Theme;
+  toolbar: ToolbarItem[] | null;
+  plugins: Edit2DomPlugin[];
+  readOnly: boolean;
+  sourceMode: boolean;
+  bubbleMenu: boolean;
+  autofocus: boolean;
+}
+
+const THEMES: readonly Edit2Theme[] = ['light', 'dark', 'auto'];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function assertBoolean(name: keyof Edit2Config, value: unknown): void {
+  if (value !== undefined && typeof value !== 'boolean') {
+    throw new TypeError(`Edit2: "${name}" must be a boolean.`);
+  }
+}
+
+function assertString(name: keyof Edit2Config, value: unknown): void {
+  if (value !== undefined && typeof value !== 'string') {
+    throw new TypeError(`Edit2: "${name}" must be a string.`);
+  }
+}
+
+function assertCallback(name: keyof Edit2Config, value: unknown): void {
+  if (value !== undefined && typeof value !== 'function') {
+    throw new TypeError(`Edit2: "${name}" must be a function.`);
+  }
+}
+
+function assertToolbarItems(
+  items: readonly unknown[],
+  source: string,
+): asserts items is ToolbarItem[] {
+  for (const item of items) {
+    if (!isToolbarItem(item)) {
+      throw new TypeError(
+        `Edit2: ${source} contains an unsupported toolbar item "${String(item)}".`,
+      );
+    }
+  }
+}
+
+function resolveToolbar(
+  toolbar: Edit2Config['toolbar'],
+  plugins: readonly Edit2DomPlugin[],
+): ToolbarItem[] | null {
+  if (toolbar === false) return null;
+
+  let items: ToolbarItem[];
+
+  if (toolbar === undefined) {
+    items = [...toolbarPresets.full];
+  } else if (typeof toolbar === 'string') {
+    const preset = toolbarPresets[toolbar];
+    if (!preset) {
+      throw new TypeError(
+        `Edit2: unknown toolbar preset "${toolbar}". Use "full", "minimal", "none" or an array.`,
+      );
+    }
+    items = [...preset];
+  } else if (Array.isArray(toolbar)) {
+    assertToolbarItems(toolbar, 'the toolbar array');
+    items = [...toolbar];
+  } else {
+    throw new TypeError('Edit2: "toolbar" must be a preset name, an array or false.');
+  }
+
+  const pluginItems = plugins.flatMap((plugin) => plugin.toolbar ?? []);
+  if (pluginItems.length > 0) {
+    if (items.length > 0 && items[items.length - 1] !== '|') items.push('|');
+    items.push(...pluginItems);
+  }
+
+  return items;
+}
+
+function resolvePlugins(plugins: Edit2Config['plugins']): Edit2DomPlugin[] {
+  if (plugins === undefined) return [];
+  if (!Array.isArray(plugins)) {
+    throw new TypeError('Edit2: "plugins" must be an array.');
+  }
+
+  const names = new Set<string>();
+
+  for (const plugin of plugins) {
+    assertPlugin(plugin);
+
+    if (plugin.toolbar !== undefined) {
+      if (!Array.isArray(plugin.toolbar)) {
+        throw new TypeError(`Edit2: plugin "${plugin.name}" toolbar must be an array.`);
+      }
+      assertToolbarItems(plugin.toolbar, `plugin "${plugin.name}"`);
+    }
+
+    if (names.has(plugin.name)) {
+      throw new TypeError(`Edit2: plugin "${plugin.name}" was registered more than once.`);
+    }
+    names.add(plugin.name);
+  }
+
+  return [...plugins];
+}
+
+/**
+ * Applies defaults and validates the public config. Validation happens before any DOM is touched so
+ * typos fail fast with an actionable message.
+ */
+export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
+  if (!isRecord(config)) {
+    throw new TypeError('Edit2: createEditor() expects a config object.');
+  }
+
+  if (config.target === undefined || config.target === null || config.target === '') {
+    throw new TypeError('Edit2: "target" is required (an element or a CSS selector).');
+  }
+
+  if (
+    typeof config.target !== 'string' &&
+    !(typeof Element !== 'undefined' && config.target instanceof Element)
+  ) {
+    throw new TypeError('Edit2: "target" must be an Element or a CSS selector.');
+  }
+
+  assertString('content', config.content);
+  assertString('placeholder', config.placeholder);
+  assertString('ariaLabel', config.ariaLabel);
+  assertBoolean('readOnly', config.readOnly);
+  assertBoolean('autofocus', config.autofocus);
+  assertBoolean('sourceMode', config.sourceMode);
+  assertBoolean('bubbleMenu', config.bubbleMenu);
+
+  if (config.theme !== undefined && !THEMES.includes(config.theme)) {
+    throw new TypeError('Edit2: "theme" must be "light", "dark" or "auto".');
+  }
+
+  for (const callback of [
+    'onChange',
+    'onSelection',
+    'onFocus',
+    'onBlur',
+    'onReady',
+    'onError',
+  ] as const) {
+    assertCallback(callback, config[callback]);
+  }
+
+  const plugins = resolvePlugins(config.plugins);
+
+  return {
+    ...config,
+    theme: config.theme ?? 'light',
+    toolbar: resolveToolbar(config.toolbar, plugins),
+    readOnly: config.readOnly ?? false,
+    sourceMode: config.sourceMode ?? true,
+    bubbleMenu: config.bubbleMenu ?? true,
+    autofocus: config.autofocus ?? false,
+    plugins,
+  };
+}

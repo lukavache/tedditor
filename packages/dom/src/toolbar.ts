@@ -195,6 +195,17 @@ function blockActive(state: EditorState, nodeName: string, attrs?: Record<string
   return Object.entries(attrs).every(([key, value]) => node.attrs[key] === value);
 }
 
+/** All tokens accepted in a toolbar array, used by config validation. */
+const TOOLBAR_TOKENS = new Set<string>([...Object.keys(BUTTONS), ...SELECT_NAMES, '|']);
+
+export function isToolbarItem(value: unknown): value is ToolbarItem {
+  if (typeof value === 'string') return TOOLBAR_TOKENS.has(value);
+  if (!value || typeof value !== 'object') return false;
+
+  const item = value as Record<string, unknown>;
+  return item.type === 'select' && typeof item.name === 'string' && isSelectName(item.name);
+}
+
 export function isCommandActive(state: EditorState, command: ToolbarCommand): boolean {
   switch (command) {
     case 'bold':

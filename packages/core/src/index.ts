@@ -7,6 +7,19 @@ export type {
 } from './commands';
 export * as commands from './commands';
 export { parseHtml, serializeHtml } from './document';
+export {
+  Edit2Emitter,
+  type Edit2EventMap,
+  type SelectionInfo,
+  type Unsubscribe,
+} from './events';
+export {
+  assertPlugin,
+  createPluginRegistry,
+  definePlugin,
+  type Edit2Command,
+  type Edit2Plugin,
+} from './plugin';
 export { buildPlugins } from './plugins';
 export { sanitizeHtml } from './sanitize';
 export {

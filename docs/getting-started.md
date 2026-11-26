@@ -39,6 +39,8 @@ editor.toggleTaskList();
 editor.openLinkDialog();
 editor.can('bold'); // dry-run a command
 editor.isActive('bold'); // current mark/block state
+editor.chain().focus().toggleBold().setAlignment('center').run();
+editor.on('change', ({ html }) => console.log(html)); // typed events
 editor.destroy();
 ```
 
