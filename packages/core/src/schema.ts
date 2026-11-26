@@ -2,7 +2,12 @@ import OrderedMap from 'orderedmap';
 import { type MarkSpec, type NodeSpec, Schema } from 'prosemirror-model';
 import { addListNodes } from 'prosemirror-schema-list';
 import { tableNodes } from 'prosemirror-tables';
-import { normalizeBoxSpacing } from './spacing-box';
+import {
+  BREAKPOINT_KEYS,
+  boxSpacingAttr,
+  normalizeBlockWidth,
+  normalizeBoxSpacing,
+} from './spacing-box';
 
 export const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
@@ -50,6 +55,7 @@ export function isSpacingValue(value: unknown): value is SpacingValue {
 export const SPACING_ATTR = 'data-e2-spacing';
 export const MARGIN_ATTR = 'data-e2-margin';
 export const PADDING_ATTR = 'data-e2-padding';
+export const BLOCK_WIDTH_ATTR = 'data-e2-width';
 
 /** Horizontal alignment tokens for paragraphs and headings. */
 export const ALIGNMENT_VALUES = ['left', 'center', 'right', 'justify'] as const;
@@ -180,25 +186,65 @@ const paddingAttr = {
   },
 };
 
-function readBlockAttrs(dom: HTMLElement | string): {
-  spacing: SpacingValue | null;
-  alignment: AlignmentValue | null;
-  margin: string | null;
-  padding: string | null;
-} {
-  if (typeof dom === 'string') {
-    return { spacing: null, alignment: null, margin: null, padding: null };
+const widthAttr = {
+  default: null,
+  validate: (value: unknown) => {
+    if (value != null && normalizeBlockWidth(value) === null) {
+      throw new RangeError(
+        'Invalid width. Expected "full", "narrow", "wide" or a positive length such as "48rem".',
+      );
+    }
+  },
+};
+
+const blockAttrs = {
+  margin: marginAttr,
+  padding: paddingAttr,
+  width: widthAttr,
+  ...Object.fromEntries(
+    BREAKPOINT_KEYS.flatMap((key) => [
+      [boxSpacingAttr('margin', key), marginAttr],
+      [boxSpacingAttr('padding', key), paddingAttr],
+    ]),
+  ),
+};
+
+function readBlockAttrs(dom: HTMLElement | string): Record<string, unknown> {
+  const attrs: Record<string, unknown> = {
+    spacing: null,
+    alignment: null,
+    margin: null,
+    padding: null,
+    width: null,
+  };
+
+  for (const key of BREAKPOINT_KEYS) {
+    attrs[boxSpacingAttr('margin', key)] = null;
+    attrs[boxSpacingAttr('padding', key)] = null;
   }
+
+  if (typeof dom === 'string') return attrs;
 
   const spacing = dom.getAttribute(SPACING_ATTR);
   const alignment = dom.getAttribute(ALIGNMENT_ATTR);
 
-  return {
-    spacing: isSpacingValue(spacing) ? spacing : null,
-    alignment: isAlignmentValue(alignment) ? alignment : null,
-    margin: normalizeBoxSpacing(dom.getAttribute(MARGIN_ATTR)),
-    padding: normalizeBoxSpacing(dom.getAttribute(PADDING_ATTR), { allowNegative: false }),
-  };
+  attrs.spacing = isSpacingValue(spacing) ? spacing : null;
+  attrs.alignment = isAlignmentValue(alignment) ? alignment : null;
+  attrs.margin = normalizeBoxSpacing(dom.getAttribute(MARGIN_ATTR));
+  attrs.padding = normalizeBoxSpacing(dom.getAttribute(PADDING_ATTR), { allowNegative: false });
+  attrs.width = normalizeBlockWidth(dom.getAttribute(BLOCK_WIDTH_ATTR));
+
+  for (const key of BREAKPOINT_KEYS) {
+    const marginKey = boxSpacingAttr('margin', key);
+    const paddingKey = boxSpacingAttr('padding', key);
+
+    attrs[marginKey] = normalizeBoxSpacing(dom.getAttribute(`${MARGIN_ATTR}-${key}`));
+    attrs[paddingKey] = normalizeBoxSpacing(dom.getAttribute(`${PADDING_ATTR}-${key}`), {
+      allowNegative: false,
+    });
+  }
+
+  return attrs;
 }
 
 function readDimension(value: string | null): number | null {
@@ -220,6 +266,19 @@ function writeBlockAttrs(node: { attrs: Record<string, unknown> }): Record<strin
   const padding = normalizeBoxSpacing(node.attrs.padding, { allowNegative: false });
   if (padding) attrs[PADDING_ATTR] = padding;
 
+  const width = normalizeBlockWidth(node.attrs.width);
+  if (width) attrs[BLOCK_WIDTH_ATTR] = width;
+
+  for (const key of BREAKPOINT_KEYS) {
+    const margin = normalizeBoxSpacing(node.attrs[boxSpacingAttr('margin', key)]);
+    if (margin) attrs[`${MARGIN_ATTR}-${key}`] = margin;
+
+    const padding = normalizeBoxSpacing(node.attrs[boxSpacingAttr('padding', key)], {
+      allowNegative: false,
+    });
+    if (padding) attrs[`${PADDING_ATTR}-${key}`] = padding;
+  }
+
   return attrs;
 }
 
@@ -231,8 +290,7 @@ const baseNodes: Record<string, NodeSpec> = {
     attrs: {
       spacing: spacingAttr,
       alignment: alignmentAttr,
-      margin: marginAttr,
-      padding: paddingAttr,
+      ...blockAttrs,
     },
     parseDOM: [{ tag: 'p', getAttrs: readBlockAttrs }],
     toDOM: (node) => ['p', writeBlockAttrs(node), 0],
@@ -242,8 +300,7 @@ const baseNodes: Record<string, NodeSpec> = {
       level: { default: 1 },
       spacing: spacingAttr,
       alignment: alignmentAttr,
-      margin: marginAttr,
-      padding: paddingAttr,
+      ...blockAttrs,
     },
     content: 'inline*',
     group: 'block',

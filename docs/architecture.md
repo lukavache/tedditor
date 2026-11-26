@@ -10,6 +10,8 @@ Phase 0 walking skeleton with the tables, spacing, source-mode and custom-elemen
 - Schema: paragraphs, headings, blockquote, code block, lists, marks, links, tables
 - Commands for formatting, headings, lists, quotes, history, tables and block spacing
 - Token-based block spacing serialized as `data-e2-spacing` (ADR-0006)
+- Logical box margin/padding, breakpoint overrides and block widths in a generated scoped
+  stylesheet (ADR-0009)
 - Inline images with safe URL parsing, upload previews, drag-drop/paste, move-by-drag and
   corner-handle resizing (ADR-0007)
 - File-manager adapter contract, runtime validation, picker and XHR upload adapter

@@ -30,6 +30,7 @@ export {
   ALIGNMENT_ATTR,
   ALIGNMENT_VALUES,
   type AlignmentValue,
+  BLOCK_WIDTH_ATTR,
   CELL_ALIGN_ATTR,
   CELL_ALIGN_VALUES,
   CELL_BG_ATTR,
@@ -71,14 +72,26 @@ export {
   schema,
 } from './schema';
 export {
+  BLOCK_WIDTH_MAX,
+  BLOCK_WIDTH_TOKENS,
+  type BlockWidthToken,
   BOX_SPACING_SIDES,
   type BoxSpacingSide,
   type BoxSpacingState,
   type BoxSpacingValues,
+  BREAKPOINT_KEYS,
+  type BreakpointKey,
+  type BreakpointMap,
+  boxSpacingAttr,
+  DEFAULT_BREAKPOINTS,
   formatBoxSpacing,
+  isBlockWidthToken,
   isBoxSpacingKind,
+  isBreakpointKey,
+  normalizeBlockWidth,
   normalizeBoxSpacing,
   parseBoxSpacing,
+  resolveBreakpoints,
 } from './spacing-box';
 export { createEditorState } from './state';
 export type { ChangePayload, Edit2Error } from './types';

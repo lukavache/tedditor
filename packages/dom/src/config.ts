@@ -1,4 +1,11 @@
-import { assertPlugin, type Edit2Plugin, type ImageLoading, isImageLoading } from '@edit2/core';
+import {
+  assertPlugin,
+  type BreakpointMap,
+  type Edit2Plugin,
+  type ImageLoading,
+  isImageLoading,
+  resolveBreakpoints,
+} from '@edit2/core';
 import type { FileManagerAdapter } from '@edit2/file-manager';
 import type { Edit2Editor } from './editor';
 import { isToolbarItem, type ToolbarItem, toolbarPresets } from './toolbar';
@@ -32,6 +39,8 @@ export interface Edit2Config {
   tableContextMenu?: boolean;
   /** CSP nonce applied to generated spacing styles. */
   cspNonce?: string;
+  /** Editor-width thresholds used by responsive spacing. Defaults to 640/768/1024/1280px. */
+  breakpoints?: Partial<BreakpointMap>;
   /** Native loading strategy for images inserted through the editor. Defaults to "lazy". */
   imageLoading?: ImageLoading | false;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
@@ -61,6 +70,7 @@ export interface NormalizedEdit2Config
     | 'tableContextMenu'
     | 'imageLoading'
     | 'autofocus'
+    | 'breakpoints'
   > {
   theme: Edit2Theme;
   toolbar: ToolbarItem[] | null;
@@ -73,6 +83,7 @@ export interface NormalizedEdit2Config
   tableContextMenu: boolean;
   imageLoading: ImageLoading | null;
   autofocus: boolean;
+  breakpoints: BreakpointMap;
 }
 
 const THEMES: readonly Edit2Theme[] = ['light', 'dark', 'auto'];
@@ -205,6 +216,14 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertBoolean('tableToolbar', config.tableToolbar);
   assertBoolean('tableContextMenu', config.tableContextMenu);
 
+  let breakpoints: BreakpointMap;
+
+  try {
+    breakpoints = resolveBreakpoints(config.breakpoints);
+  } catch (error) {
+    throw new TypeError(`Edit2: ${(error as Error).message}`);
+  }
+
   if (
     config.imageLoading !== undefined &&
     config.imageLoading !== false &&
@@ -242,6 +261,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     tableContextMenu: config.tableContextMenu ?? true,
     imageLoading: config.imageLoading === false ? null : (config.imageLoading ?? 'lazy'),
     autofocus: config.autofocus ?? false,
+    breakpoints,
     plugins,
   };
 }

@@ -11,3 +11,8 @@ zero, serialize as `data-e2-margin` / `data-e2-padding`, and are validated by ne
 with linked sides, presets and reset, and each editor emits a scoped style element containing only
 the spacing values in use. A `cspNonce` config option (or `csp-nonce` attribute) marks that
 stylesheet for strict CSP setups.
+
+Add responsive breakpoint overrides (`data-e2-margin-md`, `data-e2-padding-lg`, …) driven by
+container queries with a viewport-media-query fallback, configurable with the `breakpoints` option
+(or JSON `breakpoints` attribute). Blocks also accept `data-e2-width="full|narrow|wide|<length>"`,
+exposed as `setBlockWidth()` / `getBlockWidth()` and rendered as a capped, centered max-width.

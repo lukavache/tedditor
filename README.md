@@ -39,7 +39,9 @@ The current skeleton supports:
   drag-to-move, corner-handle resizing, a selection toolbar (align, alt text, link, replace,
   delete) and a missing-alt warning
 - File-manager adapters for any storage backend, plus a default XHR upload adapter
-- Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
+- Token-based block spacing (`none`-`xl`) via `data-e2-spacing`, scaled with container queries
+- Logical box margin/padding, per-breakpoint overrides and named block widths from a generated,
+  CSP-nonceable stylesheet
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
@@ -59,6 +61,8 @@ editor.insertTable({ rows: 3, cols: 3 });
 editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
 editor.setBoxSpacing('margin', '8px 0'); // logical box margin
 editor.setBoxSpacing('padding', '4px 12px'); // logical box padding
+editor.setBoxSpacing('margin', '4px', 'md'); // override at the md breakpoint
+editor.setBlockWidth('narrow'); // full | narrow | wide | a max-width length
 editor.setAlignment('center'); // left | center | right | justify | null
 editor.setColor('red'); // red | orange | yellow | green | blue | purple | gray | null
 editor.openLinkDialog(); // insert, edit or remove a link

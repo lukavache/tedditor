@@ -47,7 +47,14 @@ import {
   type SpacingValue,
   schema,
 } from './schema';
-import { type BoxSpacingState, isBoxSpacingKind, normalizeBoxSpacing } from './spacing-box';
+import {
+  type BoxSpacingState,
+  type BreakpointKey,
+  boxSpacingAttr,
+  isBoxSpacingKind,
+  normalizeBlockWidth,
+  normalizeBoxSpacing,
+} from './spacing-box';
 
 const strong = schema.marks.strong!;
 const em = schema.marks.em!;
@@ -332,31 +339,99 @@ export function getSpacing(state: EditorState): SpacingValue | null {
 }
 
 /** Returns the box-model margin and padding of the textblock at the cursor. */
-export function getBoxSpacing(state: EditorState): BoxSpacingState {
+export function getBoxSpacing(
+  state: EditorState,
+  breakpoint: BreakpointKey | null = null,
+): BoxSpacingState {
   const { $from } = state.selection;
+  const marginKey = boxSpacingAttr('margin', breakpoint);
+  const paddingKey = boxSpacingAttr('padding', breakpoint);
 
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     const node = $from.node(depth);
     if (!('margin' in node.attrs)) continue;
 
     return {
-      margin: normalizeBoxSpacing(node.attrs.margin),
-      padding: normalizeBoxSpacing(node.attrs.padding, { allowNegative: false }),
+      margin: normalizeBoxSpacing(node.attrs[marginKey]),
+      padding: normalizeBoxSpacing(node.attrs[paddingKey], { allowNegative: false }),
     };
   }
 
   return { margin: null, padding: null };
 }
 
+/** Returns the block width token or length at the cursor, if any. */
+export function getBlockWidth(state: EditorState): string | null {
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (!('width' in node.attrs)) continue;
+
+    return normalizeBlockWidth(node.attrs.width);
+  }
+
+  return null;
+}
+
+/** Sets the maximum block width on every selected block, or on the block at the cursor. */
+export function setBlockWidth(value: string | null): Command {
+  const normalized = normalizeBlockWidth(value);
+  if (value !== null && normalized === null) return () => false;
+
+  return (state, dispatch) => {
+    const { from, to, $from } = state.selection;
+    const positions: number[] = [];
+
+    if (from === to) {
+      let depth = $from.depth;
+      while (depth > 0 && !('width' in $from.node(depth).attrs)) depth -= 1;
+      if (depth === 0) return false;
+
+      const node = $from.node(depth);
+      if (normalizeBlockWidth(node.attrs.width) === normalized) return false;
+
+      positions.push($from.before(depth));
+    } else {
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.isTextblock && 'width' in node.attrs) positions.push(pos);
+      });
+    }
+
+    if (positions.length === 0) return false;
+
+    if (dispatch) {
+      const tr = state.tr;
+
+      for (const pos of positions) {
+        const node = state.doc.nodeAt(pos);
+        if (!node) continue;
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, width: normalized });
+      }
+
+      dispatch(tr);
+    }
+
+    return true;
+  };
+}
+
 /**
  * Sets margin or padding on every selected block, or on the block at the cursor. Values use logical
- * shorthand order (block-start, inline-end, block-end, inline-start).
+ * shorthand order (block-start, inline-end, block-end, inline-start). A breakpoint writes only that
+ * breakpoint's override; `null` clears it.
  */
-export function setBoxSpacing(kind: 'margin' | 'padding', value: string | null): Command {
+export function setBoxSpacing(
+  kind: 'margin' | 'padding',
+  value: string | null,
+  breakpoint: BreakpointKey | null = null,
+): Command {
   if (!isBoxSpacingKind(kind)) return () => false;
 
   const normalized = normalizeBoxSpacing(value, { allowNegative: kind === 'margin' });
   if (value !== null && normalized === null) return () => false;
+
+  const key = boxSpacingAttr(kind, breakpoint);
 
   return (state, dispatch) => {
     const { from, to, $from } = state.selection;
@@ -382,7 +457,7 @@ export function setBoxSpacing(kind: 'margin' | 'padding', value: string | null):
       for (const pos of positions) {
         const node = state.doc.nodeAt(pos);
         if (!node) continue;
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, [kind]: normalized });
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, [key]: normalized });
       }
 
       dispatch(tr);

@@ -1,6 +1,13 @@
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { commands, formatBoxSpacing, normalizeBoxSpacing, parseBoxSpacing } from '../src';
+import {
+  commands,
+  formatBoxSpacing,
+  normalizeBlockWidth,
+  normalizeBoxSpacing,
+  parseBoxSpacing,
+  resolveBreakpoints,
+} from '../src';
 import { parseHtml, serializeHtml } from '../src/document';
 import { createEditorState } from '../src/state';
 import { applyCommand } from './helpers';
@@ -52,6 +59,102 @@ describe('box spacing values', () => {
     expect(
       serializeHtml(parseHtml('<p data-e2-margin="8vh" data-e2-padding="-4px">Body</p>')),
     ).toBe('<p>Body</p>');
+  });
+});
+
+describe('breakpoint values', () => {
+  it('merges partial overrides with defaults', () => {
+    expect(resolveBreakpoints({ sm: 480, xl: 1440 })).toEqual({
+      sm: 480,
+      md: 768,
+      lg: 1024,
+      xl: 1440,
+    });
+    expect(resolveBreakpoints()).toEqual({ sm: 640, md: 768, lg: 1024, xl: 1280 });
+  });
+
+  it('rejects unknown keys, non-integers and non-ascending thresholds', () => {
+    expect(() => resolveBreakpoints({ xxl: 1600 } as never)).toThrow(RangeError);
+    expect(() => resolveBreakpoints({ sm: 640.5 })).toThrow(RangeError);
+    expect(() => resolveBreakpoints({ md: 600 })).toThrow(RangeError);
+  });
+
+  it('round-trips per-breakpoint margin and padding attributes', () => {
+    const html =
+      '<p data-e2-margin="8px 0" data-e2-margin-md="4px" data-e2-padding-lg="12px 0">Body</p>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(
+      '<p data-e2-margin="8px 0 8px 0" data-e2-margin-md="4px 4px 4px 4px" data-e2-padding-lg="12px 0 12px 0">Body</p>',
+    );
+  });
+
+  it('drops invalid breakpoint values while parsing', () => {
+    expect(
+      serializeHtml(parseHtml('<p data-e2-margin-sm="8vh" data-e2-padding-md="-4px">Body</p>')),
+    ).toBe('<p>Body</p>');
+  });
+
+  it('sets and clears a breakpoint override', () => {
+    const initial = createEditorState('<p>Hello</p>');
+    const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 3)));
+    const applied = applyCommand(selected, commands.setBoxSpacing('margin', '4px', 'md'));
+
+    expect(serializeHtml(applied.state.doc)).toBe(
+      '<p data-e2-margin-md="4px 4px 4px 4px">Hello</p>',
+    );
+    expect(commands.getBoxSpacing(applied.state, 'md')).toEqual({
+      margin: '4px 4px 4px 4px',
+      padding: null,
+    });
+    expect(commands.getBoxSpacing(applied.state)).toEqual({ margin: null, padding: null });
+
+    const cleared = applyCommand(applied.state, commands.setBoxSpacing('margin', null, 'md'));
+    expect(serializeHtml(cleared.state.doc)).toBe('<p>Hello</p>');
+  });
+});
+
+describe('block width', () => {
+  it('validates tokens and lengths', () => {
+    expect(normalizeBlockWidth('narrow')).toBe('narrow');
+    expect(normalizeBlockWidth('48rem')).toBe('48rem');
+    expect(normalizeBlockWidth('60%')).toBe('60%');
+    expect(normalizeBlockWidth('auto')).toBeNull();
+    expect(normalizeBlockWidth('-4px')).toBeNull();
+    expect(normalizeBlockWidth('0px')).toBeNull();
+    expect(normalizeBlockWidth('wide ')).toBe('wide');
+  });
+
+  it('round-trips the width attribute', () => {
+    const html = '<p data-e2-width="wide">Body</p><h2 data-e2-width="40rem">Title</h2>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('drops invalid widths while parsing', () => {
+    expect(serializeHtml(parseHtml('<p data-e2-width="huge">Body</p>'))).toBe('<p>Body</p>');
+  });
+
+  it('sets and resets width on the selected blocks', () => {
+    const initial = createEditorState('<p>Hello</p><h2>Title</h2>');
+    const selected = initial.apply(
+      initial.tr.setSelection(TextSelection.create(initial.doc, 1, initial.doc.content.size - 1)),
+    );
+    const applied = applyCommand(selected, commands.setBlockWidth('narrow'));
+
+    expect(serializeHtml(applied.state.doc)).toBe(
+      '<p data-e2-width="narrow">Hello</p><h2 data-e2-width="narrow">Title</h2>',
+    );
+    expect(commands.getBlockWidth(applied.state)).toBe('narrow');
+
+    const cleared = applyCommand(applied.state, commands.setBlockWidth(null));
+    expect(serializeHtml(cleared.state.doc)).toBe('<p>Hello</p><h2>Title</h2>');
+  });
+
+  it('rejects invalid widths', () => {
+    const initial = createEditorState('<p>Hello</p>');
+
+    expect(commands.setBlockWidth('auto')(initial)).toBe(false);
+    expect(commands.setBlockWidth('-2rem')(initial)).toBe(false);
   });
 });
 

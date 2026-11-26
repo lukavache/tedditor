@@ -18,6 +18,97 @@ export interface BoxSpacingOptions {
 const TOKEN = /^-?(?:\d+|\d*\.\d+)(?:px|rem|em|%)$/;
 const ZERO = '0';
 
+export const BREAKPOINT_KEYS = ['sm', 'md', 'lg', 'xl'] as const;
+
+export type BreakpointKey = (typeof BREAKPOINT_KEYS)[number];
+
+/** Editor-width thresholds, in CSS pixels. */
+export const DEFAULT_BREAKPOINTS: Readonly<Record<BreakpointKey, number>> = {
+  sm: 640,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+};
+
+export type BreakpointMap = Record<BreakpointKey, number>;
+
+export function isBreakpointKey(value: unknown): value is BreakpointKey {
+  return typeof value === 'string' && (BREAKPOINT_KEYS as readonly string[]).includes(value);
+}
+
+/**
+ * Merges partial breakpoint overrides with the defaults and validates that thresholds are positive
+ * integers in ascending order. Throws a RangeError for values the stylesheet cannot use.
+ */
+export function resolveBreakpoints(input?: Partial<Record<string, number>> | null): BreakpointMap {
+  const resolved = { ...DEFAULT_BREAKPOINTS };
+
+  if (input != null) {
+    if (typeof input !== 'object' || Array.isArray(input)) {
+      throw new RangeError('Breakpoints must be an object such as { sm: 640, md: 768 }.');
+    }
+
+    for (const [key, value] of Object.entries(input)) {
+      if (!isBreakpointKey(key)) {
+        throw new RangeError(`Unknown breakpoint "${key}". Expected sm, md, lg or xl.`);
+      }
+      if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+        throw new RangeError(`Breakpoint "${key}" must be a positive integer (pixels).`);
+      }
+      resolved[key] = value;
+    }
+  }
+
+  let previous = 0;
+  for (const key of BREAKPOINT_KEYS) {
+    if (resolved[key] <= previous) {
+      throw new RangeError('Breakpoints must increase from sm to xl.');
+    }
+    previous = resolved[key];
+  }
+
+  return resolved;
+}
+
+export const BLOCK_WIDTH_TOKENS = ['full', 'narrow', 'wide'] as const;
+
+export type BlockWidthToken = (typeof BLOCK_WIDTH_TOKENS)[number];
+
+const WIDTH_TOKEN = /^(?:\d+|\d*\.\d+)(?:px|rem|em|%)$/;
+
+export type BlockWidthValue = BlockWidthToken | string;
+
+/** Validates a block width: a named token or a positive length such as `48rem` or `600px`. */
+export function normalizeBlockWidth(value: unknown): string | null {
+  if (value == null) return null;
+  if (typeof value !== 'string') return null;
+
+  const trimmed = value.trim();
+  if ((BLOCK_WIDTH_TOKENS as readonly string[]).includes(trimmed)) return trimmed;
+  if (!WIDTH_TOKEN.test(trimmed)) return null;
+
+  return Number.parseFloat(trimmed) > 0 ? trimmed : null;
+}
+
+export function isBlockWidthToken(value: unknown): value is BlockWidthToken {
+  return typeof value === 'string' && (BLOCK_WIDTH_TOKENS as readonly string[]).includes(value);
+}
+
+/** Named max-width values used by generated styles. */
+export const BLOCK_WIDTH_MAX: Readonly<Record<'narrow' | 'wide', string>> = {
+  narrow: '48rem',
+  wide: '72rem',
+};
+
+/** Builds the attribute name for a box spacing value at a breakpoint (`margin` or `marginSm`). */
+export function boxSpacingAttr(
+  kind: 'margin' | 'padding',
+  breakpoint?: BreakpointKey | null,
+): string {
+  if (!breakpoint) return kind;
+  return `${kind}${breakpoint[0]!.toUpperCase()}${breakpoint.slice(1)}`;
+}
+
 function isToken(value: string, allowNegative: boolean): boolean {
   if (value === ZERO) return true;
   if (!TOKEN.test(value)) return false;

@@ -274,11 +274,52 @@ editor.setBoxSpacing('margin', null); // reset
 ```
 
 Only `px`, `rem`, `em`, `%` and unitless zero are accepted; padding cannot be negative. The toolbar's
-**Spacing** button opens a box-model editor with linked sides, size presets and reset.
+**Spacing** button opens a box-model editor with linked sides, size presets, breakpoint tabs and a
+width control.
 
 Spacing is stored as `data-e2-margin` / `data-e2-padding` attributes, never as inline CSS. Each editor
 generates a scoped `<style>` element containing only the values its document uses. Pass `cspNonce`
 (or `csp-nonce` on `<edit2-editor>`) to satisfy a nonce-based Content Security Policy.
+
+### Breakpoints
+
+Responsive overrides are authored per editor-width breakpoint. The defaults are `sm: 640`,
+`md: 768`, `lg: 1024` and `xl: 1280` pixels and can be replaced globally:
+
+```ts
+const editor = createEditor({
+  target: '#editor',
+  breakpoints: { sm: 480, xl: 1440 },
+});
+```
+
+Overrides are written with the same API by passing a breakpoint key. They serialize as
+`data-e2-margin-md`, `data-e2-padding-lg`, and so on, and apply only while the editor is at least that
+wide. A container query drives the rule, with a viewport media-query fallback for older browsers:
+
+```ts
+editor.setBoxSpacing('margin', '4px', 'md');
+editor.getBoxSpacing('md');
+editor.setBoxSpacing('margin', null, 'md'); // clear the override
+```
+
+On the custom element, pass JSON: `breakpoints='{"sm":480,"xl":1440}'`.
+
+### Block width
+
+Named widths cap and center a block instead of letting it span the full editor:
+
+```ts
+editor.setBlockWidth('narrow'); // 48rem
+editor.setBlockWidth('wide'); // 72rem
+editor.setBlockWidth('full'); // 100%
+editor.setBlockWidth('40rem'); // custom max-width
+editor.setBlockWidth(null); // reset
+editor.getBlockWidth();
+```
+
+The value is stored as `data-e2-width`; the generated stylesheet converts it to `width`, `max-width`
+and logical `margin-inline: auto`, so RTL layouts center the same way.
 
 ## Scripts
 

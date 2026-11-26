@@ -1268,6 +1268,13 @@
     border-color: var(--e2-color-primary);
   }
 
+  .e2-spacing-panel__breakpoint {
+    width: 100%;
+    height: 1.75rem;
+    margin-block-end: var(--e2-space-2);
+    font-size: 0.75rem;
+  }
+
   .e2-spacing-panel__section {
     padding: 0;
     margin: 0 0 var(--e2-space-2);
@@ -1337,6 +1344,22 @@
     justify-content: flex-end;
     padding-block-start: var(--e2-space-2);
     border-block-start: 1px solid var(--e2-color-border);
+  }
+
+  .e2-spacing-panel__width {
+    display: flex;
+    gap: var(--e2-space-2);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--e2-space-2);
+    color: var(--e2-color-muted);
+    font-size: 0.75rem;
+  }
+
+  .e2-spacing-panel__width-select {
+    height: 1.5rem;
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
   }
 
   .e2-spacing-panel__footer .e2-button {

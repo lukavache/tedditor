@@ -118,8 +118,70 @@ test('applies margin and padding from the spacing popover', async ({ page }) => 
   await right.press('Enter');
   await expect(page.locator('#output')).toContainText('data-e2-padding="0 8px 0 0"');
 
+  await panel.locator('[data-breakpoint]').selectOption('md');
+  await top.fill('20px');
+  await top.press('Enter');
+  await expect(page.locator('#output')).toContainText('data-e2-margin-md="20px 0 0 0"');
+
+  await panel.locator('[data-width]').selectOption('narrow');
+  await expect(page.locator('#output')).toContainText('data-e2-width="narrow"');
+
+  const css = await page.locator('style[data-e2-spacing]').textContent();
+  expect(css).toContain('@container e2-content (min-width: 768px)');
+  expect(css).toContain('[data-e2-width="narrow"]');
+
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+});
+
+test('applies breakpoint spacing as the editor container resizes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+
+  const paragraph = page.locator('.e2-prosemirror p').first();
+  await paragraph.click();
+  await page.locator('.e2-toolbar-row button[data-command="spacing"]').click();
+
+  const panel = page.locator('.e2-spacing-panel');
+  const top = panel.locator('[data-kind="margin"][data-side="blockStart"]');
+  await top.fill('8px');
+  await top.press('Enter');
+
+  await panel.locator('[data-breakpoint]').selectOption('md');
+  await top.fill('24px');
+  await top.press('Enter');
+  await expect(page.locator('#output')).toContainText('data-e2-margin-md="24px 0 0 0"');
+
+  await panel.locator('[data-width]').selectOption('narrow');
+  await page.keyboard.press('Escape');
+
+  await expect(paragraph).toHaveCSS('margin-block-start', '24px');
+  await expect(paragraph).toHaveCSS('max-width', '768px');
+
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect(paragraph).toHaveCSS('margin-block-start', '8px');
+});
+
+test('mirrors box spacing in RTL layouts', async ({ page }) => {
+  await page.goto('/');
+
+  const paragraph = page.locator('.e2-prosemirror p').first();
+  await paragraph.click();
+  await page.locator('.e2-toolbar-row button[data-command="spacing"]').click();
+
+  const panel = page.locator('.e2-spacing-panel');
+  await panel.locator('[data-kind="margin"][data-side="blockStart"]').fill('10px');
+  await panel.locator('[data-kind="margin"][data-side="blockStart"]').press('Enter');
+  await panel.locator('[data-kind="margin"][data-side="inlineStart"]').fill('30px');
+  await panel.locator('[data-kind="margin"][data-side="inlineStart"]').press('Enter');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+  });
+
+  await expect(paragraph).toHaveCSS('margin-right', '30px');
+  await expect(paragraph).toHaveCSS('margin-left', '0px');
 });
 
 test('edits content and formats it from the toolbar', async ({ page }) => {

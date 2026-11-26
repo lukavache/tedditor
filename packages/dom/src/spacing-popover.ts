@@ -1,4 +1,10 @@
-import { type BoxSpacingSide, formatBoxSpacing, parseBoxSpacing } from '@edit2/core';
+import {
+  type BoxSpacingSide,
+  BREAKPOINT_KEYS,
+  type BreakpointKey,
+  formatBoxSpacing,
+  parseBoxSpacing,
+} from '@edit2/core';
 import type { Edit2Editor } from './editor';
 
 export interface SpacingPopoverHandle {
@@ -17,11 +23,14 @@ const SIDES: Array<{ side: BoxSpacingSide; label: string; area: string }> = [
 
 const SUGGESTIONS = ['0', '4px', '8px', '12px', '16px', '24px', '32px', '1rem', '2rem'];
 
+const KINDS = ['margin', 'padding'] as const;
+
 let panelCounter = 0;
 
 /**
- * A box-model editor for per-block margin and padding. Values are validated by the core spacing
- * helpers, so only lengths in px, rem, em or % reach the document. Empty inputs mean zero.
+ * A box-model editor for per-block margin, padding and maximum width. Values are validated by the
+ * core spacing helpers, so only lengths in px, rem, em or % reach the document. Breakpoint tabs edit
+ * per-editor-width overrides; untouched sides inherit the base value.
  */
 export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): SpacingPopoverHandle {
   const element = document.createElement('div');
@@ -49,6 +58,25 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   title.append(linkButton);
   element.append(title);
 
+  const breakpointSelect = document.createElement('select');
+  breakpointSelect.className = 'e2-spacing-panel__breakpoint';
+  breakpointSelect.dataset.breakpoint = '';
+  breakpointSelect.setAttribute('aria-label', 'Breakpoint');
+  for (const [value, label] of [
+    ['', 'All widths'],
+    ...BREAKPOINT_KEYS.map((key) => [key, `${key.toUpperCase()} ≥ ${editor.breakpoints[key]}px`]),
+  ] as const) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    breakpointSelect.append(option);
+  }
+  breakpointSelect.addEventListener('change', () => {
+    breakpoint = breakpointSelect.value ? (breakpointSelect.value as BreakpointKey) : null;
+    syncInputs();
+  });
+  element.append(breakpointSelect);
+
   panelCounter += 1;
   const listId = `e2-spacing-values-${panelCounter}`;
   const datalist = document.createElement('datalist');
@@ -64,13 +92,17 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   let anchor: HTMLElement | null = null;
   let destroyed = false;
   let linked = false;
+  let breakpoint: BreakpointKey | null = null;
 
   function read(kind: 'margin' | 'padding'): Partial<Record<BoxSpacingSide, string>> {
     const values: Partial<Record<BoxSpacingSide, string>> = {};
+    const base = editor.getBoxSpacing(null);
+    const override = breakpoint ? editor.getBoxSpacing(breakpoint)[kind] : base[kind];
+    const fallback = breakpoint && !override ? parseBoxSpacing(base[kind]) : null;
 
     for (const { side } of SIDES) {
       const input = inputs.get(`${kind}.${side}`);
-      const value = input?.value.trim() ?? '';
+      const value = input?.value.trim() || fallback?.[side] || '';
       if (value) values[side] = value;
     }
 
@@ -78,22 +110,31 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   }
 
   function syncInputs(): void {
-    const current = editor.getBoxSpacing();
+    const base = editor.getBoxSpacing(null);
+    const current = breakpoint ? editor.getBoxSpacing(breakpoint) : base;
 
-    for (const kind of ['margin', 'padding'] as const) {
-      const sides = parseBoxSpacing(current[kind]);
-      const shorthand = sides ? Object.values(sides) : null;
-      const uniform = shorthand?.every((value) => value === shorthand[0]);
+    for (const kind of KINDS) {
+      const override = current[kind];
+      const source = override ?? base[kind];
+      const sides = parseBoxSpacing(source);
+      const overrideSides = override ? parseBoxSpacing(override) : null;
+      const values = sides ? Object.values(sides) : null;
+      const uniform = values?.every((value) => value === values[0]);
 
       for (const { side } of SIDES) {
         const input = inputs.get(`${kind}.${side}`);
         if (!input) continue;
 
-        const value = sides?.[side] ?? '';
+        const value = overrideSides?.[side] ?? '';
         input.value = uniform && value === '0' ? '' : value;
+        input.placeholder = sides?.[side] ?? '0';
+        input.dataset.inherited = String(!override);
         input.removeAttribute('aria-invalid');
       }
     }
+
+    breakpointSelect.value = breakpoint ?? '';
+    widthSelect.value = editor.getBlockWidth() ?? '';
   }
 
   function apply(kind: 'margin' | 'padding', changed?: BoxSpacingSide): void {
@@ -110,12 +151,12 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     const values = read(kind);
 
     if (Object.keys(values).length === 0) {
-      if (editor.setBoxSpacing(kind, null)) syncInputs();
+      if (editor.setBoxSpacing(kind, null, breakpoint)) syncInputs();
       return;
     }
 
     const shorthand = formatBoxSpacing(values);
-    const handled = shorthand ? editor.setBoxSpacing(kind, shorthand) : false;
+    const handled = shorthand ? editor.setBoxSpacing(kind, shorthand, breakpoint) : false;
 
     for (const { side } of SIDES) {
       const input = inputs.get(`${kind}.${side}`);
@@ -132,7 +173,7 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     if (active instanceof HTMLElement && element.contains(active)) active.focus();
   }
 
-  for (const kind of ['margin', 'padding'] as const) {
+  for (const kind of KINDS) {
     const section = document.createElement('fieldset');
     section.className = 'e2-spacing-panel__section';
 
@@ -202,7 +243,7 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
 
     const center = document.createElement('span');
     center.className = 'e2-spacing-panel__center';
-    center.textContent = kind === 'margin' ? 'margin' : 'padding';
+    center.textContent = kind;
     center.setAttribute('aria-hidden', 'true');
     center.style.gridArea = 'center';
     grid.append(center);
@@ -211,6 +252,32 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     element.append(section);
   }
 
+  const widthRow = document.createElement('label');
+  widthRow.className = 'e2-spacing-panel__width';
+  widthRow.append('Width');
+
+  const widthSelect = document.createElement('select');
+  widthSelect.className = 'e2-spacing-panel__width-select';
+  widthSelect.dataset.width = '';
+  for (const [value, label] of [
+    ['', 'Auto'],
+    ['narrow', 'Narrow'],
+    ['wide', 'Wide'],
+    ['full', 'Full'],
+  ] as const) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    widthSelect.append(option);
+  }
+  widthSelect.addEventListener('change', () => {
+    editor.setBlockWidth(widthSelect.value || null);
+    syncInputs();
+    widthSelect.focus();
+  });
+  widthRow.append(widthSelect);
+  element.append(widthRow);
+
   const footer = document.createElement('div');
   footer.className = 'e2-spacing-panel__footer';
 
@@ -218,10 +285,19 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   reset.type = 'button';
   reset.className = 'e2-button';
   reset.textContent = 'Reset';
-  reset.title = 'Remove margin and padding';
+  reset.title = 'Remove spacing';
   reset.addEventListener('click', () => {
-    editor.setBoxSpacing('margin', null);
-    editor.setBoxSpacing('padding', null);
+    if (breakpoint) {
+      editor.setBoxSpacing('margin', null, breakpoint);
+      editor.setBoxSpacing('padding', null, breakpoint);
+    } else {
+      for (const target of [null, ...BREAKPOINT_KEYS] as const) {
+        editor.setBoxSpacing('margin', null, target);
+        editor.setBoxSpacing('padding', null, target);
+      }
+      editor.setBlockWidth(null);
+    }
+
     syncInputs();
     reset.focus();
   });
@@ -264,6 +340,7 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     }
 
     anchor = target;
+    breakpoint = null;
     element.hidden = false;
     position(target);
     syncInputs();

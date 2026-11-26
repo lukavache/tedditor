@@ -69,6 +69,10 @@ are dropped on parse, and the editor emits a scoped stylesheet with one rule per
 <p data-e2-margin="8px 0 8px 0" data-e2-padding="4px 12px 4px 12px">Body</p>
 ```
 
+Breakpoint overrides append the key: `data-e2-margin-sm|md|lg|xl` and
+`data-e2-padding-sm|md|lg|xl`. A block may also carry `data-e2-width="full|narrow|wide|<length>"`,
+which the generated stylesheet renders as a capped, centered width.
+
 The generated `<style>` element carries the `cspNonce` / `csp-nonce` value when provided, so strict
 CSP setups do not need `unsafe-inline` for layout styles.
 

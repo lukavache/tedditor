@@ -1,5 +1,8 @@
 import {
   type AlignmentValue,
+  type BoxSpacingState,
+  type BreakpointKey,
+  type BreakpointMap,
   type CellAlign,
   type CellBorder,
   type CellVAlign,
@@ -293,7 +296,7 @@ export class Edit2Editor {
       },
     });
 
-    this.spacingStyles = new SpacingStyleSheet(this.root, config.cspNonce);
+    this.spacingStyles = new SpacingStyleSheet(this.root, config.breakpoints, config.cspNonce);
     this.spacingStyles.update(this.view.state.doc);
 
     this.toolbar?.update();
@@ -328,6 +331,11 @@ export class Edit2Editor {
 
   get isSourceMode(): boolean {
     return this.sourceEditor !== null;
+  }
+
+  /** Editor-width thresholds used by responsive spacing styles. */
+  get breakpoints(): BreakpointMap {
+    return this.options.breakpoints;
   }
 
   get isReadOnly(): boolean {
@@ -378,16 +386,32 @@ export class Edit2Editor {
   }
 
   /** Sets logical box margin or padding on the selected blocks, or `null` to reset. */
-  setBoxSpacing(kind: 'margin' | 'padding', value: string | null): boolean {
+  setBoxSpacing(
+    kind: 'margin' | 'padding',
+    value: string | null,
+    breakpoint: BreakpointKey | null = null,
+  ): boolean {
     const { state, view } = this;
-    const handled = commands.setBoxSpacing(kind, value)(state, view.dispatch, view);
+    const handled = commands.setBoxSpacing(kind, value, breakpoint)(state, view.dispatch, view);
     view.focus();
     return handled;
   }
 
   /** Returns the box margin and padding of the block at the cursor. */
-  getBoxSpacing() {
-    return commands.getBoxSpacing(this.view.state);
+  getBoxSpacing(breakpoint: BreakpointKey | null = null): BoxSpacingState {
+    return commands.getBoxSpacing(this.view.state, breakpoint);
+  }
+
+  /** Sets a named or custom maximum block width, or `null` to reset. */
+  setBlockWidth(width: string | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setBlockWidth(width)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  getBlockWidth(): string | null {
+    return commands.getBlockWidth(this.view.state);
   }
 
   /** Sets horizontal alignment on the selected blocks, or `null` to reset. */

@@ -20,6 +20,7 @@ const OBSERVED_ATTRIBUTES = [
   'table-context-menu',
   'image-loading',
   'csp-nonce',
+  'breakpoints',
   'name',
 ];
 
@@ -53,6 +54,19 @@ function parseImageLoading(value: string | null): Edit2Config['imageLoading'] {
   if (value === 'eager') return 'eager';
   if (value === 'lazy') return 'lazy';
   return undefined;
+}
+
+function parseBreakpoints(value: string | null): Edit2Config['breakpoints'] {
+  if (!value) return undefined;
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Edit2Config['breakpoints'])
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Content is empty when it has no text and no embedded media or rules. */
@@ -199,6 +213,7 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'table-context-menu':
       case 'image-loading':
       case 'csp-nonce':
+      case 'breakpoints':
         this.remount();
         break;
       default:
@@ -241,6 +256,7 @@ export class Edit2EditorElement extends HTMLElementBase {
         tableContextMenu: this.getAttribute('table-context-menu') !== 'false',
         imageLoading: parseImageLoading(this.getAttribute('image-loading')),
         cspNonce: this.getAttribute('csp-nonce') ?? undefined,
+        breakpoints: parseBreakpoints(this.getAttribute('breakpoints')),
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
         onSelection: (selection) => this.emit('edit2:selection', selection),

@@ -841,12 +841,13 @@ Playwright coverage.
 
 - [x] Spacing attributes and commands (margin/padding, logical sides, units).
 - [x] Box-model UI with linked sides, presets and reset.
-- [ ] Breakpoints config and per-breakpoint overrides.
-- [ ] Container-query stylesheet generation scoped per editor.
+- [x] Breakpoints config and per-breakpoint overrides.
+- [x] Container-query stylesheet generation scoped per editor.
 - [x] CSP-safe stylesheet mode with nonce.
-- [ ] Width, max-width and alignment controls.
-- [ ] RTL behavior verified.
-- [ ] Visual regression tests for spacing at multiple widths.
+- [x] Width, max-width and alignment controls.
+- [x] RTL behavior verified.
+- [x] Layout regression tests for spacing at multiple widths.
+- [ ] Screenshot baselines for visual regression in CI.
 
 **Quality**
 

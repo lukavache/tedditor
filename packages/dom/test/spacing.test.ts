@@ -145,6 +145,95 @@ describe('box spacing', () => {
     editor.destroy();
   });
 
+  it('uses logical properties only so RTL mirrors automatically', () => {
+    const editor = mount('<p data-e2-margin="8px 4px 2px 1px" data-e2-padding="3px">Body</p>');
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css).toContain('margin-inline-start');
+    expect(css).toContain('margin-inline-end');
+    expect(css).not.toContain('margin-left');
+    expect(css).not.toContain('margin-right');
+    expect(css).not.toContain('padding-left');
+    expect(css).not.toContain('padding-right');
+
+    editor.destroy();
+  });
+
+  it('emits container queries and a media fallback for breakpoint overrides', () => {
+    const editor = mount('<p data-e2-margin="4px" data-e2-margin-md="12px">Body</p>');
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css).toContain('[data-e2-margin-md="12px 12px 12px 12px"]');
+    expect(css).toContain('@container e2-content (min-width: 768px)');
+    expect(css).toContain('@supports not (container-type: inline-size)');
+    expect(css).toContain('@media (min-width: 768px)');
+
+    editor.destroy();
+  });
+
+  it('honours custom breakpoint thresholds', () => {
+    const editor = mount('<p data-e2-margin-sm="4px">Body</p>', { breakpoints: { sm: 480 } });
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css).toContain('@container e2-content (min-width: 480px)');
+
+    editor.destroy();
+  });
+
+  it('emits width rules for tokens and custom lengths', () => {
+    const editor = mount('<p data-e2-width="narrow">A</p><p data-e2-width="40rem">B</p>');
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css).toContain('[data-e2-width="narrow"] { width: 100%; max-width: 48rem;');
+    expect(css).toContain('[data-e2-width="40rem"] { width: 100%; max-width: 40rem;');
+    expect(css).toContain('margin-inline: auto');
+
+    editor.destroy();
+  });
+
+  it('updates breakpoint rules after a command', () => {
+    const editor = mount();
+    const style = spacingStyle(editor);
+
+    expect(editor.setBoxSpacing('margin', '16px', 'lg')).toBe(true);
+    expect(style.textContent).toContain('[data-e2-margin-lg="16px 16px 16px 16px"]');
+    expect(style.textContent).toContain('@container e2-content (min-width: 1024px)');
+
+    editor.destroy();
+  });
+
+  it('edits breakpoint spacing and width from the popover', () => {
+    const editor = mount();
+    editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
+
+    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    const breakpoint = panel?.querySelector<HTMLSelectElement>('[data-breakpoint]');
+    if (!breakpoint) throw new Error('missing breakpoint select');
+
+    breakpoint.value = 'md';
+    breakpoint.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const top = panel?.querySelector<HTMLInputElement>(
+      '[data-kind="margin"][data-side="blockStart"]',
+    );
+    if (!top) throw new Error('missing margin input');
+
+    top.value = '20px';
+    top.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(editor.getHTML()).toContain('data-e2-margin-md="20px 0 0 0"');
+    expect(spacingStyle(editor).textContent).toContain('[data-e2-margin-md="20px 0 0 0"]');
+
+    const width = panel?.querySelector<HTMLSelectElement>('[data-width]');
+    if (!width) throw new Error('missing width select');
+
+    width.value = 'narrow';
+    width.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-width="narrow"');
+
+    editor.destroy();
+  });
+
   it('resets margin and padding from the popover', () => {
     const editor = mount();
     editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
