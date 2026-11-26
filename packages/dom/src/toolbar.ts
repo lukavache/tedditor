@@ -1,6 +1,7 @@
 import { type AlignmentValue, COLOR_VALUES, type ColorValue, commands, schema } from '@edit2/core';
 import type { EditorState } from 'prosemirror-state';
 import type { Edit2Editor } from './editor';
+import { createTablePicker, type TablePickerHandle } from './table-picker';
 
 export type ToolbarCommand =
   | 'bold'
@@ -27,6 +28,13 @@ export type ToolbarCommand =
   | 'deleteRow'
   | 'deleteColumn'
   | 'mergeCells'
+  | 'splitCell'
+  | 'headerRow'
+  | 'headerColumn'
+  | 'distributeColumns'
+  | 'striped'
+  | 'bordered'
+  | 'compact'
   | 'deleteTable'
   | 'source'
   | 'undo'
@@ -85,6 +93,13 @@ export const toolbarPresets = {
     'deleteRow',
     'deleteColumn',
     'mergeCells',
+    'splitCell',
+    'headerRow',
+    'headerColumn',
+    'distributeColumns',
+    'striped',
+    'bordered',
+    'compact',
     'deleteTable',
     '|',
     'source',
@@ -98,6 +113,13 @@ const TABLE_COMMANDS = new Set<ToolbarCommand>([
   'deleteRow',
   'deleteColumn',
   'mergeCells',
+  'splitCell',
+  'headerRow',
+  'headerColumn',
+  'distributeColumns',
+  'striped',
+  'bordered',
+  'compact',
   'deleteTable',
 ]);
 
@@ -129,9 +151,16 @@ const BUTTONS: Record<ToolbarCommand, ButtonConfig> = {
   table: { label: '▦', title: 'Insert table' },
   addRow: { label: '+ Row', title: 'Add row below' },
   addColumn: { label: '+ Col', title: 'Add column right' },
-  deleteRow: { label: '− Row', title: 'Delete row' },
-  deleteColumn: { label: '− Col', title: 'Delete column' },
+  deleteRow: { label: '- Row', title: 'Delete row' },
+  deleteColumn: { label: '- Col', title: 'Delete column' },
   mergeCells: { label: 'Merge', title: 'Merge selected cells' },
+  splitCell: { label: 'Split', title: 'Split the merged cell' },
+  headerRow: { label: 'Header row', title: 'Toggle header row' },
+  headerColumn: { label: 'Header col', title: 'Toggle header column' },
+  distributeColumns: { label: 'Even cols', title: 'Distribute column widths evenly' },
+  striped: { label: 'Striped', title: 'Toggle striped rows' },
+  bordered: { label: 'Bordered', title: 'Toggle a stronger outer border' },
+  compact: { label: 'Compact', title: 'Toggle compact cell padding' },
   deleteTable: { label: 'Delete table', title: 'Delete table' },
   source: { label: 'HTML', title: 'HTML source' },
   undo: { label: '↶', title: 'Undo', shortcut: 'Mod+Z' },
@@ -180,6 +209,17 @@ function ancestorActive(state: EditorState, nodeName: string): boolean {
 
   for (let depth = $from.depth; depth > 0; depth -= 1) {
     if ($from.node(depth).type === schema.nodes[nodeName]) return true;
+  }
+
+  return false;
+}
+
+function tableFlagActive(state: EditorState, flag: string): boolean {
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (node.type.name === 'table') return Boolean(node.attrs[flag]);
   }
 
   return false;
@@ -247,6 +287,17 @@ export function isCommandActive(state: EditorState, command: ToolbarCommand): bo
     case 'deleteRow':
     case 'deleteColumn':
     case 'mergeCells':
+    case 'splitCell':
+    case 'headerRow':
+    case 'headerColumn':
+    case 'distributeColumns':
+      return false;
+    case 'striped':
+      return tableFlagActive(state, 'striped');
+    case 'bordered':
+      return tableFlagActive(state, 'bordered');
+    case 'compact':
+      return tableFlagActive(state, 'compact');
     case 'deleteTable':
     case 'clearFormatting':
     case 'source':
@@ -324,6 +375,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
   const buttons: Array<{ button: HTMLButtonElement; command: ToolbarCommand }> = [];
   const selects: Array<{ select: HTMLSelectElement; name: ToolbarSelectName }> = [];
   const entries: Array<{ element: HTMLElement; separator: boolean }> = [];
+  let tablePicker: TablePickerHandle | null = null;
 
   for (const item of items) {
     if (item === '|') {
@@ -378,6 +430,22 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     });
     button.addEventListener('click', () => {
       closeOverflow();
+
+      if (normalized === 'table') {
+        if (!tablePicker) {
+          tablePicker = createTablePicker({
+            root: editor.root,
+            onSelect: (rows, cols) => {
+              editor.insertTable({ rows, cols });
+            },
+          });
+          editor.root.append(tablePicker.element);
+        }
+
+        tablePicker.open(button);
+        return;
+      }
+
       editor.run(normalized);
     });
 
@@ -571,6 +639,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       observer?.disconnect();
       window.removeEventListener('resize', onWindowResize);
       document.removeEventListener('pointerdown', onDocumentPointerDown);
+      tablePicker?.destroy();
       element.remove();
     },
   };

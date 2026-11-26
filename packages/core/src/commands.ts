@@ -11,18 +11,27 @@ import {
   deleteColumn,
   deleteRow,
   deleteTable,
+  findTable,
   isInTable,
   mergeCells,
+  setCellAttr,
   splitCell,
+  TableMap,
+  toggleHeaderCell,
+  toggleHeaderColumn,
   toggleHeaderRow,
 } from 'prosemirror-tables';
 import {
   type AlignmentValue,
+  type CellAlign,
+  type CellVAlign,
   type ColorValue,
   type ImageAlignment,
   type ImageFloat,
   type ImageLoading,
   isAlignmentValue,
+  isCellAlign,
+  isCellVAlign,
   isColorValue,
   isImageAlignment,
   isImageFloat,
@@ -902,6 +911,114 @@ export const tableDelete: Command = deleteTable;
 export const tableMergeCells: Command = mergeCells;
 export const tableSplitCell: Command = splitCell;
 export const tableToggleHeaderRow: Command = toggleHeaderRow;
+export const tableToggleHeaderColumn: Command = toggleHeaderColumn;
+export const tableToggleHeaderCell: Command = toggleHeaderCell;
+
+/** Sets the horizontal alignment of every cell in the current selection. */
+export function setTableCellAlignment(value: CellAlign | null): Command {
+  if (value !== null && !isCellAlign(value)) return () => false;
+  return setCellAttr('horizontalAlign', value);
+}
+
+/** Sets the vertical alignment of every cell in the current selection. */
+export function setTableCellVerticalAlignment(value: CellVAlign | null): Command {
+  if (value !== null && !isCellVAlign(value)) return () => false;
+  return setCellAttr('verticalAlign', value);
+}
+
+/** Sets a named background color on every cell in the current selection. */
+export function setTableCellBackground(value: ColorValue | null): Command {
+  if (value !== null && !isColorValue(value)) return () => false;
+  return setCellAttr('background', value);
+}
+
+export interface TableStyleOptions {
+  bordered?: boolean;
+  striped?: boolean;
+  compact?: boolean;
+}
+
+export type TableStyleFlag = 'bordered' | 'striped' | 'compact';
+
+/** Applies the named table presentation flags to the table at the cursor. */
+export function setTableStyle(options: TableStyleOptions): Command {
+  return (state, dispatch) => {
+    const found = findTable(state.selection.$from);
+    if (!found) return false;
+
+    const patch: Record<string, boolean> = {};
+    if (typeof options.bordered === 'boolean') patch.bordered = options.bordered;
+    if (typeof options.striped === 'boolean') patch.striped = options.striped;
+    if (typeof options.compact === 'boolean') patch.compact = options.compact;
+    if (Object.keys(patch).length === 0) return false;
+
+    if (dispatch) {
+      dispatch(state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...patch }));
+    }
+
+    return true;
+  };
+}
+
+/** Flips one table presentation flag such as `striped`. */
+export function toggleTableStyle(flag: TableStyleFlag): Command {
+  return (state, dispatch) => {
+    const found = findTable(state.selection.$from);
+    if (!found) return false;
+
+    const next = !found.node.attrs[flag];
+    if (dispatch) {
+      dispatch(state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, [flag]: next }));
+    }
+
+    return true;
+  };
+}
+
+/** Gives every column the same width, preserving the table's total width. */
+export const tableDistributeColumns: Command = (state, dispatch) => {
+  const found = findTable(state.selection.$from);
+  if (!found) return false;
+
+  const table = found.node;
+  const map = TableMap.get(table);
+  if (map.width === 0) return false;
+
+  let total = 0;
+  for (let column = 0; column < map.width; column += 1) {
+    let widest = 0;
+
+    for (let row = 0; row < map.height; row += 1) {
+      const cell = table.nodeAt(map.map[row * map.width + column]);
+      const colwidth = cell?.attrs.colwidth;
+
+      if (Array.isArray(colwidth)) {
+        widest = Math.max(
+          widest,
+          colwidth.reduce((sum, width) => sum + width, 0),
+        );
+      }
+    }
+
+    total += widest;
+  }
+
+  const width = Math.max(24, Math.round((total || map.width * 120) / map.width));
+  const transaction = state.tr;
+
+  table.forEach((row, rowOffset) => {
+    row.forEach((cell, cellOffset) => {
+      const colspan = typeof cell.attrs.colspan === 'number' ? cell.attrs.colspan : 1;
+      transaction.setNodeMarkup(found.start + rowOffset + 1 + cellOffset, undefined, {
+        ...cell.attrs,
+        colwidth: Array.from({ length: colspan }, () => width),
+      });
+    });
+  });
+
+  if (dispatch) dispatch(transaction);
+  return true;
+};
 
 export { isInTable as isSelectionInTable };
 

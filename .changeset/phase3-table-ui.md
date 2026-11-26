@@ -1,0 +1,24 @@
+---
+
+"@edit2/core": minor
+"@edit2/dom": minor
+"edit2": minor
+---
+
+Add the table editing UI and cell styling.
+
+The toolbar's insert-table button now opens a hover-to-size grid picker. A floating table toolbar
+appears while the cursor is inside a table and exposes row/column insertion and deletion, merge and
+split, header row toggling, even column widths, cell alignment (horizontal and vertical), named cell
+backgrounds and table deletion. Configure it with `tableToolbar: false` or `table-toolbar="false"`.
+
+New schema attributes: cells accept `data-e2-cell-align`, `data-e2-cell-valign` and
+`data-e2-cell-bg`; tables accept `data-e2-bordered`, `data-e2-striped` and `data-e2-compact`.
+New commands: `setTableCellAlignment`, `setTableCellVerticalAlignment`, `setTableCellBackground`,
+`setTableStyle`, `toggleTableStyle`, `tableDistributeColumns`, `tableToggleHeaderColumn` and
+`tableToggleHeaderCell`. The editor exposes matching `setTableCellAlignment`,
+`setTableCellVerticalAlignment`, `setTableCellBackground`, `setTableStyle`, `toggleTableStyle` and
+`distributeTableColumns` methods, plus the existing `insertTable`.
+
+Excel and Google Sheets clipboard tables are covered by fixture tests, including Sheets' HTML
+origin wrapper and multi-line cells.

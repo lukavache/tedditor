@@ -889,6 +889,51 @@
     color: var(--e2-color-red);
   }
 
+  .e2-table-toolbar {
+    position: absolute;
+    z-index: 24;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2-space-2);
+    max-width: calc(100% - 8px);
+    padding: var(--e2-space-1);
+    background: var(--e2-color-bg);
+    border: 1px solid var(--e2-color-border);
+    border-radius: var(--e2-radius-sm);
+    box-shadow: 0 12px 28px rgb(15 23 42 / 18%);
+  }
+
+  .e2-table-toolbar[hidden] {
+    display: none;
+  }
+
+  .e2-table-toolbar__group {
+    display: flex;
+    gap: 2px;
+  }
+
+  .e2-table-toolbar__button {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 var(--e2-space-1);
+    font-size: 0.75rem;
+  }
+
+  .e2-table-toolbar__button[aria-pressed="true"] {
+    color: var(--e2-color-primary);
+    background: var(--e2-color-primary-soft);
+  }
+
+  .e2-table-toolbar__button--danger {
+    color: var(--e2-color-red);
+  }
+
+  .e2-table-toolbar__select {
+    height: 1.75rem;
+    font-size: 0.75rem;
+  }
+
   .e2-image-dialog {
     inset-block-start: 3.25rem;
   }
@@ -927,6 +972,71 @@
     font-weight: 700;
     text-align: start;
     background: var(--e2-color-surface);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-align="left"] {
+    text-align: left;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-align="center"] {
+    text-align: center;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-align="right"] {
+    text-align: right;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-valign="top"] {
+    vertical-align: top;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-valign="middle"] {
+    vertical-align: middle;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-valign="bottom"] {
+    vertical-align: bottom;
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="red"] {
+    background: var(--e2-highlight-red);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="orange"] {
+    background: var(--e2-highlight-orange);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="yellow"] {
+    background: var(--e2-highlight-yellow);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="green"] {
+    background: var(--e2-highlight-green);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="blue"] {
+    background: var(--e2-highlight-blue);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="purple"] {
+    background: var(--e2-highlight-purple);
+  }
+
+  .e2-content .e2-prosemirror [data-e2-cell-bg="gray"] {
+    background: var(--e2-highlight-gray);
+  }
+
+  .e2-content .e2-prosemirror table[data-e2-bordered="true"] {
+    border: 2px solid var(--e2-color-border);
+  }
+
+  .e2-content .e2-prosemirror table[data-e2-compact="true"] th,
+  .e2-content .e2-prosemirror table[data-e2-compact="true"] td {
+    padding: var(--e2-space-1) var(--e2-space-2);
+  }
+
+  .e2-content .e2-prosemirror table[data-e2-striped="true"] tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--e2-color-surface) 72%, transparent);
   }
 
   .e2-content .e2-prosemirror th > p,
@@ -970,6 +1080,47 @@
 
   .e2-content .e2-prosemirror ::selection {
     background: var(--e2-color-primary-soft);
+  }
+
+  .e2-table-picker {
+    position: absolute;
+    z-index: 35;
+    padding: var(--e2-space-2);
+    background: var(--e2-color-bg);
+    border: 1px solid var(--e2-color-border);
+    border-radius: var(--e2-radius-sm);
+    box-shadow: var(--e2-shadow-md, 0 10px 30px rgb(15 23 42 / 18%));
+  }
+
+  .e2-table-picker[hidden] {
+    display: none;
+  }
+
+  .e2-table-picker__label {
+    margin: 0 0 var(--e2-space-2);
+    color: var(--e2-color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .e2-table-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1.25rem);
+    gap: 2px;
+  }
+
+  .e2-table-picker__cell {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    background: var(--e2-color-surface);
+    border: 1px solid var(--e2-color-border);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .e2-table-picker__cell--active {
+    background: var(--e2-color-primary-soft);
+    border-color: var(--e2-color-primary);
   }
 }
 

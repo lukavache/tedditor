@@ -86,6 +86,94 @@ describe('tables', () => {
     expect(removed.changed).toBe(true);
     expect(serializeHtml(removed.state.doc)).not.toContain('<table');
   });
+
+  it('round-trips cell alignment, vertical alignment and background', () => {
+    const html =
+      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-valign="middle" data-e2-cell-bg="blue"><p>A</p></td></tr></tbody></table>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('drops unknown cell attribute values while parsing', () => {
+    const html =
+      '<table><tbody><tr><td data-e2-cell-align="justify" data-e2-cell-bg="neon"><p>A</p></td></tr></tbody></table>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(
+      '<table><tbody><tr><td><p>A</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('sets horizontal and vertical alignment on the current cell', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+    const aligned = applyCommand(inserted.state, commands.setTableCellAlignment('center'));
+
+    expect(aligned.changed).toBe(true);
+    expect(serializeHtml(aligned.state.doc)).toContain('data-e2-cell-align="center"');
+
+    const middle = applyCommand(aligned.state, commands.setTableCellVerticalAlignment('middle'));
+
+    expect(serializeHtml(middle.state.doc)).toContain('data-e2-cell-valign="middle"');
+  });
+
+  it('clears cell attributes when passed null', () => {
+    const initial = createEditorState(
+      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-bg="blue"><p>A</p></td></tr></tbody></table>',
+    );
+    const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 4)));
+    const result = applyCommand(selected, commands.setTableCellAlignment(null));
+    const cleared = applyCommand(result.state, commands.setTableCellBackground(null));
+    const html = serializeHtml(cleared.state.doc);
+
+    expect(html).not.toContain('data-e2-cell-align');
+    expect(html).not.toContain('data-e2-cell-bg');
+  });
+
+  it('rejects invalid cell attribute values', () => {
+    const initial = createEditorState('<p>Intro</p>');
+
+    expect(commands.setTableCellAlignment('justify' as never)(initial)).toBe(false);
+    expect(commands.setTableCellVerticalAlignment('baseline' as never)(initial)).toBe(false);
+    expect(commands.setTableCellBackground('neon' as never)(initial)).toBe(false);
+  });
+
+  it('toggles table presentation flags', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+
+    const striped = applyCommand(inserted.state, commands.toggleTableStyle('striped'));
+    expect(serializeHtml(striped.state.doc)).toContain('data-e2-striped="true"');
+
+    const unstriped = applyCommand(striped.state, commands.toggleTableStyle('striped'));
+    expect(serializeHtml(unstriped.state.doc)).not.toContain('data-e2-striped');
+
+    const compact = applyCommand(inserted.state, commands.setTableStyle({ compact: true }));
+    expect(serializeHtml(compact.state.doc)).toContain('data-e2-compact="true"');
+  });
+
+  it('round-trips table presentation flags', () => {
+    const html =
+      '<table data-e2-bordered="true" data-e2-striped="true" data-e2-compact="true"><tbody><tr><td><p>A</p></td></tr></tbody></table>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('rejects an empty table style patch', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
+
+    expect(commands.setTableStyle({})(inserted.state)).toBe(false);
+  });
+
+  it('distributes column widths evenly', () => {
+    const initial = createEditorState('<p>Intro</p>');
+    const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 3 }));
+    const even = applyCommand(inserted.state, commands.tableDistributeColumns);
+    const html = serializeHtml(even.state.doc);
+
+    expect(even.changed).toBe(true);
+    expect(html.match(/data-colwidth="120"/g)).toHaveLength(6);
+  });
 });
 
 describe('block spacing', () => {

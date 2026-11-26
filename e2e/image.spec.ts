@@ -7,7 +7,7 @@ const PNG = Buffer.from(
 
 async function uploadImage(page: Page): Promise<void> {
   const editor = page.locator('.e2-prosemirror');
-  await editor.click();
+  await editor.locator('p').first().click();
 
   const chooserPromise = page.waitForEvent('filechooser');
   await page.locator('.e2-toolbar-row button[data-command="image"]').click();

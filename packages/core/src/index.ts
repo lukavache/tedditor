@@ -4,6 +4,8 @@ export type {
   InsertTableOptions,
   LinkAttrs,
   LinkOptions,
+  TableStyleFlag,
+  TableStyleOptions,
 } from './commands';
 export * as commands from './commands';
 export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
@@ -26,6 +28,13 @@ export {
   ALIGNMENT_ATTR,
   ALIGNMENT_VALUES,
   type AlignmentValue,
+  CELL_ALIGN_ATTR,
+  CELL_ALIGN_VALUES,
+  CELL_BG_ATTR,
+  CELL_VALIGN_ATTR,
+  CELL_VALIGN_VALUES,
+  type CellAlign,
+  type CellVAlign,
   COLOR_ATTR,
   COLOR_VALUES,
   type ColorValue,
@@ -38,6 +47,8 @@ export {
   type ImageFloat,
   type ImageLoading,
   isAlignmentValue,
+  isCellAlign,
+  isCellVAlign,
   isColorValue,
   isImageAlignment,
   isImageFloat,

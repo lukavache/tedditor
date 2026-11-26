@@ -24,6 +24,28 @@ test('inserts a table and reveals the table tools', async ({ page }) => {
   await expect(addRow).toBeVisible();
 });
 
+test('inserts a table from the grid picker and edits it with the floating toolbar', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  await page.locator('.e2-prosemirror').click();
+  await page.locator('.e2-toolbar-row button[data-command="table"]').click();
+  await expect(page.locator('.e2-table-picker')).toBeVisible();
+
+  await page.locator('.e2-table-picker__cell[data-row="2"][data-column="3"]').click();
+
+  const table = page.locator('.e2-prosemirror table').last();
+  await expect(table.locator('tr')).toHaveCount(2);
+  await expect(page.locator('.e2-table-toolbar')).toBeVisible();
+
+  await page.locator('.e2-table-toolbar [data-table-command="addRowAfter"]').click();
+  await expect(table.locator('tr')).toHaveCount(3);
+
+  await page.locator('.e2-table-toolbar [data-cell-align="center"]').click();
+  await expect(page.locator('#output')).toContainText('data-e2-cell-align="center"');
+});
+
 test('applies a spacing token from the host UI', async ({ page }) => {
   await page.goto('/');
 

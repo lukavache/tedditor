@@ -107,6 +107,25 @@ export function isColorValue(value: unknown): value is ColorValue {
 export const COLOR_ATTR = 'data-e2-color';
 export const HIGHLIGHT_ATTR = 'data-e2-highlight';
 
+/** Horizontal and vertical alignment supported on table cells. */
+export const CELL_ALIGN_VALUES = ['left', 'center', 'right'] as const;
+export const CELL_VALIGN_VALUES = ['top', 'middle', 'bottom'] as const;
+
+export type CellAlign = (typeof CELL_ALIGN_VALUES)[number];
+export type CellVAlign = (typeof CELL_VALIGN_VALUES)[number];
+
+export function isCellAlign(value: unknown): value is CellAlign {
+  return typeof value === 'string' && (CELL_ALIGN_VALUES as readonly string[]).includes(value);
+}
+
+export function isCellVAlign(value: unknown): value is CellVAlign {
+  return typeof value === 'string' && (CELL_VALIGN_VALUES as readonly string[]).includes(value);
+}
+
+export const CELL_ALIGN_ATTR = 'data-e2-cell-align';
+export const CELL_VALIGN_ATTR = 'data-e2-cell-valign';
+export const CELL_BG_ATTR = 'data-e2-cell-bg';
+
 const spacingAttr = {
   default: null,
   validate: (value: unknown) => {
@@ -324,8 +343,70 @@ const baseNodes: Record<string, NodeSpec> = {
 const tableNodeSpecs = tableNodes({
   tableGroup: 'block',
   cellContent: 'block+',
-  cellAttributes: {},
+  cellAttributes: {
+    horizontalAlign: {
+      default: null,
+      getFromDOM: (dom) =>
+        isCellAlign(dom.getAttribute(CELL_ALIGN_ATTR))
+          ? (dom.getAttribute(CELL_ALIGN_ATTR) as CellAlign)
+          : null,
+      setDOMAttr: (value, attrs) => {
+        if (isCellAlign(value)) attrs[CELL_ALIGN_ATTR] = value;
+      },
+    },
+    verticalAlign: {
+      default: null,
+      getFromDOM: (dom) =>
+        isCellVAlign(dom.getAttribute(CELL_VALIGN_ATTR))
+          ? (dom.getAttribute(CELL_VALIGN_ATTR) as CellVAlign)
+          : null,
+      setDOMAttr: (value, attrs) => {
+        if (isCellVAlign(value)) attrs[CELL_VALIGN_ATTR] = value;
+      },
+    },
+    background: {
+      default: null,
+      getFromDOM: (dom) =>
+        isColorValue(dom.getAttribute(CELL_BG_ATTR))
+          ? (dom.getAttribute(CELL_BG_ATTR) as ColorValue)
+          : null,
+      setDOMAttr: (value, attrs) => {
+        if (isColorValue(value)) attrs[CELL_BG_ATTR] = value;
+      },
+    },
+  },
 });
+
+tableNodeSpecs.table = {
+  ...tableNodeSpecs.table,
+  attrs: {
+    bordered: { default: false },
+    striped: { default: false },
+    compact: { default: false },
+  },
+  parseDOM: [
+    {
+      tag: 'table',
+      getAttrs: (dom) => {
+        if (typeof dom === 'string') return false;
+
+        return {
+          bordered: dom.getAttribute('data-e2-bordered') === 'true',
+          striped: dom.getAttribute('data-e2-striped') === 'true',
+          compact: dom.getAttribute('data-e2-compact') === 'true',
+        };
+      },
+    },
+  ],
+  toDOM: (node) => {
+    const attrs: Record<string, string> = {};
+    if (node.attrs.bordered) attrs['data-e2-bordered'] = 'true';
+    if (node.attrs.striped) attrs['data-e2-striped'] = 'true';
+    if (node.attrs.compact) attrs['data-e2-compact'] = 'true';
+
+    return ['table', attrs, ['tbody', 0]];
+  },
+};
 
 const taskNodes: Record<string, NodeSpec> = {
   task_list: {

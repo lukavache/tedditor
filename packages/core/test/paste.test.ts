@@ -76,6 +76,55 @@ describe('paste fixtures', () => {
     expect(parseClipboard(html)).toBe(html);
   });
 
+  it('normalizes Excel table cells into paragraphs', () => {
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office">
+        <body>
+          <table border="0" cellpadding="0" cellspacing="0" width="160"
+            style="border-collapse:collapse;table-layout:fixed;width:120pt">
+            <col width="80" span="2" style="width:60pt" />
+            <tr height="20" style="height:15.0pt">
+              <td height="20" class="xl65" width="80" style="height:15.0pt;width:60pt">Name</td>
+              <td class="xl65" width="80" style="width:60pt">Age</td>
+            </tr>
+            <tr height="20">
+              <td height="20" class="xl65">Ada</td>
+              <td class="xl65" align="right">36</td>
+            </tr>
+          </table>
+        </body>
+      </html>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td><p>Name</p></td><td><p>Age</p></td></tr><tr><td><p>Ada</p></td><td><p>36</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('unwraps the Google Sheets HTML origin element', () => {
+    const html = `
+      <google-sheets-html-origin>
+        <style type="text/css"><!--td {border: 1px solid #ccc;} br {mso-data-placement:same-cell;}--></style>
+        <table xmlns="http://www.w3.org/1999/xhtml" cellspacing="0" cellpadding="0" dir="ltr" border="1"
+          style="table-layout:fixed;font-size:10pt;font-family:Arial;width:0px">
+          <colgroup><col width="100" /><col width="100" /></colgroup>
+          <tbody>
+            <tr style="height:21px">
+              <td data-sheets-value='{"1":2,"2":"Name"}' style="padding:2px 3px">Name</td>
+              <td data-sheets-value='{"1":2,"2":"Notes"}' style="padding:2px 3px">Notes</td>
+            </tr>
+            <tr style="height:21px">
+              <td data-sheets-value='{"1":2,"2":"Ada"}' style="padding:2px 3px">Ada</td>
+              <td style="padding:2px 3px">First line<br />Second line</td>
+            </tr>
+          </tbody>
+        </table>
+      </google-sheets-html-origin>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td><p>Name</p></td><td><p>Notes</p></td></tr><tr><td><p>Ada</p></td><td><p>First line<br>Second line</p></td></tr></tbody></table>',
+    );
+  });
+
   it('keeps Edit2 block and task attributes from stored HTML', () => {
     const html =
       '<p data-e2-spacing="lg" data-e2-align="center">Centered</p><ul data-e2-task-list="true"><li data-e2-checked="true"><p>Done</p></li></ul>';

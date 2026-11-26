@@ -210,6 +210,34 @@ Captions wrap the image in `<figure>` with an editable `<figcaption>`. Use the t
 `editor.setImageCaption()`, `editor.toggleImageCaption()` and `editor.getImageCaption()`. Removing a
 caption keeps its text as a paragraph after the image.
 
+## Tables
+
+The toolbar's table button opens a grid picker: hover to choose the size and click to insert. Tables
+are regular ProseMirror tables built with `prosemirror-tables`, so Tab/Shift+Tab move between cells
+and column borders can be dragged.
+
+While the cursor is inside a table, a floating table toolbar appears above it with row and column
+insertion/deletion, merge and split, header-row toggling, even column widths, cell alignment,
+vertical alignment, named cell backgrounds and table deletion. Turn it off with
+`tableToolbar: false` or `table-toolbar="false"`.
+
+```ts
+editor.insertTable({ rows: 3, cols: 3, withHeaderRow: true });
+
+editor.setTableCellAlignment('center');
+editor.setTableCellVerticalAlignment('middle');
+editor.setTableCellBackground('blue');
+editor.setTableStyle({ striped: true });
+editor.toggleTableStyle('bordered');
+editor.distributeTableColumns();
+```
+
+The same operations exist as `commands.*` functions in `@edit2/core`. Cell alignment, vertical
+alignment and background are stored as `data-e2-cell-align`, `data-e2-cell-valign` and
+`data-e2-cell-bg`; table presets use `data-e2-bordered`, `data-e2-striped` and `data-e2-compact`.
+Excel and Google Sheets tables paste as native tables, including Sheets' HTML origin wrapper and
+multi-line cells.
+
 ## Scripts
 
 ```bash

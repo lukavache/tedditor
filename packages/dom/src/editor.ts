@@ -1,5 +1,7 @@
 import {
   type AlignmentValue,
+  type CellAlign,
+  type CellVAlign,
   type ColorValue,
   commands,
   createEditorState,
@@ -22,6 +24,8 @@ import {
   type SelectionInfo,
   type SpacingValue,
   serializeHtml,
+  type TableStyleFlag,
+  type TableStyleOptions,
   type Unsubscribe,
 } from '@edit2/core';
 import {
@@ -55,6 +59,7 @@ import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
+import { createTableToolbarPlugin } from './table-toolbar';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
 
@@ -193,6 +198,15 @@ export class Edit2Editor {
           onLink: (target) => this.openImageLink(target),
           onReplace: (target) => void this.replaceImageAt(target.pos),
           onDelete: (target) => this.removeImageAt(target.pos),
+        }),
+      );
+    }
+
+    if (config.tableToolbar !== false) {
+      plugins.push(
+        createTableToolbarPlugin({
+          root: this.root,
+          isEnabled: () => !this.readOnly && !this.isSourceMode,
         }),
       );
     }
@@ -699,6 +713,43 @@ export class Edit2Editor {
     const { state, view } = this;
     const handled = commands.insertTable(options)(state, view.dispatch, view);
     view.focus();
+    return handled;
+  }
+
+  /** Sets horizontal alignment on the selected cells. */
+  setTableCellAlignment(alignment: CellAlign | null): boolean {
+    return this.runTableCommand(commands.setTableCellAlignment(alignment));
+  }
+
+  /** Sets vertical alignment on the selected cells. */
+  setTableCellVerticalAlignment(alignment: CellVAlign | null): boolean {
+    return this.runTableCommand(commands.setTableCellVerticalAlignment(alignment));
+  }
+
+  /** Sets a named background color on the selected cells. */
+  setTableCellBackground(color: ColorValue | null): boolean {
+    return this.runTableCommand(commands.setTableCellBackground(color));
+  }
+
+  /** Applies table presentation flags such as striped rows or compact padding. */
+  setTableStyle(options: TableStyleOptions): boolean {
+    return this.runTableCommand(commands.setTableStyle(options));
+  }
+
+  /** Flips one table presentation flag. */
+  toggleTableStyle(flag: TableStyleFlag): boolean {
+    return this.runTableCommand(commands.toggleTableStyle(flag));
+  }
+
+  /** Makes every column the same width. */
+  distributeTableColumns(): boolean {
+    return this.runTableCommand(commands.tableDistributeColumns);
+  }
+
+  private runTableCommand(command: Command): boolean {
+    const { state, view } = this;
+    const handled = command(state, view.dispatch, view);
+    if (handled) view.focus();
     return handled;
   }
 
@@ -1443,6 +1494,20 @@ export class Edit2Editor {
         return commands.tableDeleteColumn(state, dispatch, view);
       case 'mergeCells':
         return commands.tableMergeCells(state, dispatch, view);
+      case 'splitCell':
+        return commands.tableSplitCell(state, dispatch, view);
+      case 'headerRow':
+        return commands.tableToggleHeaderRow(state, dispatch, view);
+      case 'headerColumn':
+        return commands.tableToggleHeaderColumn(state, dispatch, view);
+      case 'distributeColumns':
+        return commands.tableDistributeColumns(state, dispatch, view);
+      case 'striped':
+        return commands.toggleTableStyle('striped')(state, dispatch, view);
+      case 'bordered':
+        return commands.toggleTableStyle('bordered')(state, dispatch, view);
+      case 'compact':
+        return commands.toggleTableStyle('compact')(state, dispatch, view);
       case 'deleteTable':
         return commands.tableDelete(state, dispatch, view);
       case 'source':

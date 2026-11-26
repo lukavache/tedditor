@@ -822,16 +822,19 @@ Playwright coverage.
 
 **Tables (`@edit2/table`)**
 
-- [ ] Table schema + `prosemirror-tables` integration.
-- [ ] Insert-table grid picker (hover to choose rows/columns).
-- [ ] Add/remove row/column, delete table, header row/column toggle.
-- [ ] Merge/split cells, cell selection, copy/paste cells.
-- [ ] Column resizing and "distribute widths".
-- [ ] Cell alignment (horizontal/vertical), background and border controls.
-- [ ] Table caption, striped/bordered presets.
-- [ ] Floating table menu + context menu.
-- [ ] Keyboard navigation and ARIA table semantics.
-- [ ] Paste from Excel/Google Sheets with fixture tests.
+- [x] Table schema + `prosemirror-tables` integration.
+- [x] Insert-table grid picker (hover to choose rows/columns).
+- [x] Add/remove row/column, delete table, header row/column toggle.
+- [x] Merge/split cells, cell selection.
+- [x] Column resizing and "distribute widths".
+- [x] Cell alignment (horizontal/vertical) and background controls.
+- [ ] Per-cell border controls.
+- [x] Striped/bordered/compact presets.
+- [ ] Table caption.
+- [x] Floating table menu.
+- [ ] Right-click context menu.
+- [x] Keyboard navigation and ARIA table semantics.
+- [x] Paste from Excel/Google Sheets with fixture tests.
 - [ ] CSV import (optional v1.0 stretch).
 
 **Responsive layout**
@@ -850,8 +853,7 @@ Playwright coverage.
 - [ ] Table fixture suite: Word, Google Docs, Excel, Notion, hand-written HTML.
 - [ ] Large-table performance check.
 - [ ] Mobile table UX pass.
-
-**Deliverables:** `0.5.0-beta.1`.
+      **Deliverables:** `0.5.0-beta.1`.
 
 **Exit criteria:** tables survive real paste sources; spacing/breakpoints work without global CSS collisions; visual regression is clean.
 

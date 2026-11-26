@@ -36,6 +36,20 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 Tables keep `colspan`, `rowspan` and `data-colwidth` on cells. Header cells are `<th>`, body cells
 are `<td>`.
 
+Tables and cells carry presentation attributes:
+
+| Attribute             | Values                                                       | Applies to     |
+| --------------------- | ------------------------------------------------------------ | -------------- |
+| `data-e2-bordered`    | `true`                                                       | `<table>`      |
+| `data-e2-striped`     | `true`                                                       | `<table>`      |
+| `data-e2-compact`     | `true`                                                       | `<table>`      |
+| `data-e2-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
+| `data-e2-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
+| `data-e2-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+
+Absent attributes mean the default presentation. Unknown values are dropped on parse. The
+stylesheet owns all visual output; no inline `style` is emitted.
+
 Paragraphs and headings may carry `data-e2-spacing="none|xs|sm|md|lg|xl"`. The attribute is the
 storage format for the spacing token; the visual scale comes from the stylesheet and its container
 queries, not from inline CSS.

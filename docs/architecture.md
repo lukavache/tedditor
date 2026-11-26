@@ -79,7 +79,11 @@ toolbar click ──► command ──► transaction ──► new state
   bundle. `@edit2/dom` owns the toggle and applies source text through the normal parse/sanitize
   path.
 - Table structure comes from `prosemirror-tables`; cells contain block nodes so block spacing and
-  future blocks work inside tables.
+  future blocks work inside tables. The DOM layer adds a hover-to-size insert picker and a floating
+  table toolbar for row/column edits, merge/split, header toggles, width distribution, cell
+  alignment/backgrounds and table presets. Cell and table presentation are attribute-only
+  (`data-e2-cell-*`, `data-e2-bordered|striped|compact`), so the stylesheet remains the single
+  source of visual truth.
 - Block spacing is an attribute plus CSS custom properties. The generated-stylesheet model in
   ADR-0004 remains the plan for arbitrary values and per-breakpoint overrides.
 - `<edit2-editor>` is the integration surface for frameworks: it owns mounting, form association
