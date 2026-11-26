@@ -191,6 +191,19 @@ describe('box spacing', () => {
     editor.destroy();
   });
 
+  it('emits width rules after spacing and breakpoint rules so centering wins', () => {
+    const editor = mount(
+      '<p data-e2-margin="4px" data-e2-margin-md="8px" data-e2-width="narrow">A</p>',
+    );
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css.indexOf('[data-e2-width="narrow"]')).toBeGreaterThan(
+      css.indexOf('[data-e2-margin-md="8px 8px 8px 8px"]'),
+    );
+
+    editor.destroy();
+  });
+
   it('updates breakpoint rules after a command', () => {
     const editor = mount();
     const style = spacingStyle(editor);

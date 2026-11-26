@@ -158,6 +158,19 @@ test('applies breakpoint spacing as the editor container resizes', async ({ page
   await expect(paragraph).toHaveCSS('margin-block-start', '24px');
   await expect(paragraph).toHaveCSS('max-width', '768px');
 
+  // The breakpoint margin rule must not reset the auto inline margins that center a capped block.
+  const box = await paragraph.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      width: Number.parseFloat(style.width),
+      start: Number.parseFloat(style.marginInlineStart),
+      end: Number.parseFloat(style.marginInlineEnd),
+    };
+  });
+  expect(box.width).toBe(768);
+  expect(box.start).toBeGreaterThan(0);
+  expect(Math.abs(box.start - box.end)).toBeLessThanOrEqual(1);
+
   await page.setViewportSize({ width: 640, height: 800 });
   await expect(paragraph).toHaveCSS('margin-block-start', '8px');
 });

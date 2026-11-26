@@ -42,6 +42,23 @@ $env:PW_CHANNEL = "chrome"; pnpm test:e2e   # PowerShell
 PW_CHANNEL=msedge pnpm test:e2e             # bash
 ```
 
+## Visual regression tests
+
+Layout-sensitive screenshots live in `e2e/visual.spec.ts` and are compared only when
+`PW_VISUAL=1` is set, because pixel baselines are platform specific. The committed files are
+`*-linux.png` (generated inside the Playwright image used by CI) and `*-win32.png` (generated on
+Windows).
+
+```bash
+pnpm test:visual          # compare against this platform's baselines
+pnpm test:visual:update   # refresh this platform's baselines
+pnpm visual:baselines     # refresh the Linux baselines in Docker
+```
+
+Commit the regenerated PNGs with the change that caused them. Typography, spacing and theme
+changes almost always require fresh baselines. `pnpm visual:baselines` archives `HEAD`, so commit
+your source changes before running it.
+
 ## Commit sign-off
 
 Every commit must be signed off:

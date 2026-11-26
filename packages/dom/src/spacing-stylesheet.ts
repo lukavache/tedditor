@@ -169,10 +169,12 @@ export class SpacingStyleSheet {
     this.style.textContent = [
       rules(this.scope, MARGIN_ATTR, 'margin', margins),
       rules(this.scope, PADDING_ATTR, 'padding', paddings),
-      widthRules(this.scope, widths),
       ...BREAKPOINT_KEYS.map((key) =>
         breakpointCss(this.scope, key, overrides.get(key)!, this.breakpoints),
       ),
+      // Width rules come last: `margin-inline: auto` must win over any spacing rule that resets
+      // inline margins, including breakpoint overrides, so capped blocks stay centered.
+      widthRules(this.scope, widths),
     ]
       .filter(Boolean)
       .join('\n');

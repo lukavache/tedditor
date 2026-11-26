@@ -241,18 +241,20 @@ export function ArticleBody() {
 
 ## Scripts
 
-| Command               | Description                               |
-| --------------------- | ----------------------------------------- |
-| `pnpm dev`            | Start the playground                      |
-| `pnpm check`          | Run every check below, in order           |
-| `pnpm build`          | Build all packages                        |
-| `pnpm test`           | Run unit tests                            |
-| `pnpm test:e2e`       | Run Playwright tests                      |
-| `pnpm typecheck`      | Type-check all packages                   |
-| `pnpm check:packages` | `publint` + `attw` for published packages |
-| `pnpm size`           | Check bundle budgets with `size-limit`    |
-| `pnpm lint`           | Lint and format-check with Biome          |
-| `pnpm format`         | Format with Biome                         |
+| Command                 | Description                                  |
+| ----------------------- | -------------------------------------------- |
+| `pnpm dev`              | Start the playground                         |
+| `pnpm check`            | Run every check below, in order              |
+| `pnpm build`            | Build all packages                           |
+| `pnpm test`             | Run unit tests                               |
+| `pnpm test:e2e`         | Run Playwright tests                         |
+| `pnpm test:visual`      | Compare layout screenshots                   |
+| `pnpm visual:baselines` | Refresh Linux screenshot baselines in Docker |
+| `pnpm typecheck`        | Type-check all packages                      |
+| `pnpm check:packages`   | `publint` + `attw` for published packages    |
+| `pnpm size`             | Check bundle budgets with `size-limit`       |
+| `pnpm lint`             | Lint and format-check with Biome             |
+| `pnpm format`           | Format with Biome                            |
 
 ## Repository layout
 

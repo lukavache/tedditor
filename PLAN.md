@@ -847,7 +847,7 @@ Playwright coverage.
 - [x] Width, max-width and alignment controls.
 - [x] RTL behavior verified.
 - [x] Layout regression tests for spacing at multiple widths.
-- [ ] Screenshot baselines for visual regression in CI.
+- [x] Screenshot baselines for visual regression in CI.
 
 **Quality**
 

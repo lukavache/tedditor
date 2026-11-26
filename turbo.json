@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["PW_CHANNEL"],
+  "globalPassThroughEnv": ["PW_CHANNEL", "PW_VISUAL", "PLAYWRIGHT_IMAGE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
