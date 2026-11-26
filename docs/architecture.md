@@ -81,7 +81,8 @@ toolbar click ──► command ──► transaction ──► new state
 - Table structure comes from `prosemirror-tables`; cells contain block nodes so block spacing and
   future blocks work inside tables. The DOM layer adds a hover-to-size insert picker and a floating
   table toolbar for row/column edits, merge/split, header toggles, width distribution, cell
-  alignment/backgrounds and table presets. Cell and table presentation are attribute-only
+  alignment/backgrounds and table presets. Right-clicking a cell opens the same structural actions in
+  a compact context menu. Cell and table presentation are attribute-only
   (`data-e2-cell-*`, `data-e2-bordered|striped|compact`), so the stylesheet remains the single
   source of visual truth.
 - Block spacing is an attribute plus CSS custom properties. The generated-stylesheet model in

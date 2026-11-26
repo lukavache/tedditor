@@ -102,7 +102,7 @@ describe('table toolbar', () => {
     editor.destroy();
   });
 
-  it('applies cell alignment and background from the floating toolbar', () => {
+  it('applies cell alignment, background and border from the floating toolbar', () => {
     const editor = mount();
     editor.insertTable({ rows: 2, cols: 2 });
 
@@ -120,6 +120,16 @@ describe('table toolbar', () => {
       background.dispatchEvent(new Event('change', { bubbles: true }));
     }
     expect(editor.getHTML()).toContain('data-e2-cell-bg="blue"');
+
+    const border = editor.root.querySelector<HTMLSelectElement>(
+      '.e2-table-toolbar [data-cell-border]',
+    );
+    expect(border?.value).toBe('');
+    if (border) {
+      border.value = 'strong';
+      border.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    expect(editor.getHTML()).toContain('data-e2-cell-border="strong"');
 
     editor.destroy();
   });
@@ -180,19 +190,80 @@ describe('table toolbar', () => {
   });
 });
 
+describe('table context menu', () => {
+  it('opens on right-click and runs a command', () => {
+    const editor = mount();
+    editor.insertTable({ rows: 2, cols: 2 });
+
+    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    cell?.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
+    );
+
+    const menu = editor.root.querySelector<HTMLElement>('.e2-table-context-menu');
+    expect(menu?.hidden).toBe(false);
+
+    menu?.querySelector<HTMLButtonElement>('[data-table-command="addRowAfter"]')?.click();
+
+    expect(editor.getHTML().match(/<tr>/g)).toHaveLength(3);
+    expect(menu?.hidden).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('closes on Escape', () => {
+    const editor = mount();
+    editor.insertTable({ rows: 2, cols: 2 });
+
+    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    cell?.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
+    );
+
+    const menu = editor.root.querySelector<HTMLElement>('.e2-table-context-menu');
+    menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(menu?.hidden).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('can be disabled through config', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const editor = createEditor({
+      target: container,
+      content: '<p>Intro</p>',
+      tableContextMenu: false,
+    });
+
+    editor.insertTable({ rows: 2, cols: 2 });
+    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    cell?.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
+    );
+
+    expect(editor.root.querySelector('.e2-table-context-menu')).toBeNull();
+
+    editor.destroy();
+  });
+});
+
 describe('table cell attributes', () => {
-  it('sets alignment, vertical alignment and background through the public API', () => {
+  it('sets alignment, vertical alignment, background and border through the public API', () => {
     const editor = mount();
     editor.insertTable({ rows: 2, cols: 2 });
 
     expect(editor.setTableCellAlignment('center')).toBe(true);
     expect(editor.setTableCellVerticalAlignment('bottom')).toBe(true);
     expect(editor.setTableCellBackground('yellow')).toBe(true);
+    expect(editor.setTableCellBorder('strong')).toBe(true);
 
     const html = editor.getHTML();
     expect(html).toContain('data-e2-cell-align="center"');
     expect(html).toContain('data-e2-cell-valign="bottom"');
     expect(html).toContain('data-e2-cell-bg="yellow"');
+    expect(html).toContain('data-e2-cell-border="strong"');
 
     editor.destroy();
   });

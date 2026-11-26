@@ -828,11 +828,11 @@ Playwright coverage.
 - [x] Merge/split cells, cell selection.
 - [x] Column resizing and "distribute widths".
 - [x] Cell alignment (horizontal/vertical) and background controls.
-- [ ] Per-cell border controls.
+- [x] Per-cell border controls.
 - [x] Striped/bordered/compact presets.
 - [x] Table caption.
 - [x] Floating table menu.
-- [ ] Right-click context menu.
+- [x] Right-click context menu.
 - [x] Keyboard navigation and ARIA table semantics.
 - [x] Paste from Excel/Google Sheets with fixture tests.
 - [ ] CSV import (optional v1.0 stretch).

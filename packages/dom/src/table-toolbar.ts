@@ -1,5 +1,6 @@
 import {
   type CellAlign,
+  type CellBorder,
   type CellVAlign,
   COLOR_VALUES,
   type ColorValue,
@@ -9,6 +10,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { CellSelection, findTable } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import { isTableCommandName, TABLE_COMMANDS } from './table-commands';
 
 export interface TableToolbarOptions {
   root: HTMLElement;
@@ -46,6 +48,13 @@ const TEMPLATE = `
       ${COLOR_VALUES.map((value) => `<option value="${value}">${value[0]?.toUpperCase()}${value.slice(1)}</option>`).join('')}
     </select>
   </span>
+  <span class="e2-table-toolbar__group" role="group" aria-label="Cell border">
+    <select class="e2-select e2-table-toolbar__select" data-cell-border aria-label="Cell border" title="Cell border">
+      <option value="">Border</option>
+      <option value="none">No border</option>
+      <option value="strong">Strong border</option>
+    </select>
+  </span>
   <span class="e2-table-toolbar__group" role="group" aria-label="Table">
     <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="toggleHeaderRow" title="Toggle header row" aria-label="Toggle header row" aria-pressed="false">Header row</button>
     <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Distribute column widths evenly">Even</button>
@@ -53,26 +62,6 @@ const TEMPLATE = `
     <button type="button" class="e2-button e2-table-toolbar__button e2-table-toolbar__button--danger" data-table-command="deleteTable" title="Delete table" aria-label="Delete table">Delete</button>
   </span>
 `;
-
-const TABLE_COMMANDS = {
-  addRowBefore: commands.tableAddRowBefore,
-  addRowAfter: commands.tableAddRowAfter,
-  deleteRow: commands.tableDeleteRow,
-  addColumnBefore: commands.tableAddColumnBefore,
-  addColumnAfter: commands.tableAddColumnAfter,
-  deleteColumn: commands.tableDeleteColumn,
-  mergeCells: commands.tableMergeCells,
-  splitCell: commands.tableSplitCell,
-  toggleHeaderRow: commands.tableToggleHeaderRow,
-  distributeColumns: commands.tableDistributeColumns,
-  deleteTable: commands.tableDelete,
-} as const;
-
-type TableCommandName = keyof typeof TABLE_COMMANDS;
-
-function isTableCommandName(value: string): value is TableCommandName {
-  return value in TABLE_COMMANDS;
-}
 
 class TableToolbarView {
   private readonly element: HTMLElement;
@@ -166,6 +155,9 @@ class TableToolbarView {
     const background = this.element.querySelector<HTMLSelectElement>('[data-cell-bg]');
     if (background) background.value = (cell?.attrs.background as string | null) ?? '';
 
+    const border = this.element.querySelector<HTMLSelectElement>('[data-cell-border]');
+    if (border) border.value = (cell?.attrs.border as string | null) ?? '';
+
     for (const button of this.element.querySelectorAll<HTMLButtonElement>('[data-table-command]')) {
       if (button !== merge && button !== split && button !== deleting) button.disabled = false;
     }
@@ -240,14 +232,21 @@ class TableToolbarView {
   };
 
   private handleChange = (event: Event): void => {
-    const select = (event.target as HTMLElement | null)?.closest<HTMLSelectElement>(
-      '[data-cell-bg]',
-    );
+    const select = (event.target as HTMLElement | null)?.closest<HTMLSelectElement>('select');
     if (!select) return;
 
-    const value = select.value === '' ? null : (select.value as ColorValue);
-    commands.setTableCellBackground(value)(this.view.state, this.view.dispatch, this.view);
-    this.view.focus();
+    if (select.hasAttribute('data-cell-bg')) {
+      const value = select.value === '' ? null : (select.value as ColorValue);
+      commands.setTableCellBackground(value)(this.view.state, this.view.dispatch, this.view);
+      this.view.focus();
+      return;
+    }
+
+    if (select.hasAttribute('data-cell-border')) {
+      const value = select.value === '' ? null : (select.value as CellBorder);
+      commands.setTableCellBorder(value)(this.view.state, this.view.dispatch, this.view);
+      this.view.focus();
+    }
   };
 
   private handleKeydown = (event: KeyboardEvent): void => {

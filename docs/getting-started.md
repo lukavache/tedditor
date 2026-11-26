@@ -218,8 +218,13 @@ and column borders can be dragged.
 
 While the cursor is inside a table, a floating table toolbar appears above it with row and column
 insertion/deletion, merge and split, header-row toggling, even column widths, cell alignment,
-vertical alignment, named cell backgrounds and table deletion. Turn it off with
-`tableToolbar: false` or `table-toolbar="false"`.
+vertical alignment, named cell backgrounds, per-cell border emphasis and table deletion. Turn it off
+with `tableToolbar: false` or `table-toolbar="false"`.
+
+Right-clicking a cell also opens a compact table actions menu (`tableContextMenu: false`, or
+`table-context-menu="false"` on the element, disables it). It mirrors the toolbar's structural
+actions and includes caption editing, so it stays useful on narrow screens where the floating
+toolbar wraps.
 
 ```ts
 editor.insertTable({ rows: 3, cols: 3, withHeaderRow: true });
@@ -227,6 +232,7 @@ editor.insertTable({ rows: 3, cols: 3, withHeaderRow: true });
 editor.setTableCellAlignment('center');
 editor.setTableCellVerticalAlignment('middle');
 editor.setTableCellBackground('blue');
+editor.setTableCellBorder('strong');
 editor.setTableStyle({ striped: true });
 editor.toggleTableStyle('bordered');
 editor.distributeTableColumns();

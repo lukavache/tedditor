@@ -87,16 +87,16 @@ describe('tables', () => {
     expect(serializeHtml(removed.state.doc)).not.toContain('<table');
   });
 
-  it('round-trips cell alignment, vertical alignment and background', () => {
+  it('round-trips cell alignment, vertical alignment, background and border', () => {
     const html =
-      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-valign="middle" data-e2-cell-bg="blue"><p>A</p></td></tr></tbody></table>';
+      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-valign="middle" data-e2-cell-bg="blue" data-e2-cell-border="strong"><p>A</p></td></tr></tbody></table>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
   it('drops unknown cell attribute values while parsing', () => {
     const html =
-      '<table><tbody><tr><td data-e2-cell-align="justify" data-e2-cell-bg="neon"><p>A</p></td></tr></tbody></table>';
+      '<table><tbody><tr><td data-e2-cell-align="justify" data-e2-cell-bg="neon" data-e2-cell-border="dashed"><p>A</p></td></tr></tbody></table>';
 
     expect(serializeHtml(parseHtml(html))).toBe(
       '<table><tbody><tr><td><p>A</p></td></tr></tbody></table>',
@@ -118,15 +118,17 @@ describe('tables', () => {
 
   it('clears cell attributes when passed null', () => {
     const initial = createEditorState(
-      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-bg="blue"><p>A</p></td></tr></tbody></table>',
+      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-bg="blue" data-e2-cell-border="strong"><p>A</p></td></tr></tbody></table>',
     );
     const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 4)));
     const result = applyCommand(selected, commands.setTableCellAlignment(null));
-    const cleared = applyCommand(result.state, commands.setTableCellBackground(null));
+    const unbordered = applyCommand(result.state, commands.setTableCellBorder(null));
+    const cleared = applyCommand(unbordered.state, commands.setTableCellBackground(null));
     const html = serializeHtml(cleared.state.doc);
 
     expect(html).not.toContain('data-e2-cell-align');
     expect(html).not.toContain('data-e2-cell-bg');
+    expect(html).not.toContain('data-e2-cell-border');
   });
 
   it('rejects invalid cell attribute values', () => {
@@ -135,6 +137,7 @@ describe('tables', () => {
     expect(commands.setTableCellAlignment('justify' as never)(initial)).toBe(false);
     expect(commands.setTableCellVerticalAlignment('baseline' as never)(initial)).toBe(false);
     expect(commands.setTableCellBackground('neon' as never)(initial)).toBe(false);
+    expect(commands.setTableCellBorder('dashed' as never)(initial)).toBe(false);
   });
 
   it('toggles table presentation flags', () => {

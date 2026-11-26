@@ -28,6 +28,8 @@ export interface Edit2Config {
   imageToolbar?: boolean;
   /** Show the floating actions toolbar while the cursor is inside a table. Defaults to true. */
   tableToolbar?: boolean;
+  /** Show a table actions menu on right-click inside a table. Defaults to true. */
+  tableContextMenu?: boolean;
   /** Native loading strategy for images inserted through the editor. Defaults to "lazy". */
   imageLoading?: ImageLoading | false;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
@@ -54,6 +56,7 @@ export interface NormalizedEdit2Config
     | 'bubbleMenu'
     | 'imageToolbar'
     | 'tableToolbar'
+    | 'tableContextMenu'
     | 'imageLoading'
     | 'autofocus'
   > {
@@ -65,6 +68,7 @@ export interface NormalizedEdit2Config
   bubbleMenu: boolean;
   imageToolbar: boolean;
   tableToolbar: boolean;
+  tableContextMenu: boolean;
   imageLoading: ImageLoading | null;
   autofocus: boolean;
 }
@@ -196,6 +200,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertBoolean('bubbleMenu', config.bubbleMenu);
   assertBoolean('imageToolbar', config.imageToolbar);
   assertBoolean('tableToolbar', config.tableToolbar);
+  assertBoolean('tableContextMenu', config.tableContextMenu);
 
   if (
     config.imageLoading !== undefined &&
@@ -231,6 +236,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     bubbleMenu: config.bubbleMenu ?? true,
     imageToolbar: config.imageToolbar ?? true,
     tableToolbar: config.tableToolbar ?? true,
+    tableContextMenu: config.tableContextMenu ?? true,
     imageLoading: config.imageLoading === false ? null : (config.imageLoading ?? 'lazy'),
     autofocus: config.autofocus ?? false,
     plugins,

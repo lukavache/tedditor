@@ -63,6 +63,7 @@ const ALLOWED_ATTR = [
   'data-e2-cell-align',
   'data-e2-cell-valign',
   'data-e2-cell-bg',
+  'data-e2-cell-border',
   'data-e2-bordered',
   'data-e2-striped',
   'data-e2-compact',

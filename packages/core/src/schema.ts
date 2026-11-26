@@ -110,9 +110,11 @@ export const HIGHLIGHT_ATTR = 'data-e2-highlight';
 /** Horizontal and vertical alignment supported on table cells. */
 export const CELL_ALIGN_VALUES = ['left', 'center', 'right'] as const;
 export const CELL_VALIGN_VALUES = ['top', 'middle', 'bottom'] as const;
+export const CELL_BORDER_VALUES = ['none', 'strong'] as const;
 
 export type CellAlign = (typeof CELL_ALIGN_VALUES)[number];
 export type CellVAlign = (typeof CELL_VALIGN_VALUES)[number];
+export type CellBorder = (typeof CELL_BORDER_VALUES)[number];
 
 export function isCellAlign(value: unknown): value is CellAlign {
   return typeof value === 'string' && (CELL_ALIGN_VALUES as readonly string[]).includes(value);
@@ -122,9 +124,14 @@ export function isCellVAlign(value: unknown): value is CellVAlign {
   return typeof value === 'string' && (CELL_VALIGN_VALUES as readonly string[]).includes(value);
 }
 
+export function isCellBorder(value: unknown): value is CellBorder {
+  return typeof value === 'string' && (CELL_BORDER_VALUES as readonly string[]).includes(value);
+}
+
 export const CELL_ALIGN_ATTR = 'data-e2-cell-align';
 export const CELL_VALIGN_ATTR = 'data-e2-cell-valign';
 export const CELL_BG_ATTR = 'data-e2-cell-bg';
+export const CELL_BORDER_ATTR = 'data-e2-cell-border';
 
 const spacingAttr = {
   default: null,
@@ -372,6 +379,16 @@ const tableNodeSpecs = tableNodes({
           : null,
       setDOMAttr: (value, attrs) => {
         if (isColorValue(value)) attrs[CELL_BG_ATTR] = value;
+      },
+    },
+    border: {
+      default: null,
+      getFromDOM: (dom) =>
+        isCellBorder(dom.getAttribute(CELL_BORDER_ATTR))
+          ? (dom.getAttribute(CELL_BORDER_ATTR) as CellBorder)
+          : null,
+      setDOMAttr: (value, attrs) => {
+        if (isCellBorder(value)) attrs[CELL_BORDER_ATTR] = value;
       },
     },
   },

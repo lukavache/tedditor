@@ -16,6 +16,8 @@ const OBSERVED_ATTRIBUTES = [
   'source-mode',
   'bubble-menu',
   'image-toolbar',
+  'table-toolbar',
+  'table-context-menu',
   'image-loading',
   'name',
 ];
@@ -192,6 +194,8 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'source-mode':
       case 'bubble-menu':
       case 'image-toolbar':
+      case 'table-toolbar':
+      case 'table-context-menu':
       case 'image-loading':
         this.remount();
         break;
@@ -231,6 +235,8 @@ export class Edit2EditorElement extends HTMLElementBase {
         sourceMode: this.getAttribute('source-mode') !== 'false',
         bubbleMenu: this.getAttribute('bubble-menu') !== 'false',
         imageToolbar: this.getAttribute('image-toolbar') !== 'false',
+        tableToolbar: this.getAttribute('table-toolbar') !== 'false',
+        tableContextMenu: this.getAttribute('table-context-menu') !== 'false',
         imageLoading: parseImageLoading(this.getAttribute('image-loading')),
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),

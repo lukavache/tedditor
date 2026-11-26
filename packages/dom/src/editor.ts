@@ -1,6 +1,7 @@
 import {
   type AlignmentValue,
   type CellAlign,
+  type CellBorder,
   type CellVAlign,
   type ColorValue,
   commands,
@@ -60,6 +61,7 @@ import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
+import { createTableContextMenuPlugin } from './table-context-menu';
 import { createTableToolbarPlugin } from './table-toolbar';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
@@ -207,6 +209,16 @@ export class Edit2Editor {
     if (config.tableToolbar !== false) {
       plugins.push(
         createTableToolbarPlugin({
+          root: this.root,
+          isEnabled: () => !this.readOnly && !this.isSourceMode,
+          onCaption: () => this.openTableCaptionDialog(),
+        }),
+      );
+    }
+
+    if (config.tableContextMenu !== false) {
+      plugins.push(
+        createTableContextMenuPlugin({
           root: this.root,
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCaption: () => this.openTableCaptionDialog(),
@@ -732,6 +744,11 @@ export class Edit2Editor {
   /** Sets a named background color on the selected cells. */
   setTableCellBackground(color: ColorValue | null): boolean {
     return this.runTableCommand(commands.setTableCellBackground(color));
+  }
+
+  /** Sets the border emphasis on the selected cells. */
+  setTableCellBorder(border: CellBorder | null): boolean {
+    return this.runTableCommand(commands.setTableCellBorder(border));
   }
 
   /** Applies table presentation flags such as striped rows or compact padding. */

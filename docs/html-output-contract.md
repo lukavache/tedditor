@@ -45,6 +45,7 @@ Tables and cells carry presentation attributes:
 | `data-e2-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
 | `data-e2-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
 | `data-e2-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+| `data-e2-cell-border` | `none`, `strong`                                             | `<th>`, `<td>` |
 
 A table may start with a plain-text `<caption>`:
 

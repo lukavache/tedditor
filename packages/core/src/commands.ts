@@ -24,6 +24,7 @@ import {
 import {
   type AlignmentValue,
   type CellAlign,
+  type CellBorder,
   type CellVAlign,
   type ColorValue,
   type ImageAlignment,
@@ -31,6 +32,7 @@ import {
   type ImageLoading,
   isAlignmentValue,
   isCellAlign,
+  isCellBorder,
   isCellVAlign,
   isColorValue,
   isImageAlignment,
@@ -930,6 +932,12 @@ export function setTableCellVerticalAlignment(value: CellVAlign | null): Command
 export function setTableCellBackground(value: ColorValue | null): Command {
   if (value !== null && !isColorValue(value)) return () => false;
   return setCellAttr('background', value);
+}
+
+/** Sets the border emphasis of every cell in the current selection. */
+export function setTableCellBorder(value: CellBorder | null): Command {
+  if (value !== null && !isCellBorder(value)) return () => false;
+  return setCellAttr('border', value);
 }
 
 export interface TableStyleOptions {

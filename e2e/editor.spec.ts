@@ -51,6 +51,24 @@ test('inserts a table from the grid picker and edits it with the floating toolba
   await expect(page.locator('#output')).toContainText('<caption>Quarterly revenue</caption>');
 });
 
+test('opens a table actions menu on right-click', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('.e2-prosemirror').click();
+  await page.locator('.e2-toolbar-row button[data-command="table"]').click();
+  await page.locator('.e2-table-picker__cell[data-row="2"][data-column="2"]').click();
+
+  const table = page.locator('.e2-prosemirror table').last();
+  await table.locator('td').first().click({ button: 'right' });
+
+  const menu = page.locator('.e2-table-context-menu');
+  await expect(menu).toBeVisible();
+
+  await menu.locator('[data-table-command="addRowAfter"]').click();
+  await expect(table.locator('tr')).toHaveCount(3);
+  await expect(menu).toBeHidden();
+});
+
 test('applies a spacing token from the host UI', async ({ page }) => {
   await page.goto('/');
 
