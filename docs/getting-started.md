@@ -203,6 +203,9 @@ no alt text show an "Add alt text" pill on hover or selection. The toolbar can b
 `setImageAlignment()`, `setImageFloat()`, `setImageAlt()`, `openImageDialog()`, `openImageLink()`,
 `replaceImage()` and `removeImage()`.
 
+With an image selected, Alt+ArrowLeft / Alt+ArrowRight resizes it in 10 px steps while keeping the
+aspect ratio (hold Shift for 1 px). `editor.resizeImageBy(delta)` exposes the same operation.
+
 Captions wrap the image in `<figure>` with an editable `<figcaption>`. Use the toolbar toggle or
 `editor.setImageCaption()`, `editor.toggleImageCaption()` and `editor.getImageCaption()`. Removing a
 caption keeps its text as a paragraph after the image.

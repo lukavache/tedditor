@@ -109,6 +109,9 @@ const editor = createEditor({
 - Hover an image to reveal corner handles: drag one to resize with the aspect ratio preserved, and
   the final size is stored as `width`/`height` attributes in the HTML.
 - Drag the image body to move it. A plain drag moves the image; hold Ctrl (Alt on macOS) to copy it.
+- With an image selected, Alt+ArrowLeft / Alt+ArrowRight shrinks or grows it by 10 px; hold Shift
+  for 1 px steps. The aspect ratio is preserved and `editor.resizeImageBy(delta)` exposes the same
+  behaviour to host UI.
 - A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
 - `editor.cancelUpload(uploadId)` aborts an in-flight upload and removes its preview (or restores the
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and

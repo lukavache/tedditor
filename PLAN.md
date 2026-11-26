@@ -772,8 +772,8 @@ Playwright coverage.
       through the link mark; captions through `<figure>/<figcaption>`)_
 - [x] Insert via file picker, drag-and-drop, paste and URL.
 - [x] Upload placeholder with progress, cancel, retry and error states.
-- [ ] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing ships;
-      keyboard nudging missing)_
+- [x] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing and
+      Alt+Arrow keyboard nudging ship)_
 - [x] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment,
       `data-e2-float` wrapping and `<figure>`/`<figcaption>` captions ship)_
 - [x] Replace image while preserving attributes.

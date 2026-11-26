@@ -319,6 +319,56 @@ describe('image controls', () => {
     editor.destroy();
   });
 
+  it('resizes the selected image from the keyboard while keeping the ratio', () => {
+    const editor = mount({
+      content:
+        '<p><img src="https://cdn.example.test/cat.png" alt="Cat" width="200" height="100"></p>',
+    });
+    selectImage(editor);
+
+    expect(editor.resizeImageBy(20)).toBe(true);
+    expect(editor.getHTML()).toContain('width="220" height="110"');
+
+    expect(editor.resizeImageBy(-40)).toBe(true);
+    expect(editor.getHTML()).toContain('width="180" height="90"');
+
+    editor.destroy();
+  });
+
+  it('handles Alt+Arrow keys when an image is selected', () => {
+    const editor = mount({
+      content:
+        '<p><img src="https://cdn.example.test/cat.png" alt="Cat" width="200" height="100"></p>',
+    });
+    selectImage(editor);
+
+    const dom = container.querySelector<HTMLElement>('.e2-prosemirror');
+    if (!dom) throw new Error('Editor DOM is missing.');
+
+    const right = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    dom.dispatchEvent(right);
+
+    expect(editor.getHTML()).toContain('width="210" height="105"');
+
+    const leftSmall = new KeyboardEvent('keydown', {
+      key: 'ArrowLeft',
+      altKey: true,
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    dom.dispatchEvent(leftSmall);
+
+    expect(editor.getHTML()).toContain('width="209" height="105"');
+
+    editor.destroy();
+  });
+
   it('links and unlinks the selected image', () => {
     const editor = mount({ content: IMAGE });
     selectImage(editor);

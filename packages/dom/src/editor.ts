@@ -207,6 +207,20 @@ export class Edit2Editor {
         paste: this.handlePaste,
         keydown: (_view, event) => {
           this.shiftPressed = event.shiftKey;
+
+          if (
+            event.altKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+          ) {
+            const step = (event.shiftKey ? 1 : 10) * (event.key === 'ArrowLeft' ? -1 : 1);
+            if (this.resizeImageBy(step)) {
+              event.preventDefault();
+              return true;
+            }
+          }
+
           return false;
         },
         keyup: (_view, event) => {
@@ -461,6 +475,47 @@ export class Edit2Editor {
     const handled = commands.updateImage({ float })(state, view.dispatch, view);
     if (handled) view.focus();
     return handled;
+  }
+
+  /**
+   * Grows or shrinks the selected image by `delta` pixels while keeping its aspect ratio.
+   * Alt+ArrowLeft / Alt+ArrowRight call this with 10 px steps; hold Shift for 1 px.
+   */
+  resizeImageBy(delta: number): boolean {
+    const { selection } = this.view.state;
+    if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'image') {
+      return false;
+    }
+
+    const pos = selection.from;
+    const node = this.view.state.doc.nodeAt(pos);
+    if (node?.type.name !== 'image') return false;
+
+    const dom = this.view.nodeDOM(pos);
+    const img =
+      dom instanceof HTMLImageElement
+        ? dom
+        : dom instanceof HTMLElement
+          ? dom.querySelector('img')
+          : null;
+
+    const naturalWidth = img?.naturalWidth || 0;
+    const naturalHeight = img?.naturalHeight || 0;
+    const currentWidth = typeof node.attrs.width === 'number' ? node.attrs.width : naturalWidth;
+    const currentHeight = typeof node.attrs.height === 'number' ? node.attrs.height : naturalHeight;
+    if (!currentWidth || !currentHeight) return false;
+
+    const minWidth = 24;
+    const availableWidth = this.content.clientWidth || currentWidth + Math.abs(delta);
+    const nextWidth = Math.round(
+      Math.min(Math.max(currentWidth + delta, minWidth), Math.max(minWidth, availableWidth)),
+    );
+    if (nextWidth === currentWidth) return false;
+
+    const nextHeight = Math.max(1, Math.round(nextWidth * (currentHeight / currentWidth)));
+    const changed = this.updateImageAt(pos, { width: nextWidth, height: nextHeight });
+    if (changed) this.selectImageAt(pos);
+    return changed;
   }
 
   /** Updates the selected image's alt text. */
