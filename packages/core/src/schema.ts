@@ -2,6 +2,7 @@ import OrderedMap from 'orderedmap';
 import { type MarkSpec, type NodeSpec, Schema } from 'prosemirror-model';
 import { addListNodes } from 'prosemirror-schema-list';
 import { tableNodes } from 'prosemirror-tables';
+import { normalizeBoxSpacing } from './spacing-box';
 
 export const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
@@ -47,6 +48,8 @@ export function isSpacingValue(value: unknown): value is SpacingValue {
 
 /** Attribute name used in serialized HTML so spacing survives a round-trip. */
 export const SPACING_ATTR = 'data-e2-spacing';
+export const MARGIN_ATTR = 'data-e2-margin';
+export const PADDING_ATTR = 'data-e2-padding';
 
 /** Horizontal alignment tokens for paragraphs and headings. */
 export const ALIGNMENT_VALUES = ['left', 'center', 'right', 'justify'] as const;
@@ -155,11 +158,37 @@ const alignmentAttr = {
   },
 };
 
+const marginAttr = {
+  default: null,
+  validate: (value: unknown) => {
+    if (value != null && normalizeBoxSpacing(value) === null) {
+      throw new RangeError(
+        'Invalid margin. Expected one to four lengths such as "8px" or "8px 0 8px 0".',
+      );
+    }
+  },
+};
+
+const paddingAttr = {
+  default: null,
+  validate: (value: unknown) => {
+    if (value != null && normalizeBoxSpacing(value, { allowNegative: false }) === null) {
+      throw new RangeError(
+        'Invalid padding. Expected one to four non-negative lengths such as "8px" or "8px 0 8px 0".',
+      );
+    }
+  },
+};
+
 function readBlockAttrs(dom: HTMLElement | string): {
   spacing: SpacingValue | null;
   alignment: AlignmentValue | null;
+  margin: string | null;
+  padding: string | null;
 } {
-  if (typeof dom === 'string') return { spacing: null, alignment: null };
+  if (typeof dom === 'string') {
+    return { spacing: null, alignment: null, margin: null, padding: null };
+  }
 
   const spacing = dom.getAttribute(SPACING_ATTR);
   const alignment = dom.getAttribute(ALIGNMENT_ATTR);
@@ -167,6 +196,8 @@ function readBlockAttrs(dom: HTMLElement | string): {
   return {
     spacing: isSpacingValue(spacing) ? spacing : null,
     alignment: isAlignmentValue(alignment) ? alignment : null,
+    margin: normalizeBoxSpacing(dom.getAttribute(MARGIN_ATTR)),
+    padding: normalizeBoxSpacing(dom.getAttribute(PADDING_ATTR), { allowNegative: false }),
   };
 }
 
@@ -183,6 +214,12 @@ function writeBlockAttrs(node: { attrs: Record<string, unknown> }): Record<strin
   if (isSpacingValue(node.attrs.spacing)) attrs[SPACING_ATTR] = node.attrs.spacing;
   if (isAlignmentValue(node.attrs.alignment)) attrs[ALIGNMENT_ATTR] = node.attrs.alignment;
 
+  const margin = normalizeBoxSpacing(node.attrs.margin);
+  if (margin) attrs[MARGIN_ATTR] = margin;
+
+  const padding = normalizeBoxSpacing(node.attrs.padding, { allowNegative: false });
+  if (padding) attrs[PADDING_ATTR] = padding;
+
   return attrs;
 }
 
@@ -191,12 +228,23 @@ const baseNodes: Record<string, NodeSpec> = {
   paragraph: {
     group: 'block',
     content: 'inline*',
-    attrs: { spacing: spacingAttr, alignment: alignmentAttr },
+    attrs: {
+      spacing: spacingAttr,
+      alignment: alignmentAttr,
+      margin: marginAttr,
+      padding: paddingAttr,
+    },
     parseDOM: [{ tag: 'p', getAttrs: readBlockAttrs }],
     toDOM: (node) => ['p', writeBlockAttrs(node), 0],
   },
   heading: {
-    attrs: { level: { default: 1 }, spacing: spacingAttr, alignment: alignmentAttr },
+    attrs: {
+      level: { default: 1 },
+      spacing: spacingAttr,
+      alignment: alignmentAttr,
+      margin: marginAttr,
+      padding: paddingAttr,
+    },
     content: 'inline*',
     group: 'block',
     defining: true,

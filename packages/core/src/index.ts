@@ -62,11 +62,23 @@ export {
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
+  MARGIN_ATTR,
+  PADDING_ATTR,
   SAFE_URL_PROTOCOLS,
   SPACING_ATTR,
   SPACING_VALUES,
   type SpacingValue,
   schema,
 } from './schema';
+export {
+  BOX_SPACING_SIDES,
+  type BoxSpacingSide,
+  type BoxSpacingState,
+  type BoxSpacingValues,
+  formatBoxSpacing,
+  isBoxSpacingKind,
+  normalizeBoxSpacing,
+  parseBoxSpacing,
+} from './spacing-box';
 export { createEditorState } from './state';
 export type { ChangePayload, Edit2Error } from './types';

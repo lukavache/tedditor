@@ -58,6 +58,8 @@ const ALLOWED_ATTR = [
   'start',
   'data-colwidth',
   'data-e2-spacing',
+  'data-e2-margin',
+  'data-e2-padding',
   'data-e2-align',
   'data-e2-float',
   'data-e2-cell-align',

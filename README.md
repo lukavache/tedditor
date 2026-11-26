@@ -57,6 +57,8 @@ const editor = createEditor({
 
 editor.insertTable({ rows: 3, cols: 3 });
 editor.setSpacing('lg'); // none | xs | sm | md | lg | xl | null
+editor.setBoxSpacing('margin', '8px 0'); // logical box margin
+editor.setBoxSpacing('padding', '4px 12px'); // logical box padding
 editor.setAlignment('center'); // left | center | right | justify | null
 editor.setColor('red'); // red | orange | yellow | green | blue | purple | gray | null
 editor.openLinkDialog(); // insert, edit or remove a link

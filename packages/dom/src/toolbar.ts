@@ -1,6 +1,7 @@
 import { type AlignmentValue, COLOR_VALUES, type ColorValue, commands, schema } from '@edit2/core';
 import type { EditorState } from 'prosemirror-state';
 import type { Edit2Editor } from './editor';
+import { createSpacingPopover, type SpacingPopoverHandle } from './spacing-popover';
 import { createTablePicker, type TablePickerHandle } from './table-picker';
 
 export type ToolbarCommand =
@@ -36,6 +37,7 @@ export type ToolbarCommand =
   | 'bordered'
   | 'compact'
   | 'deleteTable'
+  | 'spacing'
   | 'source'
   | 'undo'
   | 'redo';
@@ -85,6 +87,7 @@ export const toolbarPresets = {
     { type: 'select', name: 'color' },
     { type: 'select', name: 'highlight' },
     'clearFormatting',
+    'spacing',
     '|',
     'image',
     'table',
@@ -162,6 +165,7 @@ const BUTTONS: Record<ToolbarCommand, ButtonConfig> = {
   bordered: { label: 'Bordered', title: 'Toggle a stronger outer border' },
   compact: { label: 'Compact', title: 'Toggle compact cell padding' },
   deleteTable: { label: 'Delete table', title: 'Delete table' },
+  spacing: { label: 'Spacing', title: 'Margin and padding' },
   source: { label: 'HTML', title: 'HTML source' },
   undo: { label: '↶', title: 'Undo', shortcut: 'Mod+Z' },
   redo: { label: '↷', title: 'Redo', shortcut: 'Mod+Shift+Z' },
@@ -300,6 +304,7 @@ export function isCommandActive(state: EditorState, command: ToolbarCommand): bo
       return tableFlagActive(state, 'compact');
     case 'deleteTable':
     case 'clearFormatting':
+    case 'spacing':
     case 'source':
     case 'undo':
     case 'redo':
@@ -376,6 +381,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
   const selects: Array<{ select: HTMLSelectElement; name: ToolbarSelectName }> = [];
   const entries: Array<{ element: HTMLElement; separator: boolean }> = [];
   let tablePicker: TablePickerHandle | null = null;
+  let spacingPopover: SpacingPopoverHandle | null = null;
 
   for (const item of items) {
     if (item === '|') {
@@ -446,6 +452,16 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
         }
 
         tablePicker.open(button);
+        return;
+      }
+
+      if (normalized === 'spacing') {
+        if (!spacingPopover) {
+          spacingPopover = createSpacingPopover(editor, editor.root);
+          editor.root.append(spacingPopover.element);
+        }
+
+        spacingPopover.open(button);
         return;
       }
 
@@ -643,6 +659,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       window.removeEventListener('resize', onWindowResize);
       document.removeEventListener('pointerdown', onDocumentPointerDown);
       tablePicker?.destroy();
+      spacingPopover?.destroy();
       element.remove();
     },
   };

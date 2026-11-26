@@ -61,6 +61,7 @@ import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
+import { SpacingStyleSheet } from './spacing-stylesheet';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableContextMenuPlugin } from './table-context-menu';
 import { createTableToolbarPlugin } from './table-toolbar';
@@ -140,6 +141,7 @@ export class Edit2Editor {
   private linkDialog: LinkDialogHandle | null = null;
   private imageDialog: ImageDialogHandle | null = null;
   private tableCaptionDialog: TableCaptionDialogHandle | null = null;
+  private readonly spacingStyles: SpacingStyleSheet;
   private browseModal: BrowseModalHandle | null = null;
   private readonly uploads = new Map<string, { file: File; controller: AbortController }>();
   private readonly failedUploads = new Map<string, FailedUpload>();
@@ -291,6 +293,9 @@ export class Edit2Editor {
       },
     });
 
+    this.spacingStyles = new SpacingStyleSheet(this.root, config.cspNonce);
+    this.spacingStyles.update(this.view.state.doc);
+
     this.toolbar?.update();
 
     if (config.autofocus) {
@@ -370,6 +375,19 @@ export class Edit2Editor {
 
   getSpacing(): SpacingValue | null {
     return commands.getSpacing(this.view.state);
+  }
+
+  /** Sets logical box margin or padding on the selected blocks, or `null` to reset. */
+  setBoxSpacing(kind: 'margin' | 'padding', value: string | null): boolean {
+    const { state, view } = this;
+    const handled = commands.setBoxSpacing(kind, value)(state, view.dispatch, view);
+    view.focus();
+    return handled;
+  }
+
+  /** Returns the box margin and padding of the block at the cursor. */
+  getBoxSpacing() {
+    return commands.getBoxSpacing(this.view.state);
   }
 
   /** Sets horizontal alignment on the selected blocks, or `null` to reset. */
@@ -1331,6 +1349,7 @@ export class Edit2Editor {
     this.sourceEditor = null;
     this.sourceContainer = null;
     this.toolbar?.destroy();
+    this.spacingStyles.destroy();
     this.view.destroy();
     this.root.remove();
   }
@@ -1471,6 +1490,8 @@ export class Edit2Editor {
     this.toolbar?.update(this.isSourceMode);
 
     if (transaction.docChanged) {
+      this.spacingStyles.update(state.doc);
+
       const payload = {
         html: this.getHTML(),
         json: this.getJSON(),
@@ -1571,6 +1592,8 @@ export class Edit2Editor {
         return commands.toggleTableStyle('compact')(state, dispatch, view);
       case 'deleteTable':
         return commands.tableDelete(state, dispatch, view);
+      case 'spacing':
+        return false;
       case 'source':
         if (dispatch) void this.toggleSourceMode();
         return Boolean(dispatch);

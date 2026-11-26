@@ -47,6 +47,7 @@ import {
   type SpacingValue,
   schema,
 } from './schema';
+import { type BoxSpacingState, isBoxSpacingKind, normalizeBoxSpacing } from './spacing-box';
 
 const strong = schema.marks.strong!;
 const em = schema.marks.em!;
@@ -328,6 +329,67 @@ export function getSpacing(state: EditorState): SpacingValue | null {
   }
 
   return null;
+}
+
+/** Returns the box-model margin and padding of the textblock at the cursor. */
+export function getBoxSpacing(state: EditorState): BoxSpacingState {
+  const { $from } = state.selection;
+
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (!('margin' in node.attrs)) continue;
+
+    return {
+      margin: normalizeBoxSpacing(node.attrs.margin),
+      padding: normalizeBoxSpacing(node.attrs.padding, { allowNegative: false }),
+    };
+  }
+
+  return { margin: null, padding: null };
+}
+
+/**
+ * Sets margin or padding on every selected block, or on the block at the cursor. Values use logical
+ * shorthand order (block-start, inline-end, block-end, inline-start).
+ */
+export function setBoxSpacing(kind: 'margin' | 'padding', value: string | null): Command {
+  if (!isBoxSpacingKind(kind)) return () => false;
+
+  const normalized = normalizeBoxSpacing(value, { allowNegative: kind === 'margin' });
+  if (value !== null && normalized === null) return () => false;
+
+  return (state, dispatch) => {
+    const { from, to, $from } = state.selection;
+    const positions: number[] = [];
+
+    if (from === to) {
+      let depth = $from.depth;
+      while (depth > 0 && !('margin' in $from.node(depth).attrs)) depth -= 1;
+      if (depth === 0) return false;
+
+      positions.push($from.before(depth));
+    } else {
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.isTextblock && 'margin' in node.attrs) positions.push(pos);
+      });
+    }
+
+    if (positions.length === 0) return false;
+
+    if (dispatch) {
+      const tr = state.tr;
+
+      for (const pos of positions) {
+        const node = state.doc.nodeAt(pos);
+        if (!node) continue;
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, [kind]: normalized });
+      }
+
+      dispatch(tr);
+    }
+
+    return true;
+  };
 }
 
 /** Sets horizontal alignment on every selected block, or on the block at the cursor. */

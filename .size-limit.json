@@ -8,12 +8,12 @@
     "name": "@edit2/dom (ESM, lazy source mode excluded)",
     "path": "packages/dom/dist/index.js",
     "ignore": ["@edit2/source-code"],
-    "limit": "104 kB"
+    "limit": "108 kB"
   },
   {
     "name": "edit2 (meta, ESM, lazy source mode excluded)",
     "path": "packages/edit2/dist/index.js",
     "ignore": ["@edit2/source-code"],
-    "limit": "105 kB"
+    "limit": "109 kB"
   }
 ]

@@ -60,6 +60,18 @@ Paragraphs and headings may carry `data-e2-spacing="none|xs|sm|md|lg|xl"`. The a
 storage format for the spacing token; the visual scale comes from the stylesheet and its container
 queries, not from inline CSS.
 
+For arbitrary box spacing, the same blocks accept `data-e2-margin` and `data-e2-padding`. Values use
+CSS shorthand order mapped to logical sides (block-start, inline-end, block-end, inline-start) and
+are limited to `px`, `rem`, `em`, `%` or unitless zero. Padding may not be negative. Invalid values
+are dropped on parse, and the editor emits a scoped stylesheet with one rule per value in use:
+
+```html
+<p data-e2-margin="8px 0 8px 0" data-e2-padding="4px 12px 4px 12px">Body</p>
+```
+
+The generated `<style>` element carries the `cspNonce` / `csp-nonce` value when provided, so strict
+CSP setups do not need `unsafe-inline` for layout styles.
+
 Paragraphs and headings may also carry `data-e2-align="left|center|right|justify"`. Task items carry
 `data-e2-checked="true|false"`; the checkbox itself is editor chrome and is not serialized.
 

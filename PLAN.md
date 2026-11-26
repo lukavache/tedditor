@@ -839,11 +839,11 @@ Playwright coverage.
 
 **Responsive layout**
 
-- [ ] Spacing attributes and commands (margin/padding, logical sides, units).
-- [ ] Box-model UI with linked sides, presets and reset.
+- [x] Spacing attributes and commands (margin/padding, logical sides, units).
+- [x] Box-model UI with linked sides, presets and reset.
 - [ ] Breakpoints config and per-breakpoint overrides.
 - [ ] Container-query stylesheet generation scoped per editor.
-- [ ] CSP-safe stylesheet mode with nonce.
+- [x] CSP-safe stylesheet mode with nonce.
 - [ ] Width, max-width and alignment controls.
 - [ ] RTL behavior verified.
 - [ ] Visual regression tests for spacing at multiple widths.

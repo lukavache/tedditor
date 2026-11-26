@@ -19,6 +19,7 @@ const OBSERVED_ATTRIBUTES = [
   'table-toolbar',
   'table-context-menu',
   'image-loading',
+  'csp-nonce',
   'name',
 ];
 
@@ -197,6 +198,7 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'table-toolbar':
       case 'table-context-menu':
       case 'image-loading':
+      case 'csp-nonce':
         this.remount();
         break;
       default:
@@ -238,6 +240,7 @@ export class Edit2EditorElement extends HTMLElementBase {
         tableToolbar: this.getAttribute('table-toolbar') !== 'false',
         tableContextMenu: this.getAttribute('table-context-menu') !== 'false',
         imageLoading: parseImageLoading(this.getAttribute('image-loading')),
+        cspNonce: this.getAttribute('csp-nonce') ?? undefined,
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
         onSelection: (selection) => this.emit('edit2:selection', selection),

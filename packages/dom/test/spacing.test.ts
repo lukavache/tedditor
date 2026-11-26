@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import { createEditor } from '../src';
+
+function mount(
+  html = '<p>Intro</p>',
+  options: Parameters<typeof createEditor>[0] extends infer T ? Partial<T> : never = {},
+) {
+  const container = document.createElement('div');
+  document.body.append(container);
+
+  return createEditor({ target: container, content: html, ...options });
+}
+
+function spacingStyle(editor: ReturnType<typeof mount>): HTMLStyleElement {
+  const style = editor.root.querySelector<HTMLStyleElement>('style[data-e2-spacing]');
+  if (!style) throw new Error('missing spacing stylesheet');
+  return style;
+}
+
+describe('box spacing', () => {
+  it('sets margin and padding through the public API', () => {
+    const editor = mount();
+
+    expect(editor.setBoxSpacing('margin', '8px 0')).toBe(true);
+    expect(editor.setBoxSpacing('padding', '4px 12px')).toBe(true);
+
+    expect(editor.getBoxSpacing()).toEqual({
+      margin: '8px 0 8px 0',
+      padding: '4px 12px 4px 12px',
+    });
+    expect(editor.getHTML()).toContain('data-e2-margin="8px 0 8px 0"');
+    expect(editor.getHTML()).toContain('data-e2-padding="4px 12px 4px 12px"');
+
+    editor.destroy();
+  });
+
+  it('generates scoped rules for the values in the document', () => {
+    const editor = mount('<p data-e2-margin="8px 0" data-e2-padding="4px">Body</p>');
+    const style = spacingStyle(editor);
+    const css = style.textContent ?? '';
+
+    expect(css).toContain('[data-e2-instance="');
+    expect(css).toContain('[data-e2-margin="8px 0 8px 0"]');
+    expect(css).toContain('margin-block-start: 8px');
+    expect(css).toContain('margin-inline-end: 0');
+    expect(css).toContain('margin-block-end: 8px');
+    expect(css).toContain('margin-inline-start: 0');
+    expect(css).toContain('padding-inline-end: 4px');
+
+    editor.destroy();
+  });
+
+  it('updates the stylesheet when spacing changes', () => {
+    const editor = mount();
+    const style = spacingStyle(editor);
+    expect(style.textContent).not.toContain('12px');
+
+    editor.setBoxSpacing('margin', '12px');
+
+    expect(style.textContent).toContain('margin-block-start: 12px');
+    expect(style.textContent).not.toContain('8px');
+
+    editor.destroy();
+  });
+
+  it('applies a CSP nonce to the generated stylesheet', () => {
+    const editor = mount('<p>Intro</p>', { cspNonce: 'nonce-123' });
+
+    expect(spacingStyle(editor).nonce).toBe('nonce-123');
+
+    editor.destroy();
+  });
+
+  it('removes the stylesheet on destroy', () => {
+    const editor = mount();
+    const style = spacingStyle(editor);
+
+    editor.destroy();
+
+    expect(style.isConnected).toBe(false);
+  });
+
+  it('edits margin and padding from the toolbar popover', () => {
+    const editor = mount();
+    const button = editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]');
+    button?.click();
+
+    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    expect(panel?.hidden).toBe(false);
+
+    const top = panel?.querySelector<HTMLInputElement>(
+      '[data-kind="margin"][data-side="blockStart"]',
+    );
+    if (!top) throw new Error('missing margin input');
+
+    top.value = '12px';
+    top.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-margin="12px 0 0 0"');
+
+    const padding = panel?.querySelector<HTMLInputElement>(
+      '[data-kind="padding"][data-side="inlineEnd"]',
+    );
+    if (!padding) throw new Error('missing padding input');
+
+    padding.value = '8px';
+    padding.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-padding="0 8px 0 0"');
+
+    padding.value = '8vh';
+    padding.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(padding.getAttribute('aria-invalid')).toBe('true');
+    expect(editor.getHTML()).toContain('data-e2-padding="0 8px 0 0"');
+
+    panel?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(panel?.hidden).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('links all sides and applies presets', () => {
+    const editor = mount();
+    editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
+
+    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    panel?.querySelector<HTMLButtonElement>('.e2-spacing-panel__link')?.click();
+
+    const top = panel?.querySelector<HTMLInputElement>(
+      '[data-kind="margin"][data-side="blockStart"]',
+    );
+    if (!top) throw new Error('missing margin input');
+
+    top.value = '10px';
+    top.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-margin="10px 10px 10px 10px"');
+
+    const preset = panel?.querySelector<HTMLSelectElement>(
+      '.e2-spacing-panel__preset[data-kind="padding"]',
+    );
+    if (!preset) throw new Error('missing padding preset');
+
+    preset.value = '16px';
+    preset.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-padding="16px 16px 16px 16px"');
+
+    editor.destroy();
+  });
+
+  it('resets margin and padding from the popover', () => {
+    const editor = mount();
+    editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
+
+    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    const top = panel?.querySelector<HTMLInputElement>(
+      '[data-kind="margin"][data-side="blockStart"]',
+    );
+    if (!top) throw new Error('missing margin input');
+
+    top.value = '12px';
+    top.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(editor.getHTML()).toContain('data-e2-margin');
+
+    panel?.querySelector<HTMLButtonElement>('.e2-spacing-panel__footer button')?.click();
+
+    expect(editor.getHTML()).not.toContain('data-e2-margin');
+    expect(editor.getHTML()).not.toContain('data-e2-padding');
+
+    editor.destroy();
+  });
+});

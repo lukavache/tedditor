@@ -99,6 +99,29 @@ test('applies a spacing token from the host UI', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('data-e2-spacing="xl"');
 });
 
+test('applies margin and padding from the spacing popover', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('.e2-prosemirror p').first().click();
+  await page.locator('.e2-toolbar-row button[data-command="spacing"]').click();
+
+  const panel = page.locator('.e2-spacing-panel');
+  await expect(panel).toBeVisible();
+
+  const top = panel.locator('[data-kind="margin"][data-side="blockStart"]');
+  await top.fill('12px');
+  await top.press('Enter');
+  await expect(page.locator('#output')).toContainText('data-e2-margin="12px 0 0 0"');
+
+  const right = panel.locator('[data-kind="padding"][data-side="inlineEnd"]');
+  await right.fill('8px');
+  await right.press('Enter');
+  await expect(page.locator('#output')).toContainText('data-e2-padding="0 8px 0 0"');
+
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});
+
 test('edits content and formats it from the toolbar', async ({ page }) => {
   await page.goto('/');
 

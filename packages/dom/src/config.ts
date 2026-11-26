@@ -30,6 +30,8 @@ export interface Edit2Config {
   tableToolbar?: boolean;
   /** Show a table actions menu on right-click inside a table. Defaults to true. */
   tableContextMenu?: boolean;
+  /** CSP nonce applied to generated spacing styles. */
+  cspNonce?: string;
   /** Native loading strategy for images inserted through the editor. Defaults to "lazy". */
   imageLoading?: ImageLoading | false;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
@@ -194,6 +196,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertString('content', config.content);
   assertString('placeholder', config.placeholder);
   assertString('ariaLabel', config.ariaLabel);
+  assertString('cspNonce', config.cspNonce);
   assertBoolean('readOnly', config.readOnly);
   assertBoolean('autofocus', config.autofocus);
   assertBoolean('sourceMode', config.sourceMode);

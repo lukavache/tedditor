@@ -260,6 +260,26 @@ alignment and background are stored as `data-e2-cell-align`, `data-e2-cell-valig
 Excel and Google Sheets tables paste as native tables, including Sheets' HTML origin wrapper and
 multi-line cells.
 
+## Block spacing
+
+Every paragraph and heading accepts a logical box margin and padding. Values use CSS shorthand
+order, but the sides are logical: block-start, inline-end, block-end, inline-start, so the same
+document mirrors correctly in RTL layouts.
+
+```ts
+editor.setBoxSpacing('margin', '8px 0'); // 8px block-start, 0, 8px block-end, 0
+editor.setBoxSpacing('padding', '4px 12px');
+editor.getBoxSpacing(); // { margin: '8px 0 8px 0', padding: '4px 12px 4px 12px' }
+editor.setBoxSpacing('margin', null); // reset
+```
+
+Only `px`, `rem`, `em`, `%` and unitless zero are accepted; padding cannot be negative. The toolbar's
+**Spacing** button opens a box-model editor with linked sides, size presets and reset.
+
+Spacing is stored as `data-e2-margin` / `data-e2-padding` attributes, never as inline CSS. Each editor
+generates a scoped `<style>` element containing only the values its document uses. Pass `cspNonce`
+(or `csp-nonce` on `<edit2-editor>`) to satisfy a nonce-based Content Security Policy.
+
 ## Scripts
 
 ```bash
