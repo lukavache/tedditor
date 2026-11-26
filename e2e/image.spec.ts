@@ -77,6 +77,70 @@ test('resizes an image from a corner handle', async ({ page }) => {
   await expect(image).toHaveCSS('width', `${width}px`);
 });
 
+test('aligns a selected image from the floating toolbar', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+
+  const toolbar = page.locator('.e2-image-toolbar');
+  await expect(toolbar).toBeVisible();
+
+  await toolbar.locator('[data-image-align="center"]').click();
+
+  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-align', 'center');
+  await expect(toolbar.locator('[data-image-align="center"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('#output')).toContainText('data-e2-align="center"');
+});
+
+test('edits alt text from the image toolbar', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+
+  const dialog = page.locator('.e2-image-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('input[name="alt"]').fill('A 120 by 80 pixel test image');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect(dialog).toBeHidden();
+  await expect(editor.locator('.e2-image__img')).toHaveAttribute(
+    'alt',
+    'A 120 by 80 pixel test image',
+  );
+  await expect(page.locator('#output')).toContainText('alt="A 120 by 80 pixel test image"');
+});
+
+test('warns about a missing alt text and removes the image', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  const image = editor.locator('.e2-image__img').first();
+  await image.click();
+  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+
+  const dialog = page.locator('.e2-image-dialog');
+  await dialog.locator('input[name="alt"]').fill('');
+  await dialog.locator('button[type="submit"]').click();
+  await expect(dialog).toBeHidden();
+
+  await expect(editor.locator('.e2-image__alt-warning')).toBeAttached();
+
+  await image.click();
+  await page.locator('.e2-image-toolbar [data-image-action="delete"]').click();
+
+  await expect(editor.locator('.e2-image')).toHaveCount(0);
+  await expect(page.locator('#output')).not.toContainText('<img');
+});
+
 test('moves an image by dragging without duplicating it', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

@@ -1,3 +1,4 @@
+import { isImageAlignment } from '@edit2/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 
@@ -57,6 +58,8 @@ export interface ImageNodeViewOptions {
   /** Called when a drag starts on the image body, with the node position at that moment. */
   onDragStart?: (pos: number) => void;
   onDragEnd?: () => void;
+  /** Called when the alt-text warning is activated. */
+  onRequestAlt?: (pos: number) => void;
 }
 
 function readSize(node: PMNode): { width: number | null; height: number | null } {
@@ -95,6 +98,22 @@ export function createImageNodeView(
   badge.setAttribute('aria-hidden', 'true');
   wrapper.append(badge);
 
+  const altWarning = document.createElement('button');
+  altWarning.type = 'button';
+  altWarning.className = 'e2-image__alt-warning';
+  altWarning.textContent = 'Add alt text';
+  altWarning.title = 'Add alternative text for accessibility';
+  altWarning.setAttribute('aria-label', 'Add alternative text for accessibility');
+  altWarning.addEventListener('mousedown', (event) => event.preventDefault());
+  altWarning.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const pos = getPos();
+    if (typeof pos === 'number') options.onRequestAlt?.(pos);
+  });
+  wrapper.append(altWarning);
+
   const handles = new Map<ImageCorner, HTMLSpanElement>();
   for (const corner of IMAGE_CORNERS) {
     const handle = document.createElement('span');
@@ -120,6 +139,13 @@ export function createImageNodeView(
 
     const alt = currentNode.attrs.alt == null ? '' : String(currentNode.attrs.alt);
     if (img.alt !== alt) img.alt = alt;
+    altWarning.hidden = alt.trim() !== '';
+
+    const alignment = isImageAlignment(currentNode.attrs.alignment)
+      ? currentNode.attrs.alignment
+      : null;
+    if (alignment) wrapper.dataset.e2Align = alignment;
+    else delete wrapper.dataset.e2Align;
 
     const title = currentNode.attrs.title == null ? '' : String(currentNode.attrs.title);
     if (title) img.title = title;
@@ -314,7 +340,12 @@ export function createImageNodeView(
     },
     stopEvent(event) {
       const target = event.target;
-      return target instanceof HTMLElement && target.classList.contains('e2-image__handle');
+      return (
+        target instanceof HTMLElement &&
+        (target.classList.contains('e2-image__handle') ||
+          target === altWarning ||
+          altWarning.contains(target))
+      );
     },
     ignoreMutation() {
       return true;

@@ -757,37 +757,48 @@ Playwright coverage.
 
 ---
 
-### Phase 2 — Images & File Manager (Weeks 5–6)
+### Phase 2 - Images & File Manager (Weeks 5-6)
 
 **Goal:** Real media workflows, not just an image URL field.
 
+> Progress 2026-11-26: image alignment, alt-text editing/warning, replace-with-preserved-attributes
+> and the selection toolbar are done, with unit and Playwright coverage. Caption/float, `<figure>`
+> output, upload cancel/retry, `srcset` and keyboard nudging remain. The adapter contract, runtime
+> validation, default XHR upload adapter and upload events already shipped earlier.
+
 **Image feature (`@edit2/image`)**
 
-- [ ] Image node/view with src, alt, title, width, height, alignment, link, caption.
-- [ ] Insert via file picker, drag-and-drop, paste and URL.
-- [ ] Upload placeholder with progress, cancel, retry and error states.
-- [ ] Resize handles with aspect-ratio lock and keyboard nudging.
-- [ ] Align/float and caption via `<figure>/<figcaption>`.
-- [ ] Replace image while preserving attributes.
+- [ ] Image node/view with src, alt, title, width, height, alignment, link, caption. _(missing
+      caption and image links; the rest ships)_
+- [x] Insert via file picker, drag-and-drop, paste and URL.
+- [ ] Upload placeholder with progress, cancel, retry and error states. _(preview, progress and
+      error rollback ship; cancel/retry missing)_
+- [ ] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing ships;
+      keyboard nudging missing)_
+- [ ] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment ships;
+      float and caption missing)_
+- [x] Replace image while preserving attributes.
 - [ ] Optional `srcset`/`sizes` and lazy loading.
-- [ ] Alt-text prompt/warning for accessibility.
-- [ ] Image toolbar with size, align, link, replace, delete.
+- [x] Alt-text prompt/warning for accessibility.
+- [ ] Image toolbar with size, align, link, replace, delete. _(align, alt, link, replace and delete
+      ship; size buttons missing because handles already cover resizing)_
 
 **File manager (`@edit2/file-manager`)**
 
-- [ ] `FileManagerAdapter` types and runtime validation.
-- [ ] Default upload adapter with configurable endpoint, headers, field name and response mapping.
+- [x] `FileManagerAdapter` types and runtime validation.
+- [x] Default upload adapter with configurable endpoint, headers, field name and response mapping.
 - [ ] Built-in browse modal: grid/list, search, breadcrumbs, upload, drag-drop, selection.
 - [ ] "Use my own modal" handoff via promise-based `browse`.
 - [ ] Attachment/link picker using the same adapter.
 - [ ] URL transforms for thumbnails/variants.
-- [ ] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
+- [x] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
+      _(upload events ship; `fileBrowse` arrives with the browse modal)_
 - [ ] Example adapters: local Express upload, S3 presigned URL, Cloudinary.
 
 **Quality**
 
 - [ ] Upload/paste/drag tests with a mock server (MSW).
-- [ ] XSS tests for image URLs and SVG handling.
+- [x] XSS tests for image URLs and SVG handling.
 - [ ] File-manager docs and recipes.
 
 **Deliverables:** `0.2.0-alpha` with image + file-manager packages.

@@ -1,5 +1,5 @@
 import { schema } from '@edit2/core';
-import { Plugin } from 'prosemirror-state';
+import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 
 export type BubbleCommand = 'bold' | 'italic' | 'underline' | 'link';
@@ -129,7 +129,12 @@ class BubbleMenuView {
   private position(): void {
     const { selection } = this.view.state;
 
-    if (!this.options.isEnabled() || selection.empty || !this.view.hasFocus()) {
+    if (
+      !this.options.isEnabled() ||
+      selection.empty ||
+      selection instanceof NodeSelection ||
+      !this.view.hasFocus()
+    ) {
       this.element.hidden = true;
       return;
     }

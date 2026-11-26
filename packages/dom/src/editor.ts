@@ -7,8 +7,11 @@ import {
   Edit2Emitter,
   type Edit2Error,
   type Edit2EventMap,
+  type ImageAlignment,
+  type ImageAttrsUpdate,
   type ImageOptions,
   type InsertTableOptions,
+  isImageAlignment,
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
@@ -41,6 +44,8 @@ import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
 import { type Edit2Config, type NormalizedEdit2Config, normalizeConfig } from './config';
+import { createImageDialog, type ImageDialogHandle } from './image-dialog';
+import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
@@ -105,6 +110,7 @@ export class Edit2Editor {
   private sourcePending = false;
   private draggedImage: { pos: number } | null = null;
   private linkDialog: LinkDialogHandle | null = null;
+  private imageDialog: ImageDialogHandle | null = null;
   private shiftPressed = false;
   private destroyed = false;
 
@@ -153,6 +159,19 @@ export class Edit2Editor {
         }),
       );
     }
+    if (config.imageToolbar !== false) {
+      plugins.push(
+        createImageToolbarPlugin({
+          root: this.root,
+          isEnabled: () => !this.readOnly && !this.isSourceMode,
+          onAlign: (target, alignment) => this.setImageAlignmentAt(target.pos, alignment),
+          onAlt: (target) => this.openImageDialog(target.pos),
+          onLink: (target) => this.openImageLink(target),
+          onReplace: (target) => void this.replaceImageAt(target.pos),
+          onDelete: (target) => this.removeImageAt(target.pos),
+        }),
+      );
+    }
 
     this.view = new EditorView(content, {
       state: createEditorState(initialHtml, plugins),
@@ -188,6 +207,9 @@ export class Edit2Editor {
             },
             onDragEnd: () => {
               this.draggedImage = null;
+            },
+            onRequestAlt: (pos) => {
+              this.openImageDialog(pos);
             },
           }),
         task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
@@ -389,6 +411,79 @@ export class Edit2Editor {
     return handled;
   }
 
+  /** Aligns the selected image. `null` restores the default inline flow. */
+  setImageAlignment(alignment: ImageAlignment | null): boolean {
+    const { state, view } = this;
+    const handled = commands.updateImage({ alignment })(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Updates the selected image's alt text. */
+  setImageAlt(alt: string | null): boolean {
+    const { state, view } = this;
+    const handled = commands.updateImage({ alt })(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Removes the selected image. */
+  removeImage(): boolean {
+    const { state, view } = this;
+    const handled = commands.removeImage()(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Opens the alt/title dialog for the selected image, or the image at `pos`. */
+  openImageDialog(pos?: number): void {
+    if (this.readOnly || this.isSourceMode) return;
+
+    const target = pos ?? this.selectedImagePos();
+    if (target == null) return;
+
+    const node = this.imageNodeAt(target);
+    if (!node) return;
+
+    this.imageDialog?.destroy();
+    this.selectImageAt(target);
+
+    this.imageDialog = createImageDialog(this.root, {
+      initialAlt: node.attrs.alt == null ? '' : String(node.attrs.alt),
+      initialTitle: node.attrs.title == null ? '' : String(node.attrs.title),
+      onApply: ({ alt, title }) => {
+        this.updateImageAt(target, { alt: alt || null, title: title || null });
+        this.selectImageAt(target);
+        this.view.focus();
+      },
+      onClose: () => {
+        this.imageDialog = null;
+      },
+    });
+
+    this.imageDialog.open();
+  }
+
+  /** Opens the link editor with the selected image as its target. */
+  openImageLink(target?: ImageTarget): boolean {
+    const pos = target?.pos ?? this.selectedImagePos();
+    if (pos == null) return false;
+
+    this.selectImageAt(pos);
+    this.openLinkDialog();
+    return true;
+  }
+
+  /** Opens the image picker and replaces the selected image, keeping its size and alignment. */
+  async replaceImage(): Promise<boolean> {
+    const target = this.selectedImagePos();
+    if (target == null) return false;
+
+    const files = await this.imagePicker.open();
+    const file = files[0];
+    return file ? this.replaceImageFile(file, target) : false;
+  }
+
   /** Returns the current selection as serializable offsets. */
   getSelection(): Edit2SelectionInfo {
     const { from, to, empty } = this.view.state.selection;
@@ -482,6 +577,126 @@ export class Edit2Editor {
     } finally {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     }
+  }
+
+  /**
+   * Replaces the image at `pos` with a file, keeping its width, alignment, alt text and title.
+   * The old image stays visible until the upload succeeds, then the preview is swapped atomically.
+   */
+  async replaceImageFile(file: File, pos: number): Promise<boolean> {
+    if (this.destroyed || this.readOnly || this.isSourceMode) return false;
+
+    if (!file.type.startsWith('image/')) {
+      this.reportError(
+        new FileManagerError('upload-failed', `Edit2: "${file.name}" is not an image.`),
+      );
+      return false;
+    }
+
+    const current = this.imageNodeAt(pos);
+    if (!current) return false;
+
+    const previewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
+    const uploadId = createUploadId();
+    const keep: ImageAttrsUpdate = {
+      ...(typeof current.attrs.width === 'number'
+        ? { width: current.attrs.width, height: null }
+        : {}),
+      ...(isImageAlignment(current.attrs.alignment) ? { alignment: current.attrs.alignment } : {}),
+      ...(current.attrs.alt ? { alt: String(current.attrs.alt) } : {}),
+      ...(current.attrs.title ? { title: String(current.attrs.title) } : {}),
+    };
+    const previewed = previewUrl ? this.updateImageAt(pos, { src: previewUrl, uploadId }) : false;
+
+    this.emitUpload('edit2:upload-start', { file, uploadId });
+
+    try {
+      const attrs = await this.uploadImage(file, uploadId);
+      const merged = { ...attrs, ...keep, uploadId: null };
+
+      if (previewed) {
+        commands.updateImage(merged, uploadId)(this.view.state, this.view.dispatch, this.view);
+      } else {
+        this.updateImageAt(pos, merged);
+      }
+
+      this.emitUpload('edit2:upload-success', { file, uploadId });
+      return true;
+    } catch (error) {
+      if (previewed) {
+        commands.updateImage({ src: String(current.attrs.src), uploadId: null }, uploadId)(
+          this.view.state,
+          this.view.dispatch,
+          this.view,
+        );
+      }
+
+      this.reportError(toEdit2Error(error));
+      this.emitUpload('edit2:upload-error', { file, uploadId, error });
+      return false;
+    } finally {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }
+  }
+
+  private imageNodeAt(pos: number) {
+    const node = this.view.state.doc.nodeAt(pos);
+    return node && node.type === this.view.state.schema.nodes.image ? node : null;
+  }
+
+  private selectedImagePos(): number | null {
+    const { selection } = this.view.state;
+    const imageType = this.view.state.schema.nodes.image;
+
+    if (selection instanceof NodeSelection && selection.node.type === imageType) {
+      return selection.from;
+    }
+
+    const { $from } = selection;
+    if ($from.nodeAfter?.type === imageType) return $from.pos;
+    if ($from.nodeBefore?.type === imageType) return $from.pos - $from.nodeBefore.nodeSize;
+
+    return null;
+  }
+
+  private selectImageAt(pos: number): void {
+    const node = this.imageNodeAt(pos);
+    if (!node) return;
+
+    this.view.dispatch(
+      this.view.state.tr.setSelection(NodeSelection.create(this.view.state.doc, pos)),
+    );
+  }
+
+  private updateImageAt(pos: number, attrs: ImageAttrsUpdate): boolean {
+    const node = this.imageNodeAt(pos);
+    if (!node) return false;
+
+    this.view.dispatch(
+      this.view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attrs }),
+    );
+    return true;
+  }
+
+  private setImageAlignmentAt(pos: number, alignment: ImageAlignment): boolean {
+    const changed = this.updateImageAt(pos, { alignment });
+    if (changed) this.selectImageAt(pos);
+    return changed;
+  }
+
+  private removeImageAt(pos: number): boolean {
+    const node = this.imageNodeAt(pos);
+    if (!node) return false;
+
+    this.view.dispatch(this.view.state.tr.delete(pos, pos + node.nodeSize).scrollIntoView());
+    this.view.focus();
+    return true;
+  }
+
+  private async replaceImageAt(pos: number): Promise<void> {
+    const files = await this.imagePicker.open();
+    const file = files[0];
+    if (file) await this.replaceImageFile(file, pos);
   }
 
   /**
@@ -617,6 +832,8 @@ export class Edit2Editor {
     this.events.clear();
     this.linkDialog?.destroy();
     this.linkDialog = null;
+    this.imageDialog?.destroy();
+    this.imageDialog = null;
     this.sourceEditor?.destroy();
     this.sourceContainer?.remove();
     this.sourceEditor = null;

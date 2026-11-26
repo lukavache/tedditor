@@ -15,6 +15,7 @@ const OBSERVED_ATTRIBUTES = [
   'aria-label',
   'source-mode',
   'bubble-menu',
+  'image-toolbar',
   'name',
 ];
 
@@ -182,6 +183,7 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'aria-label':
       case 'source-mode':
       case 'bubble-menu':
+      case 'image-toolbar':
         this.remount();
         break;
       default:
@@ -219,6 +221,7 @@ export class Edit2EditorElement extends HTMLElementBase {
         ariaLabel: this.getAttribute('aria-label') ?? undefined,
         sourceMode: this.getAttribute('source-mode') !== 'false',
         bubbleMenu: this.getAttribute('bubble-menu') !== 'false',
+        imageToolbar: this.getAttribute('image-toolbar') !== 'false',
         fileManager: this.fileManager ?? undefined,
         onChange: ({ html }) => this.handleChange(html),
         onSelection: (selection) => this.emit('edit2:selection', selection),

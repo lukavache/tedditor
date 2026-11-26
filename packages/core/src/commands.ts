@@ -19,8 +19,10 @@ import {
 import {
   type AlignmentValue,
   type ColorValue,
+  type ImageAlignment,
   isAlignmentValue,
   isColorValue,
+  isImageAlignment,
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
@@ -500,13 +502,17 @@ export function getLink(state: EditorState): LinkAttrs | null {
     let found: Mark | null = null;
 
     state.doc.nodesBetween(from, to, (node) => {
-      if (found || !node.isText) return;
+      if (found || !node.isInline) return;
       found = link.isInSet(node.marks) ?? null;
       return found ? false : undefined;
     });
 
     if (found) return linkAttrs(found);
   }
+
+  const adjacent = $from.nodeAfter ?? $from.nodeBefore;
+  const adjacentMark = adjacent ? link.isInSet(adjacent.marks) : null;
+  if (adjacentMark) return linkAttrs(adjacentMark);
 
   const mark = link.isInSet(state.storedMarks ?? $from.marks());
   return mark ? linkAttrs(mark) : null;
@@ -569,6 +575,7 @@ export interface ImageOptions {
   title?: string | null;
   width?: number | null;
   height?: number | null;
+  alignment?: ImageAlignment | null;
   /** Internal marker used to find the image while its upload is in flight. */
   uploadId?: string | null;
 }
@@ -588,6 +595,7 @@ function imageAttrsFrom(options: ImageOptions): Record<string, unknown> {
     title: options.title ?? null,
     width: positiveDimension(options.width),
     height: positiveDimension(options.height),
+    alignment: isImageAlignment(options.alignment) ? options.alignment : null,
     uploadId: options.uploadId ?? null,
   };
 }
@@ -600,6 +608,9 @@ function imagePatchFrom(attrs: ImageAttrsUpdate): Record<string, unknown> {
   if (attrs.title !== undefined) patch.title = attrs.title;
   if (attrs.width !== undefined) patch.width = positiveDimension(attrs.width);
   if (attrs.height !== undefined) patch.height = positiveDimension(attrs.height);
+  if (attrs.alignment !== undefined) {
+    patch.alignment = isImageAlignment(attrs.alignment) ? attrs.alignment : null;
+  }
   if (attrs.uploadId !== undefined) patch.uploadId = attrs.uploadId;
 
   return patch;

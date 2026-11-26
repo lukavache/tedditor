@@ -60,6 +60,15 @@ export function isAlignmentValue(value: unknown): value is AlignmentValue {
 /** Attribute name used in serialized HTML so alignment survives a round-trip. */
 export const ALIGNMENT_ATTR = 'data-e2-align';
 
+/** Images align but do not justify. */
+export const IMAGE_ALIGNMENT_VALUES = ['left', 'center', 'right'] as const;
+
+export type ImageAlignment = (typeof IMAGE_ALIGNMENT_VALUES)[number];
+
+export function isImageAlignment(value: unknown): value is ImageAlignment {
+  return typeof value === 'string' && (IMAGE_ALIGNMENT_VALUES as readonly string[]).includes(value);
+}
+
 /** Named colors for the text color and highlight marks. The stylesheet owns the actual values. */
 export const COLOR_VALUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'] as const;
 
@@ -184,6 +193,16 @@ const baseNodes: Record<string, NodeSpec> = {
       title: { default: null },
       width: { default: null },
       height: { default: null },
+      alignment: {
+        default: null,
+        validate: (value: unknown) => {
+          if (value != null && !isImageAlignment(value)) {
+            throw new RangeError(
+              `Invalid image alignment "${String(value)}". Expected one of: ${IMAGE_ALIGNMENT_VALUES.join(', ')}.`,
+            );
+          }
+        },
+      },
       /** Internal marker used to find an image while its upload is in flight. Never serialized. */
       uploadId: { default: null },
     },
@@ -202,6 +221,9 @@ const baseNodes: Record<string, NodeSpec> = {
             title: dom.getAttribute('title'),
             width: readDimension(dom.getAttribute('width')),
             height: readDimension(dom.getAttribute('height')),
+            alignment: isImageAlignment(dom.getAttribute(ALIGNMENT_ATTR))
+              ? (dom.getAttribute(ALIGNMENT_ATTR) as ImageAlignment)
+              : null,
           };
         },
       },
@@ -215,6 +237,7 @@ const baseNodes: Record<string, NodeSpec> = {
       if (node.attrs.title) attrs.title = node.attrs.title;
       if (typeof node.attrs.width === 'number') attrs.width = String(node.attrs.width);
       if (typeof node.attrs.height === 'number') attrs.height = String(node.attrs.height);
+      if (isImageAlignment(node.attrs.alignment)) attrs[ALIGNMENT_ATTR] = node.attrs.alignment;
 
       return ['img', attrs];
     },

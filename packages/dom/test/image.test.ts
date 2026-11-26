@@ -1,4 +1,5 @@
 import type { FileManagerAdapter } from '@edit2/file-manager';
+import { NodeSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, type Edit2Editor } from '../src';
 
@@ -15,6 +16,22 @@ function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Edit2E
 function createPngFile(name = 'pixel.png'): File {
   const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
   return new File([png], name, { type: 'image/png' });
+}
+
+function selectImage(editor: Edit2Editor): number {
+  let pos: number | null = null;
+
+  editor.state.doc.descendants((node, nodePos) => {
+    if (node.type.name !== 'image') return true;
+    pos = nodePos;
+    return false;
+  });
+
+  if (pos == null) throw new Error('No image in the document.');
+
+  editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
+
+  return pos;
 }
 
 beforeEach(() => {
@@ -145,6 +162,112 @@ describe('image uploads', () => {
 
     expect(upload).toHaveBeenCalledOnce();
     expect(editor.getHTML()).toContain('https://cdn.example.test/late.png');
+
+    editor.destroy();
+  });
+});
+
+describe('image controls', () => {
+  const IMAGE = '<p><img src="https://cdn.example.test/cat.png" alt="Cat"></p>';
+
+  it('shows the image toolbar and applies alignment', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    const toolbar = container.querySelector<HTMLElement>('.e2-image-toolbar');
+    if (!toolbar) throw new Error('Image toolbar is missing.');
+
+    expect(toolbar.hidden).toBe(false);
+
+    toolbar
+      .querySelector<HTMLButtonElement>('[data-image-align="center"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).toContain('data-e2-align="center"');
+    expect(toolbar.querySelector('[data-image-align="center"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+
+    editor.destroy();
+  });
+
+  it('edits alt text from the image dialog', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    if (!dialog) throw new Error('Image dialog is missing.');
+
+    const alt = dialog.querySelector<HTMLInputElement>('input[name="alt"]');
+    if (!alt) throw new Error('Alt input is missing.');
+
+    alt.value = 'A relaxed cat';
+    dialog
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(editor.getHTML()).toContain('alt="A relaxed cat"');
+    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('removes the selected image from the toolbar', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="delete"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).not.toContain('<img');
+    expect(container.querySelector<HTMLElement>('.e2-image-toolbar')?.hidden).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('can hide the image toolbar', () => {
+    const editor = mount({ content: IMAGE, imageToolbar: false });
+    selectImage(editor);
+
+    expect(container.querySelector('.e2-image-toolbar')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('exposes image alignment, alt and removal APIs', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    expect(editor.setImageAlignment('right')).toBe(true);
+    expect(editor.getHTML()).toContain('data-e2-align="right"');
+    expect(editor.setImageAlt('Cat on a mat')).toBe(true);
+    expect(editor.getHTML()).toContain('alt="Cat on a mat"');
+    expect(editor.removeImage()).toBe(true);
+    expect(editor.getHTML()).not.toContain('<img');
+
+    editor.destroy();
+  });
+
+  it('replaces an image while preserving size and alignment', async () => {
+    const editor = mount({
+      content:
+        '<p><img src="https://cdn.example.test/cat.png" alt="Old cat" width="120" data-e2-align="center"></p>',
+    });
+    const pos = selectImage(editor);
+
+    const replaced = await editor.replaceImageFile(createPngFile('new.png'), pos);
+    const html = editor.getHTML();
+
+    expect(replaced).toBe(true);
+    expect(html).toMatch(/src="data:image\/png;base64,/);
+    expect(html).toContain('width="120"');
+    expect(html).toContain('data-e2-align="center"');
+    expect(html).toContain('alt="Old cat"');
 
     editor.destroy();
   });

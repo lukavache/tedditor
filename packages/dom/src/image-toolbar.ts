@@ -1,0 +1,162 @@
+import type { ImageAlignment } from '@edit2/core';
+import type { Node as PMNode } from 'prosemirror-model';
+import { NodeSelection, Plugin } from 'prosemirror-state';
+import type { EditorView } from 'prosemirror-view';
+
+export interface ImageTarget {
+  pos: number;
+  node: PMNode;
+}
+
+export interface ImageToolbarOptions {
+  root: HTMLElement;
+  isEnabled: () => boolean;
+  onAlign(target: ImageTarget, alignment: ImageAlignment): void;
+  onAlt(target: ImageTarget): void;
+  onLink(target: ImageTarget): void;
+  onReplace(target: ImageTarget): void;
+  onDelete(target: ImageTarget): void;
+}
+
+const TEMPLATE = `
+  <span class="e2-image-toolbar__group" role="group" aria-label="Alignment">
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="left" title="Align left" aria-label="Align left">L</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="center" title="Align center" aria-label="Align center">C</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="right" title="Align right" aria-label="Align right">R</button>
+  </span>
+  <span class="e2-image-toolbar__group" role="group" aria-label="Image actions">
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit alt text">Alt</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="link" title="Edit image link">Link</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="replace" title="Replace image">Replace</button>
+    <button type="button" class="e2-button e2-image-toolbar__button e2-image-toolbar__button--danger" data-image-action="delete" title="Delete image">Delete</button>
+  </span>
+`;
+
+class ImageToolbarView {
+  private readonly element: HTMLElement;
+  private target: ImageTarget | null = null;
+
+  constructor(
+    private readonly view: EditorView,
+    private readonly options: ImageToolbarOptions,
+  ) {
+    this.element = document.createElement('div');
+    this.element.className = 'e2-image-toolbar';
+    this.element.setAttribute('role', 'toolbar');
+    this.element.setAttribute('aria-label', 'Image actions');
+    this.element.hidden = true;
+    this.element.innerHTML = TEMPLATE;
+
+    this.element.addEventListener('mousedown', (event) => event.preventDefault());
+    this.element.addEventListener('click', this.handleClick);
+    this.element.addEventListener('keydown', this.handleKeydown);
+
+    options.root.append(this.element);
+    this.update(view);
+  }
+
+  update(view: EditorView): void {
+    const target = this.findTarget(view);
+
+    if (!target || !this.options.isEnabled()) {
+      this.target = null;
+      this.element.hidden = true;
+      return;
+    }
+
+    this.target = target;
+    this.element.hidden = false;
+    this.updateButtons(target);
+    this.position(view, target);
+  }
+
+  destroy(): void {
+    this.element.removeEventListener('click', this.handleClick);
+    this.element.removeEventListener('keydown', this.handleKeydown);
+    this.element.remove();
+  }
+
+  private findTarget(view: EditorView): ImageTarget | null {
+    const { selection } = view.state;
+
+    if (!(selection instanceof NodeSelection)) return null;
+    if (selection.node.type !== view.state.schema.nodes.image) return null;
+
+    return { pos: selection.from, node: selection.node };
+  }
+
+  private updateButtons(target: ImageTarget): void {
+    const alignment = target.node.attrs.alignment as ImageAlignment | null;
+
+    for (const button of this.element.querySelectorAll<HTMLButtonElement>('[data-image-align]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.imageAlign === alignment));
+    }
+
+    const altButton = this.element.querySelector<HTMLButtonElement>('[data-image-action="alt"]');
+    const hasAlt = typeof target.node.attrs.alt === 'string' && target.node.attrs.alt.trim() !== '';
+    altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
+    altButton?.setAttribute('aria-label', hasAlt ? 'Edit alt text' : 'Edit alt text (missing)');
+    altButton?.setAttribute('title', hasAlt ? 'Edit alt text' : 'Alt text is missing');
+  }
+
+  private position(view: EditorView, target: ImageTarget): void {
+    const dom = view.nodeDOM(target.pos);
+    if (!(dom instanceof HTMLElement)) return;
+
+    const rect = dom.getBoundingClientRect();
+    const rootRect = this.options.root.getBoundingClientRect();
+    const toolbarWidth = this.element.offsetWidth || 260;
+    const toolbarHeight = this.element.offsetHeight || 34;
+    const center = rect.left - rootRect.left + rect.width / 2;
+    const above = rect.top - rootRect.top - toolbarHeight - 8;
+    const top = above >= 4 ? above : rect.bottom - rootRect.top + 8;
+    const half = toolbarWidth / 2;
+    const min = half + 4;
+    const max = Math.max(min, rootRect.width - half - 4);
+
+    this.element.style.left = `${Math.min(Math.max(center, min), max)}px`;
+    this.element.style.top = `${top}px`;
+  }
+
+  private handleClick = (event: MouseEvent): void => {
+    const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+    if (!button || !this.target) return;
+
+    const alignment = button.dataset.imageAlign as ImageAlignment | undefined;
+    if (alignment) {
+      this.options.onAlign(this.target, alignment);
+      return;
+    }
+
+    switch (button.dataset.imageAction) {
+      case 'alt':
+        this.options.onAlt(this.target);
+        break;
+      case 'link':
+        this.options.onLink(this.target);
+        break;
+      case 'replace':
+        this.options.onReplace(this.target);
+        break;
+      case 'delete':
+        this.options.onDelete(this.target);
+        break;
+      default:
+        break;
+    }
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+
+    this.element.hidden = true;
+    this.view.focus();
+  };
+}
+
+/** Floating actions for the selected image. */
+export function createImageToolbarPlugin(options: ImageToolbarOptions): Plugin {
+  return new Plugin({
+    view: (view) => new ImageToolbarView(view, options),
+  });
+}

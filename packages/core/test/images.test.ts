@@ -34,6 +34,12 @@ describe('images', () => {
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
+  it('round-trips image alignment', () => {
+    const html = '<p><img src="/uploads/cat.png" alt="" data-e2-align="center"></p>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
   it('inserts an image at the cursor', () => {
     const initial = createEditorState('<p>Hello</p>');
     const result = applyCommand(

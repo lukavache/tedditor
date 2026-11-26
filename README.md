@@ -36,7 +36,8 @@ The current skeleton supports:
 - Blockquotes
 - Tables: insert, add/remove rows and columns, merge cells, toggle header row, resize columns
 - Images: insert from a file picker, drag-drop or paste, with upload progress, a local preview,
-  drag-to-move and corner-handle resizing
+  drag-to-move, corner-handle resizing, a selection toolbar (align, alt text, link, replace,
+  delete) and a missing-alt warning
 - File-manager adapters for any storage backend, plus a default XHR upload adapter
 - Token-based block spacing (`none`–`xl`) via `data-e2-spacing`, scaled with container queries
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
@@ -109,6 +110,12 @@ const editor = createEditor({
   the final size is stored as `width`/`height` attributes in the HTML.
 - Drag the image body to move it. A plain drag moves the image; hold Ctrl (Alt on macOS) to copy it.
 - A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
+- Click an image to open its floating toolbar: align left/center/right, edit alt text and title,
+  insert or edit a link, replace the file, or delete the image. Replacing keeps the size, alignment
+  and alt text.
+- Images without alt text show an "Add alt text" pill when hovered or selected. Selecting an image
+  hides the text bubble menu so the two toolbars never overlap.
+- `imageToolbar: false` (or `image-toolbar="false"` on the element) disables the floating toolbar.
 - Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
   production HTML.
 - If your media library has its own modal, implement `browse()` instead of `upload()`.

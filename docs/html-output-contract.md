@@ -74,6 +74,8 @@ created directly through `setLink()`; set it yourself for new-tab links created 
 - `src` is required. `alt` is always emitted, as an empty string when missing.
 - `title`, `width` and `height` are optional. Dimensions are positive integers.
 - Resizing writes `width` and `height` in pixels; the rendered image keeps its aspect ratio.
+- Images may carry `data-e2-align="left|center|right"`. Alignment is stored on the image, not on its
+  parent paragraph. Images are not justified.
 
 ## Sanitization
 

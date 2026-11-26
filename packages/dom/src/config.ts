@@ -24,6 +24,8 @@ export interface Edit2Config {
   sourceMode?: boolean;
   /** Show a compact formatting menu next to text selections. Defaults to true. */
   bubbleMenu?: boolean;
+  /** Show the floating actions toolbar when an image is selected. Defaults to true. */
+  imageToolbar?: boolean;
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
   fileManager?: FileManagerAdapter;
   /** Core plugins contributing ProseMirror plugins, commands and toolbar items. */
@@ -40,7 +42,14 @@ export interface Edit2Config {
 export interface NormalizedEdit2Config
   extends Omit<
     Edit2Config,
-    'theme' | 'toolbar' | 'plugins' | 'readOnly' | 'sourceMode' | 'bubbleMenu' | 'autofocus'
+    | 'theme'
+    | 'toolbar'
+    | 'plugins'
+    | 'readOnly'
+    | 'sourceMode'
+    | 'bubbleMenu'
+    | 'imageToolbar'
+    | 'autofocus'
   > {
   theme: Edit2Theme;
   toolbar: ToolbarItem[] | null;
@@ -48,6 +57,7 @@ export interface NormalizedEdit2Config
   readOnly: boolean;
   sourceMode: boolean;
   bubbleMenu: boolean;
+  imageToolbar: boolean;
   autofocus: boolean;
 }
 
@@ -176,6 +186,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertBoolean('autofocus', config.autofocus);
   assertBoolean('sourceMode', config.sourceMode);
   assertBoolean('bubbleMenu', config.bubbleMenu);
+  assertBoolean('imageToolbar', config.imageToolbar);
 
   if (config.theme !== undefined && !THEMES.includes(config.theme)) {
     throw new TypeError('Edit2: "theme" must be "light", "dark" or "auto".');
@@ -201,6 +212,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     readOnly: config.readOnly ?? false,
     sourceMode: config.sourceMode ?? true,
     bubbleMenu: config.bubbleMenu ?? true,
+    imageToolbar: config.imageToolbar ?? true,
     autofocus: config.autofocus ?? false,
     plugins,
   };
