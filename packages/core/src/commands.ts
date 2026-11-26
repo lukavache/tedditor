@@ -20,9 +20,11 @@ import {
   type AlignmentValue,
   type ColorValue,
   type ImageAlignment,
+  type ImageFloat,
   isAlignmentValue,
   isColorValue,
   isImageAlignment,
+  isImageFloat,
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
@@ -576,6 +578,7 @@ export interface ImageOptions {
   width?: number | null;
   height?: number | null;
   alignment?: ImageAlignment | null;
+  float?: ImageFloat | null;
   /** Internal marker used to find the image while its upload is in flight. */
   uploadId?: string | null;
 }
@@ -596,6 +599,7 @@ function imageAttrsFrom(options: ImageOptions): Record<string, unknown> {
     width: positiveDimension(options.width),
     height: positiveDimension(options.height),
     alignment: isImageAlignment(options.alignment) ? options.alignment : null,
+    float: isImageFloat(options.float) ? options.float : null,
     uploadId: options.uploadId ?? null,
   };
 }
@@ -610,6 +614,9 @@ function imagePatchFrom(attrs: ImageAttrsUpdate): Record<string, unknown> {
   if (attrs.height !== undefined) patch.height = positiveDimension(attrs.height);
   if (attrs.alignment !== undefined) {
     patch.alignment = isImageAlignment(attrs.alignment) ? attrs.alignment : null;
+  }
+  if (attrs.float !== undefined) {
+    patch.float = isImageFloat(attrs.float) ? attrs.float : null;
   }
   if (attrs.uploadId !== undefined) patch.uploadId = attrs.uploadId;
 
@@ -771,7 +778,8 @@ export function wrapImageInFigure(caption = ''): Command {
 
     if (before.size) blocks.push(paragraph.type.create(paragraph.attrs, before));
 
-    const imageParagraph = paragraph.type.create(paragraph.attrs, node);
+    const captioned = node.attrs.float ? node.type.create({ ...node.attrs, float: null }) : node;
+    const imageParagraph = paragraph.type.create(paragraph.attrs, captioned);
     const captionNode = captionType.create(null, caption ? state.schema.text(caption) : undefined);
     blocks.push(figureType.create(null, [imageParagraph, captionNode]));
 

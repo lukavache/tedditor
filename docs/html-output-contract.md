@@ -76,6 +76,8 @@ created directly through `setLink()`; set it yourself for new-tab links created 
 - Resizing writes `width` and `height` in pixels; the rendered image keeps its aspect ratio.
 - Images may carry `data-e2-align="left|center|right"`. Alignment is stored on the image, not on its
   parent paragraph. Images are not justified.
+- Images may carry `data-e2-float="left|right"`. Floats let following text wrap around the image and
+  are stored on the image itself. A floated image cannot have a caption; wrapping removes the float.
 
 Captioned images are wrapped in a figure:
 

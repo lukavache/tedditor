@@ -69,6 +69,18 @@ export function isImageAlignment(value: unknown): value is ImageAlignment {
   return typeof value === 'string' && (IMAGE_ALIGNMENT_VALUES as readonly string[]).includes(value);
 }
 
+/** Images can float so surrounding text wraps around them. */
+export const IMAGE_FLOAT_VALUES = ['left', 'right'] as const;
+
+export type ImageFloat = (typeof IMAGE_FLOAT_VALUES)[number];
+
+export function isImageFloat(value: unknown): value is ImageFloat {
+  return typeof value === 'string' && (IMAGE_FLOAT_VALUES as readonly string[]).includes(value);
+}
+
+/** Attribute name used in serialized HTML so image floats survive a round-trip. */
+export const IMAGE_FLOAT_ATTR = 'data-e2-float';
+
 /** Named colors for the text color and highlight marks. The stylesheet owns the actual values. */
 export const COLOR_VALUES = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'] as const;
 
@@ -217,6 +229,16 @@ const baseNodes: Record<string, NodeSpec> = {
           }
         },
       },
+      float: {
+        default: null,
+        validate: (value: unknown) => {
+          if (value != null && !isImageFloat(value)) {
+            throw new RangeError(
+              `Invalid image float "${String(value)}". Expected one of: ${IMAGE_FLOAT_VALUES.join(', ')}.`,
+            );
+          }
+        },
+      },
       /** Internal marker used to find an image while its upload is in flight. Never serialized. */
       uploadId: { default: null },
     },
@@ -238,6 +260,9 @@ const baseNodes: Record<string, NodeSpec> = {
             alignment: isImageAlignment(dom.getAttribute(ALIGNMENT_ATTR))
               ? (dom.getAttribute(ALIGNMENT_ATTR) as ImageAlignment)
               : null,
+            float: isImageFloat(dom.getAttribute(IMAGE_FLOAT_ATTR))
+              ? (dom.getAttribute(IMAGE_FLOAT_ATTR) as ImageFloat)
+              : null,
           };
         },
       },
@@ -252,6 +277,7 @@ const baseNodes: Record<string, NodeSpec> = {
       if (typeof node.attrs.width === 'number') attrs.width = String(node.attrs.width);
       if (typeof node.attrs.height === 'number') attrs.height = String(node.attrs.height);
       if (isImageAlignment(node.attrs.alignment)) attrs[ALIGNMENT_ATTR] = node.attrs.alignment;
+      if (isImageFloat(node.attrs.float)) attrs[IMAGE_FLOAT_ATTR] = node.attrs.float;
 
       return ['img', attrs];
     },

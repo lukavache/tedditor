@@ -114,9 +114,10 @@ const editor = createEditor({
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
   events.
-- Click an image to open its floating toolbar: align left/center/right, edit alt text and title,
-  insert or edit a link, toggle a caption, replace the file, or delete the image. Replacing keeps
-  the size, alignment and alt text.
+- Click an image to open its floating toolbar: align left/center/right, float left/right so text
+  wraps around it, edit alt text and title, insert or edit a link, toggle a caption, replace the
+  file, or delete the image. Replacing keeps the size, alignment and alt text. Floats are stored as
+  `data-e2-float` and cannot be combined with a caption.
 - Captions use real `<figure>`/`<figcaption>` markup. Clicking Caption wraps the image in a figure
   and moves the cursor into the caption; clicking it again moves the caption text into a paragraph
   below the image. `editor.setImageCaption()`, `editor.toggleImageCaption()` and

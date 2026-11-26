@@ -1,4 +1,4 @@
-import { isImageAlignment } from '@edit2/core';
+import { isImageAlignment, isImageFloat } from '@edit2/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 
@@ -146,6 +146,10 @@ export function createImageNodeView(
       : null;
     if (alignment) wrapper.dataset.e2Align = alignment;
     else delete wrapper.dataset.e2Align;
+
+    const float = isImageFloat(currentNode.attrs.float) ? currentNode.attrs.float : null;
+    if (float) wrapper.dataset.e2Float = float;
+    else delete wrapper.dataset.e2Float;
 
     const title = currentNode.attrs.title == null ? '' : String(currentNode.attrs.title);
     if (title) img.title = title;

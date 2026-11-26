@@ -1,4 +1,4 @@
-import type { ImageAlignment } from '@edit2/core';
+import type { ImageAlignment, ImageFloat } from '@edit2/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
@@ -12,6 +12,7 @@ export interface ImageToolbarOptions {
   root: HTMLElement;
   isEnabled: () => boolean;
   onAlign(target: ImageTarget, alignment: ImageAlignment): void;
+  onFloat(target: ImageTarget, float: ImageFloat | null): void;
   onAlt(target: ImageTarget): void;
   onCaption(target: ImageTarget): void;
   onLink(target: ImageTarget): void;
@@ -24,6 +25,10 @@ const TEMPLATE = `
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="left" title="Align left" aria-label="Align left">L</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="center" title="Align center" aria-label="Align center">C</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="right" title="Align right" aria-label="Align right">R</button>
+  </span>
+  <span class="e2-image-toolbar__group" role="group" aria-label="Text wrapping">
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-float="left" title="Float left" aria-label="Float left" aria-pressed="false">Float L</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-float="right" title="Float right" aria-label="Float right" aria-pressed="false">Float R</button>
   </span>
   <span class="e2-image-toolbar__group" role="group" aria-label="Image actions">
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit alt text">Alt</button>
@@ -94,18 +99,27 @@ class ImageToolbarView {
       button.setAttribute('aria-pressed', String(button.dataset.imageAlign === alignment));
     }
 
-    const altButton = this.element.querySelector<HTMLButtonElement>('[data-image-action="alt"]');
-    const hasAlt = typeof target.node.attrs.alt === 'string' && target.node.attrs.alt.trim() !== '';
-    altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
-    altButton?.setAttribute('aria-label', hasAlt ? 'Edit alt text' : 'Edit alt text (missing)');
-    altButton?.setAttribute('title', hasAlt ? 'Edit alt text' : 'Alt text is missing');
-
     const captionButton = this.element.querySelector<HTMLButtonElement>(
       '[data-image-action="caption"]',
     );
     const hasCaption = this.hasFigureAncestor(target.pos);
     captionButton?.setAttribute('aria-pressed', String(hasCaption));
     captionButton?.setAttribute('title', hasCaption ? 'Remove caption' : 'Add caption');
+
+    const float = target.node.attrs.float as ImageFloat | null;
+    for (const button of this.element.querySelectorAll<HTMLButtonElement>('[data-image-float]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.imageFloat === float));
+      button.disabled = hasCaption;
+      button.title = hasCaption
+        ? 'Remove the caption before floating'
+        : `Float ${button.dataset.imageFloat}`;
+    }
+
+    const altButton = this.element.querySelector<HTMLButtonElement>('[data-image-action="alt"]');
+    const hasAlt = typeof target.node.attrs.alt === 'string' && target.node.attrs.alt.trim() !== '';
+    altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
+    altButton?.setAttribute('aria-label', hasAlt ? 'Edit alt text' : 'Edit alt text (missing)');
+    altButton?.setAttribute('title', hasAlt ? 'Edit alt text' : 'Alt text is missing');
   }
 
   private hasFigureAncestor(pos: number): boolean {
@@ -144,6 +158,13 @@ class ImageToolbarView {
     const alignment = button.dataset.imageAlign as ImageAlignment | undefined;
     if (alignment) {
       this.options.onAlign(this.target, alignment);
+      return;
+    }
+
+    const float = button.dataset.imageFloat as ImageFloat | undefined;
+    if (float) {
+      const current = this.target.node.attrs.float as ImageFloat | null;
+      this.options.onFloat(this.target, current === float ? null : float);
       return;
     }
 

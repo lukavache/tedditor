@@ -97,6 +97,26 @@ test('aligns a selected image from the floating toolbar', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('data-e2-align="center"');
 });
 
+test('floats a selected image so text wraps around it', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+
+  const toolbar = page.locator('.e2-image-toolbar');
+  const floatLeft = toolbar.locator('[data-image-float="left"]');
+  await floatLeft.click();
+
+  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-float', 'left');
+  await expect(floatLeft).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#output')).toContainText('data-e2-float="left"');
+
+  await floatLeft.click();
+  await expect(editor.locator('.e2-image')).not.toHaveAttribute('data-e2-float');
+  await expect(page.locator('#output')).not.toContainText('data-e2-float');
+});
+
 test('adds and edits a caption from the image toolbar', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

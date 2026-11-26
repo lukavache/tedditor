@@ -40,6 +40,21 @@ describe('images', () => {
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
+  it('round-trips image floats', () => {
+    const html = '<p><img src="/uploads/cat.png" alt="" data-e2-float="left"></p>';
+
+    expect(serializeHtml(parseHtml(html))).toBe(html);
+  });
+
+  it('updates the selected image float', () => {
+    const initial = createEditorState('<p><img src="/uploads/cat.png" alt="Cat"></p>');
+    const selected = initial.apply(initial.tr.setSelection(NodeSelection.create(initial.doc, 1)));
+    const result = applyCommand(selected, commands.updateImage({ float: 'right' }));
+
+    expect(result.changed).toBe(true);
+    expect(serializeHtml(result.state.doc)).toContain('data-e2-float="right"');
+  });
+
   it('inserts an image at the cursor', () => {
     const initial = createEditorState('<p>Hello</p>');
     const result = applyCommand(

@@ -774,8 +774,8 @@ Playwright coverage.
 - [x] Upload placeholder with progress, cancel, retry and error states.
 - [ ] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing ships;
       keyboard nudging missing)_
-- [ ] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment and
-      `<figure>`/`<figcaption>` captions ship; float missing)_
+- [x] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment,
+      `data-e2-float` wrapping and `<figure>`/`<figcaption>` captions ship)_
 - [x] Replace image while preserving attributes.
 - [ ] Optional `srcset`/`sizes` and lazy loading.
 - [x] Alt-text prompt/warning for accessibility.

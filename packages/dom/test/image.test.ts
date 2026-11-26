@@ -230,6 +230,41 @@ describe('image controls', () => {
     editor.destroy();
   });
 
+  it('floats the selected image from the toolbar', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    const toolbar = container.querySelector<HTMLElement>('.e2-image-toolbar');
+    if (!toolbar) throw new Error('Image toolbar is missing.');
+
+    const left = toolbar.querySelector<HTMLButtonElement>('[data-image-float="left"]');
+    if (!left) throw new Error('Float button is missing.');
+    expect(left.getAttribute('aria-pressed')).toBe('false');
+
+    left.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).toContain('data-e2-float="left"');
+    expect(left.getAttribute('aria-pressed')).toBe('true');
+
+    left.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).not.toContain('data-e2-float');
+
+    editor.destroy();
+  });
+
+  it('exposes the image float API', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    expect(editor.setImageFloat('right')).toBe(true);
+    expect(editor.getHTML()).toContain('data-e2-float="right"');
+    expect(editor.setImageFloat(null)).toBe(true);
+    expect(editor.getHTML()).not.toContain('data-e2-float');
+
+    editor.destroy();
+  });
+
   it('links and unlinks the selected image', () => {
     const editor = mount({ content: IMAGE });
     selectImage(editor);

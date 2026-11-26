@@ -9,6 +9,7 @@ import {
   type Edit2EventMap,
   type ImageAlignment,
   type ImageAttrsUpdate,
+  type ImageFloat,
   type ImageOptions,
   type InsertTableOptions,
   isImageAlignment,
@@ -186,6 +187,7 @@ export class Edit2Editor {
           root: this.root,
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onAlign: (target, alignment) => this.setImageAlignmentAt(target.pos, alignment),
+          onFloat: (target, float) => this.setImageFloatAt(target.pos, float),
           onAlt: (target) => this.openImageDialog(target.pos),
           onCaption: (target) => this.toggleImageCaption(target.pos),
           onLink: (target) => this.openImageLink(target),
@@ -449,6 +451,14 @@ export class Edit2Editor {
   setImageAlignment(alignment: ImageAlignment | null): boolean {
     const { state, view } = this;
     const handled = commands.updateImage({ alignment })(state, view.dispatch, view);
+    if (handled) view.focus();
+    return handled;
+  }
+
+  /** Floats the selected image so text wraps around it. `null` restores normal flow. */
+  setImageFloat(float: ImageFloat | null): boolean {
+    const { state, view } = this;
+    const handled = commands.updateImage({ float })(state, view.dispatch, view);
     if (handled) view.focus();
     return handled;
   }
@@ -935,6 +945,12 @@ export class Edit2Editor {
 
   private setImageAlignmentAt(pos: number, alignment: ImageAlignment): boolean {
     const changed = this.updateImageAt(pos, { alignment });
+    if (changed) this.selectImageAt(pos);
+    return changed;
+  }
+
+  private setImageFloatAt(pos: number, float: ImageFloat | null): boolean {
+    const changed = this.updateImageAt(pos, { float });
     if (changed) this.selectImageAt(pos);
     return changed;
   }
