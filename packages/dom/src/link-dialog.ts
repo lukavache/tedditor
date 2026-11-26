@@ -7,6 +7,12 @@ export interface LinkDialogValues {
   target: boolean;
 }
 
+export interface LinkDialogPick {
+  url: string;
+  text?: string;
+  title?: string;
+}
+
 export interface LinkDialogOptions {
   /** Existing link when the cursor is inside one. */
   initial: LinkAttrs | null;
@@ -16,6 +22,8 @@ export interface LinkDialogOptions {
   hasSelection: boolean;
   /** Returns an error message to keep the dialog open, or `null` to close it. */
   onApply(values: LinkDialogValues): string | null;
+  /** Opens the host media library. A "Browse" button appears only when this is provided. */
+  onBrowse?: () => Promise<LinkDialogPick | null>;
   onRemove?: () => void;
   onClose?: () => void;
 }
@@ -29,10 +37,15 @@ export interface LinkDialogHandle {
 
 const TEMPLATE = `
   <form class="e2-link-dialog__form">
-    <label class="e2-link-dialog__field">
+    <div class="e2-link-dialog__field">
       <span>URL</span>
-      <input name="href" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" />
-    </label>
+      <div class="e2-link-dialog__row">
+        <input name="href" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" />
+        <button type="button" class="e2-button e2-link-dialog__browse" data-action="browse" hidden>
+          Browse…
+        </button>
+      </div>
+    </div>
     <label class="e2-link-dialog__field" data-field="text">
       <span>Text</span>
       <input name="text" type="text" autocomplete="off" placeholder="Link text" />
@@ -74,6 +87,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
   const errorLine = element.querySelector<HTMLElement>('.e2-link-dialog__error') as HTMLElement;
   const removeButton = element.querySelector<HTMLButtonElement>('[data-action="remove"]')!;
   const cancelButton = element.querySelector<HTMLButtonElement>('[data-action="cancel"]');
+  const browseButton = element.querySelector<HTMLButtonElement>('[data-action="browse"]')!;
 
   let closed = false;
 
@@ -92,6 +106,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     form.removeEventListener('submit', handleSubmit);
     removeButton?.removeEventListener('click', handleRemove);
     cancelButton?.removeEventListener('click', close);
+    browseButton.removeEventListener('click', handleBrowse);
     element.remove();
     options.onClose?.();
   }
@@ -123,6 +138,31 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     close();
   }
 
+  async function handleBrowse(): Promise<void> {
+    if (!options.onBrowse) return;
+
+    browseButton.disabled = true;
+    browseButton.textContent = 'Browsing…';
+
+    try {
+      const pick = await options.onBrowse();
+      if (closed || !pick) return;
+
+      hrefInput.value = pick.url;
+      if (pick.text && !textInput.value) textInput.value = pick.text;
+      if (pick.title) titleInput.value = pick.title;
+      errorLine.hidden = true;
+      hrefInput.removeAttribute('aria-invalid');
+      hrefInput.focus();
+      hrefInput.select();
+    } catch {
+      // The host is responsible for reporting browse errors; keep the dialog usable.
+    } finally {
+      browseButton.disabled = false;
+      browseButton.textContent = 'Browse…';
+    }
+  }
+
   function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -131,12 +171,18 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
   }
 
   function handleOutside(event: PointerEvent): void {
-    if (event.target instanceof Node && !element.contains(event.target)) close();
+    if (!(event.target instanceof Node) || element.contains(event.target)) return;
+
+    // The media browser opens on top of this dialog; interacting with it must not close the form.
+    if (event.target instanceof Element && event.target.closest('.e2-browse')) return;
+
+    close();
   }
 
   form.addEventListener('submit', handleSubmit);
   removeButton?.addEventListener('click', handleRemove);
   cancelButton?.addEventListener('click', close);
+  browseButton.addEventListener('click', handleBrowse);
   element.addEventListener('keydown', handleKeydown);
 
   return {
@@ -150,6 +196,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
       textInput.value = options.selectionText;
       textField.hidden = options.hasSelection;
       removeButton.hidden = !options.initial;
+      browseButton.hidden = !options.onBrowse;
 
       root.append(element);
       document.addEventListener('pointerdown', handleOutside, true);

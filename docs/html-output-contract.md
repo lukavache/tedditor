@@ -135,6 +135,7 @@ Callbacks passed to `createEditor()` and custom events use the same payloads.
 | `edit2:file-browse`                | `editor.root`, bubbles  | `{ kind, accept, multiple }`                            |
 | `edit2:upload-start`               | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
 | `edit2:upload-progress`            | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`            |
+| `edit2:upload-cancel`              | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
 | `edit2:upload-success`             | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
 | `edit2:upload-error`               | `editor.root`, bubbles  | `{ file, uploadId, error }`                             |
 

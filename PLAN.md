@@ -771,8 +771,7 @@ Playwright coverage.
 - [ ] Image node/view with src, alt, title, width, height, alignment, link, caption. _(missing
       caption and image links; the rest ships)_
 - [x] Insert via file picker, drag-and-drop, paste and URL.
-- [ ] Upload placeholder with progress, cancel, retry and error states. _(preview, progress and
-      error rollback ship; cancel/retry missing)_
+- [x] Upload placeholder with progress, cancel, retry and error states.
 - [ ] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing ships;
       keyboard nudging missing)_
 - [ ] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment ships;
@@ -791,7 +790,8 @@ Playwright coverage.
       _(grid, search, upload, drag-drop, cursor pagination and selection ship; list view and
       breadcrumbs wait for folder support)_
 - [x] "Use my own modal" handoff via promise-based `browse`.
-- [ ] Attachment/link picker using the same adapter.
+- [x] Attachment/link picker using the same adapter. _(link dialog browse works; dedicated
+      attachment node/button is still open)_
 - [x] URL transforms for thumbnails/variants.
 - [x] Events: `uploadStart`, `uploadProgress`, `uploadSuccess`, `uploadError`, `fileBrowse`.
 - [ ] Example adapters: local Express upload, S3 presigned URL, Cloudinary.

@@ -97,6 +97,19 @@ function toEdit2Error(error: unknown): Edit2Error {
   return wrapped;
 }
 
+function isAbortError(error: unknown): boolean {
+  if (error instanceof FileManagerError) return error.code === 'upload-aborted';
+  return typeof error === 'object' && error !== null && 'name' in error
+    ? (error as { name?: unknown }).name === 'AbortError'
+    : false;
+}
+
+interface FailedUpload {
+  file: File;
+  /** Set when the failure came from replacing an existing image. */
+  replaceAt?: number;
+}
+
 export class Edit2Editor {
   readonly view: EditorView;
   readonly root: HTMLElement;
@@ -116,6 +129,8 @@ export class Edit2Editor {
   private linkDialog: LinkDialogHandle | null = null;
   private imageDialog: ImageDialogHandle | null = null;
   private browseModal: BrowseModalHandle | null = null;
+  private readonly uploads = new Map<string, { file: File; controller: AbortController }>();
+  private readonly failedUploads = new Map<string, FailedUpload>();
   private shiftPressed = false;
   private destroyed = false;
 
@@ -396,6 +411,17 @@ export class Edit2Editor {
         return null;
       },
       onRemove: () => this.removeLink(),
+      onBrowse: this.canBrowseFiles()
+        ? async () => {
+            const [item] = await this.browseFiles({ kind: 'file', multiple: false });
+            if (!item) return null;
+
+            return {
+              url: this.fileManager?.resolveUrl?.(item, 'original') ?? item.url,
+              text: stripFileExtension(item.name),
+            };
+          }
+        : undefined,
     });
 
     this.linkDialog.open();
@@ -639,7 +665,11 @@ export class Edit2Editor {
 
     const previewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
     const uploadId = createUploadId();
+    const controller = new AbortController();
     let inserted = false;
+
+    this.uploads.set(uploadId, { file, controller });
+    this.failedUploads.delete(uploadId);
 
     if (previewUrl) {
       inserted = commands.insertImage({
@@ -652,7 +682,8 @@ export class Edit2Editor {
     this.emitUpload('edit2:upload-start', { file, uploadId });
 
     try {
-      const attrs = await this.uploadImage(file, uploadId);
+      const attrs = await this.uploadImage(file, uploadId, controller.signal);
+      if (this.destroyed) return false;
 
       if (inserted) {
         commands.updateImage({ ...attrs, uploadId: null }, uploadId)(
@@ -667,16 +698,53 @@ export class Edit2Editor {
       this.emitUpload('edit2:upload-success', { file, uploadId });
       return true;
     } catch (error) {
+      if (this.destroyed) return false;
+
       if (inserted) {
         commands.removeImage(uploadId)(this.view.state, this.view.dispatch, this.view);
       }
 
+      if (isAbortError(error)) {
+        this.emitUpload('edit2:upload-cancel', { file, uploadId });
+        return false;
+      }
+
+      this.failedUploads.set(uploadId, { file });
       this.reportError(toEdit2Error(error));
       this.emitUpload('edit2:upload-error', { file, uploadId, error });
       return false;
     } finally {
+      this.uploads.delete(uploadId);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     }
+  }
+
+  /** Aborts an in-flight image upload. Returns false when the id is unknown or already finished. */
+  cancelUpload(uploadId: string): boolean {
+    const entry = this.uploads.get(uploadId);
+    if (!entry) return false;
+
+    entry.controller.abort();
+    return true;
+  }
+
+  /** Retries the upload that produced `edit2:upload-error`, or returns false for unknown ids. */
+  async retryUpload(uploadId: string): Promise<boolean> {
+    const failed = this.failedUploads.get(uploadId);
+    if (!failed || this.destroyed) return false;
+
+    this.failedUploads.delete(uploadId);
+
+    if (failed.replaceAt !== undefined && this.imageNodeAt(failed.replaceAt)) {
+      return this.replaceImageFile(failed.file, failed.replaceAt);
+    }
+
+    return this.insertImageFile(failed.file);
+  }
+
+  /** Uploads that have not finished or failed yet. */
+  getActiveUploads(): Array<{ uploadId: string; file: File }> {
+    return [...this.uploads.entries()].map(([uploadId, entry]) => ({ uploadId, file: entry.file }));
   }
 
   /**
@@ -698,6 +766,7 @@ export class Edit2Editor {
 
     const previewUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
     const uploadId = createUploadId();
+    const controller = new AbortController();
     const keep: ImageAttrsUpdate = {
       ...(typeof current.attrs.width === 'number'
         ? { width: current.attrs.width, height: null }
@@ -708,10 +777,14 @@ export class Edit2Editor {
     };
     const previewed = previewUrl ? this.updateImageAt(pos, { src: previewUrl, uploadId }) : false;
 
+    this.uploads.set(uploadId, { file, controller });
+    this.failedUploads.delete(uploadId);
     this.emitUpload('edit2:upload-start', { file, uploadId });
 
     try {
-      const attrs = await this.uploadImage(file, uploadId);
+      const attrs = await this.uploadImage(file, uploadId, controller.signal);
+      if (this.destroyed) return false;
+
       const merged = { ...attrs, ...keep, uploadId: null };
 
       if (previewed) {
@@ -723,6 +796,8 @@ export class Edit2Editor {
       this.emitUpload('edit2:upload-success', { file, uploadId });
       return true;
     } catch (error) {
+      if (this.destroyed) return false;
+
       if (previewed) {
         commands.updateImage({ src: String(current.attrs.src), uploadId: null }, uploadId)(
           this.view.state,
@@ -731,10 +806,17 @@ export class Edit2Editor {
         );
       }
 
+      if (isAbortError(error)) {
+        this.emitUpload('edit2:upload-cancel', { file, uploadId });
+        return false;
+      }
+
+      this.failedUploads.set(uploadId, { file, replaceAt: pos });
       this.reportError(toEdit2Error(error));
       this.emitUpload('edit2:upload-error', { file, uploadId, error });
       return false;
     } finally {
+      this.uploads.delete(uploadId);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     }
   }
@@ -967,6 +1049,11 @@ export class Edit2Editor {
 
   destroy(): void {
     this.destroyed = true;
+
+    for (const entry of this.uploads.values()) entry.controller.abort();
+    this.uploads.clear();
+    this.failedUploads.clear();
+
     this.events.clear();
     this.linkDialog?.destroy();
     this.linkDialog = null;
@@ -983,14 +1070,20 @@ export class Edit2Editor {
     this.root.remove();
   }
 
-  private async uploadImage(file: File, uploadId: string): Promise<ImageOptions> {
+  private async uploadImage(
+    file: File,
+    uploadId: string,
+    signal: AbortSignal,
+  ): Promise<ImageOptions> {
     const adapter = this.fileManager;
 
     if (!adapter?.upload) {
+      if (signal.aborted) throw new FileManagerError('upload-aborted', 'Upload was aborted.');
       return { src: await readFileAsDataUrl(file) };
     }
 
     const item = await adapter.upload(file, {
+      signal,
       onProgress: (progress) => {
         this.emitUpload('edit2:upload-progress', {
           file,

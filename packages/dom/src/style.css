@@ -228,6 +228,25 @@
     border-color: var(--e2-color-red);
   }
 
+  .e2-link-dialog__row {
+    display: flex;
+    gap: var(--e2-space-1);
+    align-items: center;
+  }
+
+  .e2-link-dialog__row input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .e2-link-dialog__browse {
+    flex: none;
+    height: 2rem;
+    padding: 0 var(--e2-space-2);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   .e2-link-dialog__check {
     display: flex;
     align-items: center;

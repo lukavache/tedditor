@@ -185,6 +185,9 @@ const browser = createBrowseModal({ adapter: fileManager, kind: 'file', multiple
 const files = await browser.open();
 ```
 
+The link dialog also shows a Browse button when the adapter can browse or list files, so links can
+point at documents picked from the same media library.
+
 Images render through a node view while editing. Hovering shows four corner handles; dragging one
 resizes while keeping the aspect ratio, and the size is committed as `width`/`height` attributes
 when the pointer is released. A badge shows the current dimensions. Dragging the image body moves

@@ -369,3 +369,88 @@ describe('media browser', () => {
     editor.destroy();
   });
 });
+
+describe('upload lifecycle', () => {
+  it('cancels an in-flight upload and removes the preview', async () => {
+    const upload = vi.fn(
+      (_file: File, context: { signal?: AbortSignal } = {}) =>
+        new Promise<never>((_, reject) => {
+          context.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+    const editor = mount({ fileManager: { upload } });
+    const cancelled = vi.fn();
+    editor.root.addEventListener('edit2:upload-cancel', cancelled);
+
+    const promise = editor.insertImageFile(createPngFile());
+    await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
+
+    const [{ uploadId }] = editor.getActiveUploads();
+    expect(editor.cancelUpload(uploadId)).toBe(true);
+
+    await expect(promise).resolves.toBe(false);
+    expect(cancelled).toHaveBeenCalledOnce();
+    expect(editor.getActiveUploads()).toHaveLength(0);
+    expect(editor.getHTML()).not.toContain('<img');
+
+    editor.destroy();
+  });
+
+  it('retries a failed upload', async () => {
+    let attempt = 0;
+    const upload = vi.fn(async (file: File) => {
+      attempt += 1;
+
+      if (attempt === 1) throw new Error('offline');
+
+      return {
+        id: 'retried',
+        name: file.name,
+        url: 'https://cdn.example.test/retried.png',
+        mime: file.type,
+      };
+    });
+    const editor = mount({ fileManager: { upload } });
+    const uploadIds: string[] = [];
+    editor.root.addEventListener('edit2:upload-error', (event) => {
+      uploadIds.push((event as CustomEvent<{ uploadId: string }>).detail.uploadId);
+    });
+
+    await expect(editor.insertImageFile(createPngFile())).resolves.toBe(false);
+    expect(uploadIds).toHaveLength(1);
+    expect(editor.getHTML()).not.toContain('<img');
+
+    await expect(editor.retryUpload(uploadIds[0] as string)).resolves.toBe(true);
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/retried.png"');
+
+    editor.destroy();
+  });
+
+  it('restores the old image when a replacement upload is cancelled', async () => {
+    const editor = mount({
+      content: '<p><img src="https://cdn.example.test/old.png" alt="Old"></p>',
+      fileManager: {
+        upload: (_file, context) =>
+          new Promise<never>((_, reject) => {
+            context.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'));
+            });
+          }),
+      },
+    });
+    const pos = selectImage(editor);
+
+    const promise = editor.replaceImageFile(createPngFile(), pos);
+    await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
+
+    const [{ uploadId }] = editor.getActiveUploads();
+    editor.cancelUpload(uploadId);
+
+    await expect(promise).resolves.toBe(false);
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/old.png"');
+
+    editor.destroy();
+  });
+});

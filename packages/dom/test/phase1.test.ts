@@ -193,4 +193,55 @@ describe('link dialog', () => {
 
     editor.destroy();
   });
+
+  it('hides the browse action without a file manager', () => {
+    const editor = mount();
+    selectAll(editor);
+    editor.openLinkDialog();
+
+    const browse = document.querySelector<HTMLButtonElement>('[data-action="browse"]');
+    expect(browse?.hidden).toBe(true);
+
+    editor.destroy();
+  });
+
+  it('picks a link target from the media browser', async () => {
+    const editor = mount({
+      fileManager: {
+        list: async () => [
+          {
+            id: 'report',
+            name: 'report.pdf',
+            url: 'https://cdn.example.test/report.pdf',
+            mime: 'application/pdf',
+          },
+        ],
+      },
+    });
+    selectAll(editor);
+    editor.openLinkDialog();
+
+    const browse = document.querySelector<HTMLButtonElement>('[data-action="browse"]');
+    if (!browse) throw new Error('Browse button is missing.');
+    expect(browse.hidden).toBe(false);
+    browse.click();
+
+    await vi.waitFor(() => expect(document.querySelectorAll('.e2-browse__card')).toHaveLength(1));
+    document.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    document
+      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    await vi.waitFor(() => {
+      const href = document.querySelector<HTMLInputElement>('.e2-link-dialog input[name="href"]');
+      expect(href?.value).toBe('https://cdn.example.test/report.pdf');
+    });
+
+    submitLinkDialog('https://cdn.example.test/report.pdf');
+
+    expect(editor.getHTML()).toBe('<p><a href="https://cdn.example.test/report.pdf">Hello</a></p>');
+    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+
+    editor.destroy();
+  });
 });

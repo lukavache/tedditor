@@ -110,6 +110,10 @@ const editor = createEditor({
   the final size is stored as `width`/`height` attributes in the HTML.
 - Drag the image body to move it. A plain drag moves the image; hold Ctrl (Alt on macOS) to copy it.
 - A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
+- `editor.cancelUpload(uploadId)` aborts an in-flight upload and removes its preview (or restores the
+  previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
+  `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
+  events.
 - Click an image to open its floating toolbar: align left/center/right, edit alt text and title,
   insert or edit a link, replace the file, or delete the image. Replacing keeps the size, alignment
   and alt text.
@@ -125,6 +129,8 @@ const editor = createEditor({
   `{ items, nextCursor }`.
 - `resolveUrl(item, 'thumbnail')` can serve transformed variants in the browser and
   `resolveUrl(item, 'original')` is used for inserted images.
+- The link dialog gains a Browse button when the adapter can list files, so authors can point links
+  at documents without pasting signed URLs by hand.
 
 ```ts
 const fileManager = {
