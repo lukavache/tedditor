@@ -761,10 +761,11 @@ Playwright coverage.
 
 **Goal:** Real media workflows, not just an image URL field.
 
-> Progress 2026-11-26: image alignment, alt-text editing/warning, replace-with-preserved-attributes,
-> the selection toolbar and `<figure>`/`<figcaption>` captions are done, with unit and Playwright
-> coverage. Float, `srcset` and keyboard nudging remain. The adapter contract, runtime validation,
-> default XHR upload adapter, media browser and upload lifecycle events already shipped.
+> Progress 2026-11-26: image alignment, floats, alt-text editing/warning,
+> replace-with-preserved-attributes, the selection toolbar, `<figure>`/`<figcaption>` captions,
+> `srcset`/`sizes`, lazy loading and keyboard nudging are done, with unit and Playwright coverage.
+> The adapter contract, runtime validation, default XHR upload adapter, media browser and upload
+> lifecycle events also shipped.
 
 **Image feature (`@edit2/image`)**
 
@@ -808,6 +809,10 @@ Playwright coverage.
 **Deliverables:** `0.2.0-alpha` with image + file-manager packages.
 
 **Exit criteria:** a host app can plug its own storage in under 30 minutes; images upload, browse, resize, caption and insert links correctly; errors are recoverable.
+
+> Phase 2 complete 2026-11-26: every image and file-manager checklist item ships. The only
+> intentional deferral is a dedicated attachment node; attachments use links opened through the
+> same media picker for now.
 
 ---
 
