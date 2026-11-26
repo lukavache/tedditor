@@ -850,9 +850,9 @@ Playwright coverage.
 
 **Quality**
 
-- [ ] Table fixture suite: Word, Google Docs, Excel, Notion, hand-written HTML.
-- [ ] Large-table performance check.
-- [ ] Mobile table UX pass.
+- [x] Table fixture suite: Word, Google Docs, Excel, Notion, hand-written HTML.
+- [x] Large-table performance check.
+- [x] Mobile table UX pass.
       **Deliverables:** `0.5.0-beta.1`.
 
 **Exit criteria:** tables survive real paste sources; spacing/breakpoints work without global CSS collisions; visual regression is clean.

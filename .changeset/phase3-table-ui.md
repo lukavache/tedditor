@@ -22,8 +22,12 @@ matching `setTableCellAlignment`, `setTableCellVerticalAlignment`, `setTableCell
 `setTableCellBorder`, `setTableStyle`, `toggleTableStyle` and `distributeTableColumns` methods, plus
 the existing `insertTable`.
 
-Excel and Google Sheets clipboard tables are covered by fixture tests, including Sheets' HTML
-origin wrapper and multi-line cells.
+Excel, Google Sheets, Word, Google Docs, Notion and hand-written tables are covered by fixture
+tests, including Sheets' HTML origin wrapper, Word's MSO markup and multi-line cells.
+
+Wide tables scroll horizontally on narrow editors instead of squeezing every column, and the
+floating toolbar becomes a single scrollable strip on small viewports. A 100 × 12 table builds,
+formats and serializes in a few hundred milliseconds in the performance smoke test.
 
 Tables also support a plain-text `<caption>`, editable from the floating toolbar or through
 `setTableCaption()` / `getTableCaption()` / `openTableCaptionDialog()`.

@@ -435,6 +435,16 @@
     .e2-content .e2-prosemirror {
       --e2-space-scale: 0.75;
     }
+
+    /* Four or more columns scroll horizontally instead of squeezing into unreadable slivers. */
+    .e2-content .e2-prosemirror table:has(tr > :nth-child(4)) {
+      min-width: 34rem;
+    }
+
+    .e2-content .e2-prosemirror th,
+    .e2-content .e2-prosemirror td {
+      padding: var(--e2-space-1) var(--e2-space-2);
+    }
   }
 
   .e2-content .e2-prosemirror p {
@@ -932,6 +942,13 @@
   .e2-table-toolbar__select {
     height: 1.75rem;
     font-size: 0.75rem;
+  }
+
+  @media (max-width: 40rem) {
+    .e2-table-toolbar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
   }
 
   .e2-table-context-menu {

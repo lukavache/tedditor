@@ -125,6 +125,110 @@ describe('paste fixtures', () => {
     );
   });
 
+  it('normalizes a Word table into clean cells', () => {
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office">
+        <body>
+          <table class="MsoTableGrid" border="1" cellspacing="0" cellpadding="0"
+            style="border-collapse:collapse;mso-yfti-tbllook:1184">
+            <tr style="mso-yfti-irow:0;mso-yfti-firstrow:yes">
+              <td width="149" valign="top" style="width:111.8pt;border:solid windowtext 1.0pt;padding:0cm 5.4pt">
+                <p class="MsoNormal"><b><span style="font-size:11pt">Name<o:p></o:p></span></b></p>
+              </td>
+              <td width="149" valign="top" style="width:111.8pt;border:solid windowtext 1.0pt;padding:0cm 5.4pt">
+                <p class="MsoNormal"><b><span style="font-size:11pt">Score<o:p></o:p></span></b></p>
+              </td>
+            </tr>
+            <tr style="mso-yfti-irow:1;mso-yfti-lastrow:yes">
+              <td width="149" valign="top" style="width:111.8pt;border:solid windowtext 1.0pt;padding:0cm 5.4pt">
+                <p class="MsoNormal"><span style="font-size:11pt">Ada<o:p></o:p></span></p>
+              </td>
+              <td width="149" valign="top" style="width:111.8pt;border:solid windowtext 1.0pt;padding:0cm 5.4pt">
+                <p class="MsoNormal"><span style="font-size:11pt">36<o:p></o:p></span></p>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td><p><strong>Name</strong></p></td><td><p><strong>Score</strong></p></td></tr><tr><td><p>Ada</p></td><td><p>36</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('normalizes a Google Docs table', () => {
+    const html = `
+      <meta charset="utf-8" />
+      <b style="font-weight:normal" id="docs-internal-guid-table">
+        <table style="border:none;border-collapse:collapse">
+          <colgroup>
+            <col width="120" /><col width="120" />
+          </colgroup>
+          <tbody>
+            <tr style="height:0pt">
+              <td style="border-left:solid #000000 1pt;border-right:solid #000000 1pt;border-bottom:solid #000000 1pt;padding:5pt 5pt 5pt 5pt;vertical-align:top">
+                <p dir="ltr"><span style="font-weight:700">Task</span></p>
+              </td>
+              <td style="border-left:solid #000000 1pt;border-right:solid #000000 1pt;border-bottom:solid #000000 1pt;padding:5pt 5pt 5pt 5pt;vertical-align:top">
+                <p dir="ltr"><span style="font-weight:700">Owner</span></p>
+              </td>
+            </tr>
+            <tr style="height:0pt">
+              <td style="border-left:solid #000000 1pt;border-right:solid #000000 1pt;border-bottom:solid #000000 1pt;padding:5pt 5pt 5pt 5pt;vertical-align:top">
+                <p dir="ltr"><span>Ship it</span></p>
+              </td>
+              <td style="border-left:solid #000000 1pt;border-right:solid #000000 1pt;border-bottom:solid #000000 1pt;padding:5pt 5pt 5pt 5pt;vertical-align:top">
+                <p dir="ltr"><span>Ada</span></p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </b>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td><p><strong>Task</strong></p></td><td><p><strong>Owner</strong></p></td></tr><tr><td><p>Ship it</p></td><td><p>Ada</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('normalizes a Notion table', () => {
+    const html = `
+      <meta charset="utf-8" />
+      <table id="abc123" style="border-collapse:collapse;border:1px solid rgb(227,226,224)">
+        <colgroup><col style="width:180px" /><col style="width:180px" /></colgroup>
+        <tbody>
+          <tr>
+            <td style="border:1px solid rgb(227,226,224);padding:7px 9px;vertical-align:top">
+              <p>Project</p>
+            </td>
+            <td style="border:1px solid rgb(227,226,224);padding:7px 9px;vertical-align:top">
+              <p>Status</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="border:1px solid rgb(227,226,224);padding:7px 9px;vertical-align:top">
+              <p>Editor</p>
+            </td>
+            <td style="border:1px solid rgb(227,226,224);padding:7px 9px;vertical-align:top">
+              <p>Active</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td><p>Project</p></td><td><p>Status</p></td></tr><tr><td><p>Editor</p></td><td><p>Active</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('preserves header cells and spans in hand-written tables', () => {
+    const html =
+      '<table><thead><tr><th><p>Group</p></th><th colspan="2"><p>Score</p></th></tr></thead><tbody><tr><td rowspan="2"><p>Ada</p></td><td><p>Math</p></td><td><p>10</p></td></tr><tr><td><p>Art</p></td><td><p>12</p></td></tr></tbody></table>';
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><th><p>Group</p></th><th colspan="2"><p>Score</p></th></tr><tr><td rowspan="2"><p>Ada</p></td><td><p>Math</p></td><td><p>10</p></td></tr><tr><td><p>Art</p></td><td><p>12</p></td></tr></tbody></table>',
+    );
+  });
+
   it('keeps Edit2 block and task attributes from stored HTML', () => {
     const html =
       '<p data-e2-spacing="lg" data-e2-align="center">Centered</p><ul data-e2-task-list="true"><li data-e2-checked="true"><p>Done</p></li></ul>';
