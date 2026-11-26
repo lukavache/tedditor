@@ -8,7 +8,7 @@ import {
   TokenType,
 } from 'vscode-html-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import type { Diagnostic, Range } from 'vscode-languageserver-types';
+import type { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
 import { offsetAt } from './offsets';
 
 const DOCUMENT_URI = 'file:///edit2-source.html';
@@ -72,25 +72,164 @@ export function htmlHover(text: string, offset: number): Hover | null {
   return getService().doHover(document, document.positionAt(offset), html);
 }
 
+const URL_ATTRIBUTES = new Set(['href', 'src', 'srcset', 'action', 'formaction', 'poster', 'data']);
+
+interface TagAttribute {
+  offset: number;
+  length: number;
+  value?: string;
+}
+
+/** Decodes the character references browsers accept inside URL schemes. */
+function decodeCharacterReferences(value: string): string {
+  return value
+    .replace(/&#(x?)([0-9a-f]+);?/gi, (match, hex: string, digits: string) => {
+      const code = Number.parseInt(digits, hex ? 16 : 10);
+      return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    })
+    .replace(/&colon;/gi, ':')
+    .replace(/&tab;/gi, '\t')
+    .replace(/&newline;/gi, '\n');
+}
+
+/** Browsers ignore ASCII whitespace and controls inside a URL, so `java\tscript:` still runs. */
+function stripControls(value: string): string {
+  let result = '';
+  for (let index = 0; index < value.length; index += 1) {
+    if (value.charCodeAt(index) > 0x20) result += value[index];
+  }
+  return result;
+}
+
+function isUnsafeUrl(value: string): boolean {
+  return /^javascript:/i.test(stripControls(decodeCharacterReferences(value)));
+}
+
+function unquote(value: string): string {
+  if (value.length >= 2) {
+    const first = value[0];
+    const last = value[value.length - 1];
+    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+      return value.slice(1, -1);
+    }
+  }
+
+  return value;
+}
+
 /**
- * `vscode-html-languageservice` does not ship diagnostics, so this checks tag balance with its
- * scanner. Optional end tags are ignored to avoid false positives.
+ * `vscode-html-languageservice` does not ship diagnostics, so this checks tag balance and the
+ * security rules the editor enforces with its scanner. Optional end tags are ignored to avoid
+ * false positives.
  */
 export function htmlDiagnostics(text: string): Diagnostic[] {
   const scanner = getService().createScanner(text);
   const stack: Array<{ tag: string; offset: number }> = [];
   const diagnostics: Diagnostic[] = [];
+  const ids = new Map<string, number>();
+
+  let openTag: {
+    tag: string;
+    offset: number;
+    attrs: Map<string, TagAttribute>;
+  } | null = null;
+  let lastAttribute: string | null = null;
+
+  function finishOpenTag(): void {
+    if (!openTag) return;
+
+    const { tag, offset, attrs } = openTag;
+    openTag = null;
+    lastAttribute = null;
+
+    if (tag === 'img' && !attrs.has('alt')) {
+      diagnostics.push(createDiagnostic(text, offset, tag.length, 'Add alt text to <img>', 2));
+    }
+
+    for (const [name, attribute] of attrs) {
+      if (name.startsWith('on')) {
+        diagnostics.push(
+          createDiagnostic(
+            text,
+            attribute.offset,
+            attribute.length,
+            `Remove the inline event handler "${name}"`,
+            1,
+          ),
+        );
+      }
+
+      if (name !== 'id' || attribute.value == null) continue;
+
+      const firstOffset = ids.get(attribute.value);
+      if (firstOffset == null) {
+        ids.set(attribute.value, attribute.offset);
+        continue;
+      }
+
+      diagnostics.push(
+        createDiagnostic(
+          text,
+          attribute.offset,
+          attribute.length,
+          `Duplicate id "${attribute.value}" (first used earlier)`,
+          2,
+        ),
+      );
+    }
+  }
 
   for (let token = scanner.scan(); token !== TokenType.EOS; token = scanner.scan()) {
+    const tokenText = scanner.getTokenText();
+
     if (token === TokenType.StartTag) {
-      const tag = scanner.getTokenText().toLowerCase();
+      finishOpenTag();
+      const tag = tokenText.toLowerCase();
+      openTag = { tag, offset: scanner.getTokenOffset(), attrs: new Map() };
       if (!VOID_ELEMENTS.has(tag)) stack.push({ tag, offset: scanner.getTokenOffset() });
+      continue;
+    }
+
+    if (token === TokenType.AttributeName && openTag) {
+      lastAttribute = tokenText.toLowerCase();
+      openTag.attrs.set(lastAttribute, {
+        offset: scanner.getTokenOffset(),
+        length: scanner.getTokenLength(),
+      });
+      continue;
+    }
+
+    if (token === TokenType.AttributeValue && openTag && lastAttribute) {
+      const attribute = openTag.attrs.get(lastAttribute);
+      const value = unquote(tokenText);
+
+      if (attribute) {
+        attribute.value = value;
+      }
+
+      if (URL_ATTRIBUTES.has(lastAttribute) && isUnsafeUrl(value)) {
+        diagnostics.push(
+          createDiagnostic(
+            text,
+            scanner.getTokenOffset(),
+            scanner.getTokenLength(),
+            'JavaScript URLs are removed when the markup is applied',
+            1,
+          ),
+        );
+      }
+      continue;
+    }
+
+    if (token === TokenType.StartTagClose || token === TokenType.StartTagSelfClose) {
+      finishOpenTag();
       continue;
     }
 
     if (token !== TokenType.EndTag) continue;
 
-    const tag = scanner.getTokenText().toLowerCase();
+    finishOpenTag();
+    const tag = tokenText.toLowerCase();
     const matchIndex = findLastIndex(stack, (entry) => entry.tag === tag);
 
     if (matchIndex === -1) {
@@ -117,6 +256,8 @@ export function htmlDiagnostics(text: string): Diagnostic[] {
     stack.length = matchIndex;
   }
 
+  finishOpenTag();
+
   for (const entry of stack) {
     if (OPTIONAL_END_TAGS.has(entry.tag)) continue;
     diagnostics.push(
@@ -141,6 +282,7 @@ function createDiagnostic(
   offset: number,
   length: number,
   message: string,
+  severity: DiagnosticSeverity = 2,
 ): Diagnostic {
   const document = TextDocument.create(DOCUMENT_URI, 'html', 1, text);
   const range: Range = {
@@ -148,7 +290,7 @@ function createDiagnostic(
     end: document.positionAt(offset + length),
   };
 
-  return { range, severity: 2, message, source: 'html' };
+  return { range, severity, message, source: 'html' };
 }
 
 /** Formats HTML with the VS Code HTML formatter (no extra dependency). */

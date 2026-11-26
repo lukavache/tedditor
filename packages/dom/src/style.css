@@ -380,12 +380,52 @@
   .e2-source-editor {
     display: flex;
     flex: 1;
+    flex-direction: column;
     min-width: 0;
   }
 
   .e2-source-editor .cm-editor {
     flex: 1;
     min-height: 0;
+  }
+
+  .e2-source-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2-space-2);
+    align-items: center;
+    padding: var(--e2-space-2) var(--e2-space-3);
+    border-block-end: 1px solid var(--e2-color-border);
+    background: var(--e2-color-surface);
+  }
+
+  .e2-source-topbar__title {
+    color: var(--e2-color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .e2-source-topbar__spacer {
+    flex: 1 1 auto;
+  }
+
+  .e2-source-warning {
+    flex: 1 1 14rem;
+    margin: 0;
+    color: var(--e2-color-warning, #b45309);
+    font-size: 0.75rem;
+  }
+
+  .e2-source-warning[hidden] {
+    display: none;
+  }
+
+  .e2-source-topbar .e2-button {
+    height: 1.75rem;
+    padding-inline: var(--e2-space-3);
+    font-size: 0.75rem;
   }
 
   .e2-source-hover {

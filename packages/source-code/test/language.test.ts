@@ -41,6 +41,46 @@ describe('html language helpers', () => {
   it('ignores optional end tags', () => {
     expect(htmlDiagnostics('<ul><li>One<li>Two</ul>')).toHaveLength(0);
   });
+
+  it('reports javascript URLs, including encoded colons', () => {
+    const messages = htmlDiagnostics(
+      '<a href="javascript:alert(1)">x</a><img src="JaVaScRiPt&#58;alert(1)" alt="">',
+    )
+      .filter((diagnostic) => diagnostic.severity === 1)
+      .map((diagnostic) => diagnostic.message);
+
+    expect(messages).toHaveLength(2);
+  });
+
+  it('reports obfuscated javascript URLs', () => {
+    expect(htmlDiagnostics('<a href="javascript&colon;alert(1)">x</a>')).toHaveLength(1);
+    expect(htmlDiagnostics('<a href="java\tscript:alert(1)">x</a>')).toHaveLength(1);
+  });
+
+  it('reports inline event handlers', () => {
+    const diagnostics = htmlDiagnostics('<button onclick="run()">Go</button>');
+
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]?.severity).toBe(1);
+    expect(diagnostics[0]?.message).toContain('onclick');
+  });
+
+  it('reports images without alt text but accepts empty alt', () => {
+    expect(htmlDiagnostics('<img src="a.png">')).toHaveLength(1);
+    expect(htmlDiagnostics('<img src="a.png" alt="">')).toHaveLength(0);
+  });
+
+  it('reports duplicate ids', () => {
+    const diagnostics = htmlDiagnostics('<p id="a">One</p><p id="a">Two</p>');
+
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]?.message).toContain('Duplicate id "a"');
+  });
+
+  it('does not flag escaped or safe URLs', () => {
+    expect(htmlDiagnostics('<a href="https://example.com">x</a>')).toHaveLength(0);
+    expect(htmlDiagnostics('<a href="javascript-ish">x</a>')).toHaveLength(0);
+  });
 });
 
 describe('css language helpers', () => {

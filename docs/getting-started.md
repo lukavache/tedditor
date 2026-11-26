@@ -321,6 +321,27 @@ editor.getBlockWidth();
 The value is stored as `data-e2-width`; the generated stylesheet converts it to `width`, `max-width`
 and logical `margin-inline: auto`, so RTL layouts center the same way.
 
+## Source mode
+
+The `source` toolbar item opens a lazy-loaded CodeMirror editor over the current HTML. It formats on
+entry, highlights HTML and embedded CSS, completes tags/attributes/CSS properties, reports tag
+balance, CSS errors, unsafe `javascript:` URLs, inline event handlers, duplicate IDs and images
+without `alt`, and formats on demand.
+
+- **Mod-Enter** or **Apply** sanitizes the markup and loads it into the rich text editor.
+- **Escape** or **Cancel** closes source mode without changing the document. Escape first closes an
+  open completion popup.
+- If the markup contains elements or attributes the schema cannot keep (for example `<script>`,
+  `<div>`, inline `style` or `class`), a warning appears before applying. Nothing in the source view
+  is executed.
+
+```ts
+await editor.toggleSourceMode(true);
+await editor.toggleSourceMode(false); // applies the current source
+```
+
+Disable the feature entirely with `sourceMode: false` or `source-mode="false"`.
+
 ## Scripts
 
 ```bash

@@ -5,7 +5,9 @@ import {
   type CompletionResult,
   closeBrackets,
   closeBracketsKeymap,
+  closeCompletion,
   completionKeymap,
+  completionStatus,
 } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { html } from '@codemirror/lang-html';
@@ -18,7 +20,7 @@ import {
 } from '@codemirror/language';
 import { linter, lintGutter } from '@codemirror/lint';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
-import { Compartment, EditorState } from '@codemirror/state';
+import { Compartment, EditorState, Prec } from '@codemirror/state';
 import {
   drawSelection,
   dropCursor,
@@ -33,7 +35,7 @@ import {
 import type { CompletionItem, CompletionList, Hover } from 'vscode-html-languageservice';
 import type { Diagnostic } from 'vscode-languageserver-types';
 import { cssCompletions, cssDiagnostics, cssHover } from './language/css';
-import { htmlCompletions, htmlDiagnostics, htmlHover } from './language/html';
+import { formatHtml, htmlCompletions, htmlDiagnostics, htmlHover } from './language/html';
 import { rangeToOffsets, severityFromDiagnostic } from './language/offsets';
 import { edit2SourceTheme } from './theme';
 import type { SourceEditor, SourceEditorOptions } from './types';
@@ -180,6 +182,45 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   host.className = 'e2-source-editor';
   const readOnly = new Compartment();
 
+  const topbar = document.createElement('div');
+  topbar.className = 'e2-source-topbar';
+
+  const title = document.createElement('span');
+  title.className = 'e2-source-topbar__title';
+  title.textContent = 'HTML';
+
+  const warning = document.createElement('p');
+  warning.className = 'e2-source-warning';
+  warning.setAttribute('role', 'status');
+  warning.textContent =
+    "Some markup isn't supported by the rich text editor and will be removed on apply.";
+  warning.hidden = true;
+
+  const spacer = document.createElement('span');
+  spacer.className = 'e2-source-topbar__spacer';
+
+  const makeButton = (label: string, action: string): HTMLButtonElement => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'e2-button';
+    button.dataset.sourceAction = action;
+    button.textContent = label;
+    return button;
+  };
+
+  const formatButton = makeButton('Format', 'format');
+  formatButton.title = 'Format HTML';
+
+  const cancelButton = makeButton('Cancel', 'cancel');
+  cancelButton.title = 'Discard changes (Escape)';
+
+  const applyButton = makeButton('Apply', 'apply');
+  applyButton.classList.add('e2-button--primary');
+  applyButton.title = 'Apply HTML (Mod+Enter)';
+
+  topbar.append(title, warning, spacer, formatButton, cancelButton, applyButton);
+  host.append(topbar);
+
   const extensions = [
     lineNumbers(),
     highlightActiveLineGutter(),
@@ -193,6 +234,25 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     rectangularSelection(),
     highlightSelectionMatches(),
     closeBrackets(),
+    // Escape closes an open completion popup first, then leaves source mode. A plain keymap
+    // binding would lose to autocomplete's own Escape handler, so this runs at top precedence.
+    Prec.highest(
+      EditorView.domEventHandlers({
+        keydown(event, view) {
+          if (event.key !== 'Escape' || event.altKey || event.ctrlKey || event.metaKey) {
+            return false;
+          }
+
+          if (completionStatus(view.state) === 'active') {
+            closeCompletion(view);
+            return true;
+          }
+
+          options.onExit?.();
+          return true;
+        },
+      }),
+    ),
     autocompletion({ override: [completionSource] }),
     hoverTooltip((view, pos) => {
       const content = hoverTooltipFor(view.state.doc.toString(), pos);
@@ -220,7 +280,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
       spellcheck: 'false',
     }),
     EditorView.updateListener.of((update) => {
-      if (update.docChanged) options.onChange?.(update.state.doc.toString());
+      if (!update.docChanged) return;
+      options.onChange?.(update.state.doc.toString());
+      scheduleWarningCheck();
     }),
     keymap.of([
       {
@@ -231,9 +293,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
         },
       },
       {
-        key: 'Escape',
+        key: 'Shift-Alt-f',
         run: () => {
-          options.onExit?.();
+          formatDocument();
           return true;
         },
       },
@@ -252,6 +314,33 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     state: EditorState.create({ doc: options.value, extensions }),
   });
 
+  function formatDocument(): void {
+    const current = view.state.doc.toString();
+    const formatted = formatHtml(current);
+    if (formatted === current) return;
+
+    view.dispatch({ changes: { from: 0, to: current.length, insert: formatted } });
+  }
+
+  let warningTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function updateWarning(): void {
+    if (!options.checkLossy) return;
+    warning.hidden = !options.checkLossy(view.state.doc.toString());
+  }
+
+  function scheduleWarningCheck(): void {
+    if (!options.checkLossy) return;
+    if (warningTimer !== undefined) clearTimeout(warningTimer);
+    warningTimer = setTimeout(updateWarning, 250);
+  }
+
+  formatButton.addEventListener('click', () => formatDocument());
+  cancelButton.addEventListener('click', () => options.onExit?.());
+  applyButton.addEventListener('click', () => options.onApply?.(view.state.doc.toString()));
+
+  updateWarning();
+
   return {
     element: host,
     getValue: () => view.state.doc.toString(),
@@ -264,7 +353,10 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
       view.dispatch({ effects: readOnly.reconfigure(readOnlyExtensions(value)) });
     },
     focus: () => view.focus(),
-    destroy: () => view.destroy(),
+    destroy: () => {
+      if (warningTimer !== undefined) clearTimeout(warningTimer);
+      view.destroy();
+    },
   };
 }
 

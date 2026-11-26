@@ -395,3 +395,55 @@ test('edits HTML in source mode and applies it', async ({ page }) => {
   await expect(page.locator('.e2-prosemirror p')).toHaveText('Edited in CodeMirror');
   await expect(source).toBeHidden();
 });
+
+test('discards source edits on cancel', async ({ page }) => {
+  await page.goto('/');
+
+  const before = await page.locator('#output').textContent();
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await expect(source).toBeVisible();
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('<h1>Discard me</h1>');
+  await expect(page.locator('#output')).toContainText('Discard me');
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('.e2-source')).toBeHidden();
+  await expect(page.locator('.e2-prosemirror h1').first()).toHaveText('Edit2');
+  await expect(page.locator('#output')).toHaveText(before ?? '');
+});
+
+test('warns about unsupported markup and never runs scripts', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('<p>Safe</p><script>window.__e2Pwned = true</script>');
+
+  await expect(page.locator('.e2-source-warning')).toBeVisible();
+  await page.locator('[data-source-action="apply"]').click();
+
+  await expect(page.locator('.e2-prosemirror p').first()).toHaveText('Safe');
+  await expect(page.locator('.e2-prosemirror script')).toHaveCount(0);
+
+  const pwned = await page.evaluate(() => (window as unknown as { __e2Pwned?: boolean }).__e2Pwned);
+  expect(pwned).toBeUndefined();
+});
+
+test('formats HTML from the source toolbar', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('<p>One</p><p>Two</p><p>Three</p>');
+  await page.locator('[data-source-action="format"]').click();
+
+  await expect.poll(() => page.locator('.e2-source .cm-line').count()).toBeGreaterThan(1);
+});

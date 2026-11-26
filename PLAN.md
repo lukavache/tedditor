@@ -866,23 +866,25 @@ Playwright coverage.
 
 **Core source mode (`@edit2/source-code`)**
 
-- [ ] Mode toggle with serialize/parse/apply flow.
-- [ ] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
-- [ ] HTML syntax highlighting and Emmet.
-- [ ] `vscode-html-languageservice`: tag/attribute completion, hover, diagnostics.
-- [ ] `vscode-css-languageservice`: property/value completion and diagnostics for `<style>` and inline style editing.
+- [x] Mode toggle with serialize/parse/apply flow.
+- [x] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
+- [x] HTML syntax highlighting.
+- [ ] Emmet expansion.
+- [x] `vscode-html-languageservice`: tag/attribute completion, hover, diagnostics.
+- [x] `vscode-css-languageservice`: property/value completion and diagnostics for `<style>` and inline style editing.
 - [ ] Class-name and CSS-variable completion from the current document and theme.
 - [ ] Format document in a Web Worker (Prettier standalone or `js-beautify` fallback).
-- [ ] Lint rules: unclosed tags, unknown attributes, `javascript:` URLs, inline event handlers, missing `alt`, duplicate IDs.
+- [x] Lint rules: unclosed tags, `javascript:` URLs, inline event handlers, missing `alt`, duplicate IDs.
+- [ ] Lint rules: unknown attributes.
 - [ ] Split view with live, sandboxed preview.
-- [ ] Apply/cancel, error markers, lossy-content warning.
-- [ ] Sanitize on apply; never execute scripts.
-- [ ] Lazy-load the entire feature.
+- [x] Apply/cancel, error markers, lossy-content warning.
+- [x] Sanitize on apply; never execute scripts.
+- [x] Lazy-load the entire feature.
 
 **CSS/breakpoint conveniences**
 
 - [ ] Breakpoint manager for `@media` snippets.
-- [ ] CSS property/value autocomplete.
+- [x] CSS property/value autocomplete.
 - [ ] Theme token hints.
 - [ ] Optional "insert breakpoint block" command.
 
@@ -894,8 +896,8 @@ Playwright coverage.
 
 **Quality**
 
-- [ ] Round-trip fixture tests: HTML → doc → HTML.
-- [ ] Source-mode E2E tests for apply/cancel/error paths.
+- [x] Round-trip fixture tests: HTML → doc → HTML.
+- [x] Source-mode E2E tests for apply/cancel/error paths.
 - [ ] Bundle/size check for the lazy chunk.
 
 **Deliverables:** `0.6.0-beta.2`.

@@ -64,6 +64,7 @@ import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
+import { hasUnsupportedMarkup } from './source-mode';
 import { SpacingStyleSheet } from './spacing-stylesheet';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableContextMenuPlugin } from './table-context-menu';
@@ -1235,7 +1236,7 @@ export class Edit2Editor {
     }
 
     if (!next) {
-      this.applySourceMode();
+      this.exitSourceMode(true);
       return false;
     }
 
@@ -1257,11 +1258,13 @@ export class Edit2Editor {
           this.options.onChange?.({ html: value, json: this.getJSON() });
         },
         onApply: () => {
-          void this.toggleSourceMode(false);
+          this.exitSourceMode(true);
         },
+        // Escape and Cancel discard the source edits; Apply and Mod-Enter commit them.
         onExit: () => {
-          void this.toggleSourceMode(false);
+          this.exitSourceMode(false);
         },
+        checkLossy: hasUnsupportedMarkup,
       });
 
       container.append(editor.element);
@@ -1280,10 +1283,10 @@ export class Edit2Editor {
     }
   }
 
-  private applySourceMode(): void {
+  private exitSourceMode(apply: boolean): void {
     const editor = this.sourceEditor;
     const container = this.sourceContainer;
-    const value = editor?.getValue();
+    const value = apply ? editor?.getValue() : undefined;
 
     editor?.destroy();
     container?.remove();
@@ -1295,6 +1298,11 @@ export class Edit2Editor {
     if (value != null) {
       const nextHtml = serializeHtml(parseHtml(value));
       if (nextHtml !== serializeHtml(this.view.state.doc)) this.setHTML(value);
+    } else {
+      // Source edits were discarded, but hosts may have previewed them through onChange.
+      const payload = { html: this.getHTML(), json: this.getJSON() };
+      this.events.emit('change', payload);
+      this.options.onChange?.(payload);
     }
 
     this.toolbar?.update(false);

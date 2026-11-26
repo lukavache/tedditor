@@ -19,7 +19,8 @@ Phase 0 walking skeleton with the tables, spacing, source-mode and custom-elemen
 - Form-associated `<edit2-editor>` custom element (ADR-0002)
 - `@edit2/react` wrapper over the custom element
 - Source mode in `@edit2/source-code`: lazy-loaded CodeMirror, HTML/CSS completion and hover,
-  CSS validation, HTML tag diagnostics, formatter (ADR-0003)
+  CSS validation, HTML tag diagnostics, security lint, lossy-markup warning, formatter and an
+  Apply/Cancel topbar (ADR-0003)
 - Vite playground
 - Vitest and Playwright tests
 

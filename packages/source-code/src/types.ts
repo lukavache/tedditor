@@ -4,10 +4,15 @@ export interface SourceEditorOptions {
   readOnly?: boolean;
   /** Called on every document change with the current text. */
   onChange?: (value: string) => void;
-  /** Called when the user presses Mod-Enter to apply the source. */
+  /** Called when the user applies the source (Mod-Enter or the Apply button). */
   onApply?: (value: string) => void;
-  /** Called when the user presses Escape to leave source mode. */
+  /** Called when the user discards the source (Escape or the Cancel button). */
   onExit?: () => void;
+  /**
+   * Reports whether applying the current text would drop markup the rich text schema does not
+   * support. When provided, the header shows a warning while it returns true.
+   */
+  checkLossy?: (value: string) => boolean;
 }
 
 export interface SourceEditor {
