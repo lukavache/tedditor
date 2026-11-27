@@ -332,6 +332,16 @@ function applySelect(editor: Edit2Editor, name: ToolbarSelectName, value: string
   }
 }
 
+/**
+ * Applies a live color-picker value without focusing the editor. Focusing on every `input` event can
+ * dismiss the native color dialog before the user finishes picking.
+ */
+function applyCustomColor(editor: Edit2Editor, name: 'color' | 'highlight', value: string): void {
+  const color = normalizeTextColor(value);
+  const command = name === 'color' ? commands.setTextColor(color) : commands.setHighlight(color);
+  command(editor.state, editor.view.dispatch, editor.view);
+}
+
 function selectValue(editor: Edit2Editor, name: ToolbarSelectName): string {
   switch (name) {
     case 'align':
@@ -470,18 +480,19 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
       wrapper.append(select);
 
       if (normalized.name === 'color' || normalized.name === 'highlight') {
+        const colorName = normalized.name;
         const input = document.createElement('input');
         input.type = 'color';
         input.className = 'e2-color-input';
-        input.dataset.colorInput = normalized.name;
+        input.dataset.colorInput = colorName;
         input.setAttribute('aria-label', `Custom ${config.label.toLowerCase()}`);
         input.title = `Custom ${config.label.toLowerCase()}`;
         input.addEventListener('input', () => {
-          applySelect(editor, normalized.name, input.value);
+          applyCustomColor(editor, colorName, input.value);
         });
 
         wrapper.append(input);
-        colorInputs.push({ input, name: normalized.name });
+        colorInputs.push({ input, name: colorName });
       }
 
       selects.push({ select, name: normalized.name });
