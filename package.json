@@ -38,6 +38,6 @@
     "size-limit": "^14.3.0",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }

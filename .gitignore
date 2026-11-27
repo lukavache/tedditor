@@ -1,15 +1,63 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build output
 dist/
 .turbo/
-coverage/
-playwright-report/
-test-results/
-.astro/
 .angular/
+.astro/
 out-tsc/
-.DS_Store
-Thumbs.db
+.next/
+.nuxt/
+.output/
+.vite/
+*.tsbuildinfo
+
+# Tooling caches
+.cache/
+.biome/
+.coverage/
+.nyc_output/
+.vitest/
+.eslintcache
+.stylelintcache
+coverage/
+*.lcov
+
+# Test reports
+playwright-report/
+blob-report/
+test-results/
+*.junit.xml
+
+# Logs
 *.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Environment files
 .env
 .env.*
 !.env.example
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Local secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx
