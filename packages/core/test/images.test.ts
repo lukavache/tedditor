@@ -2,7 +2,7 @@ import { NodeSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
 import { commands } from '../src';
 import { parseHtml, serializeHtml } from '../src/document';
-import { isSafeImageUrl } from '../src/schema';
+import { isSafeImageUrl, normalizeImageUrl } from '../src/schema';
 import { createEditorState } from '../src/state';
 import { applyCommand } from './helpers';
 
@@ -284,5 +284,46 @@ describe('isSafeImageUrl', () => {
     expect(isSafeImageUrl('data:text/html,<script>alert(1)</script>')).toBe(false);
     expect(isSafeImageUrl('')).toBe(false);
     expect(isSafeImageUrl(null)).toBe(false);
+  });
+});
+
+describe('normalizeImageUrl', () => {
+  it('adds https to bare hosts', () => {
+    expect(normalizeImageUrl('example.com/cat.png')).toBe('https://example.com/cat.png');
+    expect(normalizeImageUrl('www.example.com/cat.png')).toBe('https://www.example.com/cat.png');
+    expect(normalizeImageUrl('  cdn.example.test:8080/a.png?x=1  ')).toBe(
+      'https://cdn.example.test:8080/a.png?x=1',
+    );
+  });
+
+  it('keeps explicit schemes, protocol-relative and relative URLs', () => {
+    expect(normalizeImageUrl('http://example.com/a.png')).toBe('http://example.com/a.png');
+    expect(normalizeImageUrl('https://example.com/a.png')).toBe('https://example.com/a.png');
+    expect(normalizeImageUrl('//cdn.example.test/a.png')).toBe('//cdn.example.test/a.png');
+    expect(normalizeImageUrl('/uploads/a.png')).toBe('/uploads/a.png');
+    expect(normalizeImageUrl('./a.png')).toBe('./a.png');
+    expect(normalizeImageUrl('blob:https://example.test/123')).toBe(
+      'blob:https://example.test/123',
+    );
+    expect(normalizeImageUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(
+      'data:image/png;base64,iVBORw0KGgo=',
+    );
+  });
+
+  it('rejects unsafe and empty values', () => {
+    expect(normalizeImageUrl('javascript:alert(1)')).toBeNull();
+    expect(normalizeImageUrl('data:text/html,x')).toBeNull();
+    expect(normalizeImageUrl('   ')).toBeNull();
+    expect(normalizeImageUrl('')).toBeNull();
+    expect(normalizeImageUrl(null)).toBeNull();
+  });
+
+  it('normalizes sources when inserting and parsing images', () => {
+    const state = createEditorState();
+    const inserted = applyCommand(state, commands.insertImage({ src: 'example.com/cat.png' }));
+    expect(serializeHtml(inserted.state.doc)).toContain('src="https://example.com/cat.png"');
+
+    const parsed = parseHtml('<p><img src="example.com/cat.png"></p>');
+    expect(serializeHtml(parsed)).toBe('<p><img src="https://example.com/cat.png" alt=""></p>');
   });
 });

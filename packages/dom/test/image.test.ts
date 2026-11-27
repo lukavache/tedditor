@@ -34,6 +34,9 @@ function selectImage(editor: Edit2Editor): number {
   return pos;
 }
 
+const originalCreateObjectURL = URL.createObjectURL;
+const originalRevokeObjectURL = URL.revokeObjectURL;
+
 beforeEach(() => {
   container = document.createElement('div');
   document.body.append(container);
@@ -41,6 +44,14 @@ beforeEach(() => {
 
 afterEach(() => {
   document.body.replaceChildren();
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    value: originalCreateObjectURL,
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    configurable: true,
+    value: originalRevokeObjectURL,
+  });
 });
 
 describe('image insertion', () => {
@@ -265,6 +276,148 @@ describe('image controls', () => {
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     expect(editor.getHTML()).toContain('alt="A relaxed cat"');
+    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('keeps stored dimensions when only metadata changes', () => {
+    const editor = mount({
+      content:
+        '<p><img src="https://cdn.example.test/cat.png" alt="Cat" width="200" height="100"></p>',
+    });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const alt = dialog?.querySelector<HTMLInputElement>('input[name="alt"]');
+    if (!dialog || !alt) throw new Error('Image dialog is missing.');
+
+    alt.value = 'A relaxed cat';
+    dialog
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const html = editor.getHTML();
+    expect(html).toContain('alt="A relaxed cat"');
+    expect(html).toContain('width="200"');
+    expect(html).toContain('height="100"');
+
+    editor.destroy();
+  });
+
+  it('edits the image URL and layout from the image dialog', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    if (!dialog) throw new Error('Image dialog is missing.');
+
+    const src = dialog.querySelector<HTMLInputElement>('input[name="src"]');
+    const width = dialog.querySelector<HTMLInputElement>('input[name="width"]');
+    const alignment = dialog.querySelector<HTMLSelectElement>('select[name="alignment"]');
+    const float = dialog.querySelector<HTMLSelectElement>('select[name="float"]');
+    if (!src || !width || !alignment || !float) throw new Error('Image dialog fields are missing.');
+
+    src.value = 'cdn.example.test/new-cat.png';
+    width.value = '320';
+    alignment.value = 'right';
+    float.value = 'left';
+
+    dialog
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const html = editor.getHTML();
+    expect(html).toContain('src="https://cdn.example.test/new-cat.png"');
+    expect(html).toContain('width="320"');
+    expect(html).toContain('data-e2-align="right"');
+    expect(html).toContain('data-e2-float="left"');
+    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+
+    editor.destroy();
+  });
+
+  it('rejects an unsafe image URL in the dialog', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    if (!dialog) throw new Error('Image dialog is missing.');
+
+    const src = dialog.querySelector<HTMLInputElement>('input[name="src"]');
+    if (!src) throw new Error('URL input is missing.');
+    src.value = 'javascript:alert(1)';
+
+    dialog
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/cat.png"');
+    expect(dialog.querySelector('.e2-link-dialog__error')?.textContent).toMatch(/valid/i);
+
+    editor.destroy();
+  });
+
+  it('combines captions and floating controls in the image dialog', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    if (!dialog) throw new Error('Image dialog is missing.');
+
+    const captionToggle = dialog.querySelector<HTMLInputElement>('input[name="captionEnabled"]');
+    const caption = dialog.querySelector<HTMLInputElement>('input[name="caption"]');
+    const float = dialog.querySelector<HTMLSelectElement>('select[name="float"]');
+    if (!captionToggle || !caption || !float) throw new Error('Caption fields are missing.');
+
+    captionToggle.checked = true;
+    captionToggle.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(float.disabled).toBe(true);
+    expect(caption.hidden).toBe(false);
+
+    caption.value = 'A relaxed cat';
+    dialog
+      .querySelector('form')
+      ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const html = editor.getHTML();
+    expect(html).toContain('<figure>');
+    expect(html).toContain('<figcaption>A relaxed cat</figcaption>');
+    expect(html).not.toContain('data-e2-float');
+
+    editor.destroy();
+  });
+
+  it('removes an image from the image dialog', () => {
+    const editor = mount({ content: IMAGE });
+    selectImage(editor);
+
+    container
+      .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    container
+      .querySelector<HTMLButtonElement>('.e2-image-dialog [data-action="remove"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(editor.getHTML()).not.toContain('<img');
     expect(container.querySelector('.e2-image-dialog')).toBeNull();
 
     editor.destroy();
@@ -620,6 +773,74 @@ describe('upload lifecycle', () => {
 
     await expect(editor.retryUpload(uploadIds[0] as string)).resolves.toBe(true);
     expect(editor.getHTML()).toContain('src="https://cdn.example.test/retried.png"');
+
+    editor.destroy();
+  });
+
+  it('shows upload progress and cancels from the image overlay', async () => {
+    const createObjectURL = vi.fn(() => 'blob:https://example.test/preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
+
+    const upload = vi.fn(
+      (_file: File, context: { signal?: AbortSignal } = {}) =>
+        new Promise<never>((_, reject) => {
+          context.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+    const editor = mount({ fileManager: { upload } });
+
+    const promise = editor.insertImageFile(createPngFile());
+    await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
+
+    const overlay = container.querySelector<HTMLElement>('.e2-image__overlay');
+    if (!overlay) throw new Error('Upload overlay is missing.');
+    expect(overlay.hidden).toBe(false);
+    expect(container.querySelector('.e2-image__status')?.textContent).toBe('Uploading…');
+
+    const [{ uploadId }] = editor.getActiveUploads();
+    editor.root.dispatchEvent(
+      new CustomEvent('edit2:upload-progress', {
+        detail: { uploadId, loaded: 40, total: 100, percent: 40 },
+      }),
+    );
+
+    expect(container.querySelector('.e2-image__status')?.textContent).toBe('Uploading 40%');
+    expect(container.querySelector<HTMLElement>('.e2-image__progress')?.hidden).toBe(false);
+
+    container
+      .querySelector<HTMLButtonElement>('.e2-image__cancel')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    await expect(promise).resolves.toBe(false);
+    expect(editor.getHTML()).not.toContain('<img');
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:https://example.test/preview');
+
+    editor.destroy();
+  });
+
+  it('hides the upload overlay after the upload finishes', async () => {
+    const editor = mount({
+      fileManager: {
+        upload: async (file) => ({
+          id: 'done',
+          name: file.name,
+          url: 'https://cdn.example.test/done.png',
+          mime: file.type,
+        }),
+      },
+    });
+
+    await expect(editor.insertImageFile(createPngFile())).resolves.toBe(true);
+
+    const overlay = container.querySelector<HTMLElement>('.e2-image__overlay');
+    expect(overlay?.hidden).toBe(true);
+    expect(
+      container.querySelector<HTMLElement>('.e2-image')?.classList.contains('e2-image--uploading'),
+    ).toBe(false);
 
     editor.destroy();
   });

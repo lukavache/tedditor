@@ -20,11 +20,12 @@ import {
   type InsertTableFromCsvOptions,
   type InsertTableOptions,
   isImageAlignment,
-  isSafeImageUrl,
+  isImageFloat,
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
   normalizeFigureHtml,
+  normalizeImageUrl,
   parseHtml,
   type SelectionInfo,
   type SpacingValue,
@@ -278,6 +279,10 @@ export class Edit2Editor {
       nodeViews: {
         image: (node, editorView, getPos) =>
           createImageNodeView(node, editorView, getPos, {
+            uploadEvents: this.root,
+            onCancelUpload: (uploadId) => {
+              this.cancelUpload(uploadId);
+            },
             onDragStart: (pos) => {
               this.draggedImage = { pos };
             },
@@ -652,7 +657,7 @@ export class Edit2Editor {
     return handled;
   }
 
-  /** Opens the alt/title dialog for the selected image, or the image at `pos`. */
+  /** Opens the full image editor for the selected image, or the image at `pos`. */
   openImageDialog(pos?: number): void {
     if (this.readOnly || this.isSourceMode) return;
 
@@ -662,16 +667,52 @@ export class Edit2Editor {
     const node = this.imageNodeAt(target);
     if (!node) return;
 
+    const caption = this.getImageCaption(target);
+
     this.imageDialog?.destroy();
     this.selectImageAt(target);
 
     this.imageDialog = createImageDialog(this.root, {
-      initialAlt: node.attrs.alt == null ? '' : String(node.attrs.alt),
-      initialTitle: node.attrs.title == null ? '' : String(node.attrs.title),
-      onApply: ({ alt, title }) => {
-        this.updateImageAt(target, { alt: alt || null, title: title || null });
-        this.selectImageAt(target);
+      initial: {
+        src: String(node.attrs.src ?? ''),
+        alt: node.attrs.alt == null ? '' : String(node.attrs.alt),
+        title: node.attrs.title == null ? '' : String(node.attrs.title),
+        caption,
+        width: typeof node.attrs.width === 'number' ? node.attrs.width : null,
+        alignment: isImageAlignment(node.attrs.alignment) ? node.attrs.alignment : null,
+        float: isImageFloat(node.attrs.float) ? node.attrs.float : null,
+      },
+      onApply: (values) => {
+        const current = this.imageNodeAt(target);
+        if (!current) return 'This image is no longer in the document.';
+
+        const srcChanged = values.src !== String(current.attrs.src);
+        const currentWidth = typeof current.attrs.width === 'number' ? current.attrs.width : null;
+        const widthChanged = values.width !== currentWidth;
+        const patch: ImageAttrsUpdate = {
+          src: values.src,
+          alt: values.alt || null,
+          title: values.title || null,
+          alignment: values.alignment,
+          float: values.captionEnabled ? null : values.float,
+          ...(srcChanged ? { srcset: null, sizes: null } : {}),
+          ...(widthChanged ? { width: values.width, height: null } : {}),
+        };
+        const changed = this.updateImageAt(target, patch);
+
+        if (!changed) return 'This image could not be updated.';
+
+        if (values.captionEnabled) {
+          commands.setImageCaption(values.caption)(this.view.state, this.view.dispatch, this.view);
+        } else if (caption != null) {
+          commands.toggleImageCaption(this.view.state, this.view.dispatch, this.view);
+        }
+
         this.view.focus();
+        return null;
+      },
+      onDelete: () => {
+        this.removeImageAt(target);
       },
       onClose: () => {
         this.imageDialog = null;
@@ -886,8 +927,8 @@ export class Edit2Editor {
   insertImageItem(item: FileItem): boolean {
     if (this.readOnly || this.isSourceMode) return false;
 
-    const src = this.fileManager?.resolveUrl?.(item, 'original') ?? item.url;
-    if (!isSafeImageUrl(src)) {
+    const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
+    if (!src) {
       this.reportError(
         new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
       );
@@ -1186,8 +1227,8 @@ export class Edit2Editor {
     const current = this.imageNodeAt(pos);
     if (!current) return false;
 
-    const src = this.fileManager?.resolveUrl?.(item, 'original') ?? item.url;
-    if (!isSafeImageUrl(src)) {
+    const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
+    if (!src) {
       this.reportError(
         new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
       );

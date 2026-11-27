@@ -42,6 +42,32 @@ export function isSafeImageUrl(url: string | null | undefined): boolean {
   }
 }
 
+const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+const OPAQUE_SCHEME = /^(?:data|blob):/i;
+const BARE_HOST = /^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,24}(?::\d+)?[/?#]/i;
+const WWW_HOST = /^www\./i;
+
+/**
+ * Normalizes user-entered image sources. Authors commonly paste `example.com/cat.png` or
+ * `www.example.com/cat.png`; without a scheme the browser resolves those as paths inside the host
+ * application. Bare hosts get `https://`, while relative paths, data URLs and blob previews are kept
+ * as-is so local development and optimistic uploads keep working.
+ *
+ * Returns `null` for empty or unsafe values.
+ */
+export function normalizeImageUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+
+  let url = value.trim();
+  if (!url) return null;
+
+  if (!URL_SCHEME.test(url) && !OPAQUE_SCHEME.test(url) && !url.startsWith('//')) {
+    if (WWW_HOST.test(url) || BARE_HOST.test(url)) url = `https://${url}`;
+  }
+
+  return isSafeImageUrl(url) ? url : null;
+}
+
 /** Spacing tokens available on block nodes. Rendered through the editor stylesheet. */
 export const SPACING_VALUES = ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 
@@ -424,8 +450,8 @@ const baseNodes: Record<string, NodeSpec> = {
         getAttrs: (dom) => {
           if (typeof dom === 'string') return false;
 
-          const src = dom.getAttribute('src');
-          if (!src || !isSafeImageUrl(src)) return false;
+          const src = normalizeImageUrl(dom.getAttribute('src'));
+          if (!src) return false;
 
           return {
             src,

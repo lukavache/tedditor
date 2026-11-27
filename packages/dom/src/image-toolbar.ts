@@ -31,7 +31,7 @@ const TEMPLATE = `
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-float="right" title="Float right" aria-label="Float right" aria-pressed="false">Float R</button>
   </span>
   <span class="e2-image-toolbar__group" role="group" aria-label="Image actions">
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit alt text">Alt</button>
+    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit image details" aria-label="Edit image details">Edit</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="caption" title="Toggle caption" aria-pressed="false">Caption</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="link" title="Edit image link">Link</button>
     <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="replace" title="Replace image">Replace</button>
@@ -89,6 +89,9 @@ class ImageToolbarView {
     if (!(selection instanceof NodeSelection)) return null;
     if (selection.node.type !== view.state.schema.nodes.image) return null;
 
+    const uploadId = selection.node.attrs.uploadId;
+    if (typeof uploadId === 'string' && uploadId !== '') return null;
+
     return { pos: selection.from, node: selection.node };
   }
 
@@ -118,8 +121,11 @@ class ImageToolbarView {
     const altButton = this.element.querySelector<HTMLButtonElement>('[data-image-action="alt"]');
     const hasAlt = typeof target.node.attrs.alt === 'string' && target.node.attrs.alt.trim() !== '';
     altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
-    altButton?.setAttribute('aria-label', hasAlt ? 'Edit alt text' : 'Edit alt text (missing)');
-    altButton?.setAttribute('title', hasAlt ? 'Edit alt text' : 'Alt text is missing');
+    altButton?.setAttribute(
+      'aria-label',
+      hasAlt ? 'Edit image details' : 'Edit image details (alt text is missing)',
+    );
+    altButton?.setAttribute('title', hasAlt ? 'Edit image details' : 'Alt text is missing');
   }
 
   private hasFigureAncestor(pos: number): boolean {

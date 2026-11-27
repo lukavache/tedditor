@@ -167,6 +167,63 @@ test('edits alt text from the image toolbar', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('alt="A 120 by 80 pixel test image"');
 });
 
+test('edits an external image URL and layout from the dialog', async ({ page }) => {
+  await page.route('https://example.com/cat.png', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
+  );
+
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+
+  const dialog = page.locator('.e2-image-dialog');
+  await expect(dialog).toBeVisible();
+
+  await dialog.locator('input[name="src"]').fill('example.com/cat.png');
+  await dialog.locator('input[name="width"]').fill('200');
+  await dialog.locator('select[name="alignment"]').selectOption('center');
+  await dialog.locator('select[name="float"]').selectOption('right');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect(dialog).toBeHidden();
+  await expect(editor.locator('.e2-image__img')).toHaveAttribute(
+    'src',
+    'https://example.com/cat.png',
+  );
+  await expect(editor.locator('.e2-image__img')).toHaveCSS('width', '200px');
+  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-align', 'center');
+  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-float', 'right');
+  await expect(page.locator('#output')).toContainText('src="https://example.com/cat.png"');
+});
+
+test('configures a caption from the image dialog', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('.e2-image__img').click();
+  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+
+  const dialog = page.locator('.e2-image-dialog');
+  await dialog.locator('input[name="captionEnabled"]').check();
+
+  const float = dialog.locator('select[name="float"]');
+  await expect(float).toBeDisabled();
+
+  await dialog.locator('input[name="caption"]').fill('A caption from the dialog');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect(dialog).toBeHidden();
+  await expect(editor.locator('figcaption')).toHaveText('A caption from the dialog');
+  await expect(editor.locator('.e2-image')).not.toHaveAttribute('data-e2-float');
+  await expect(page.locator('#output')).toContainText(
+    '<figcaption>A caption from the dialog</figcaption>',
+  );
+});
+
 test('warns about a missing alt text and removes the image', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

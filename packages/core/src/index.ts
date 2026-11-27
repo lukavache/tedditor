@@ -65,6 +65,7 @@ export {
   isSpacingValue,
   isTextColorValue,
   MARGIN_ATTR,
+  normalizeImageUrl,
   normalizeTextColor,
   PADDING_ATTR,
   SAFE_URL_PROTOCOLS,

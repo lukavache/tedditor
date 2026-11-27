@@ -118,7 +118,8 @@ const editor = createEditor({
 - With an image selected, Alt+ArrowLeft / Alt+ArrowRight shrinks or grows it by 10 px; hold Shift
   for 1 px steps. The aspect ratio is preserved and `editor.resizeImageBy(delta)` exposes the same
   behaviour to host UI.
-- A `blob:` preview appears immediately; `edit2:upload-progress` reports `{ loaded, total, percent }`.
+- A `blob:` preview appears immediately. While the upload runs, the image shows an overlay with its
+  progress and a Cancel button; `edit2:upload-progress` also reports `{ loaded, total, percent }`.
 - `editor.cancelUpload(uploadId)` aborts an in-flight upload and removes its preview (or restores the
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
@@ -127,10 +128,17 @@ const editor = createEditor({
   `imageLoading: false` / `image-loading="false"` to omit the attribute.
 - File items may return `srcset` and `sizes`, which are copied onto the inserted image; existing
   `srcset`/`sizes` attributes survive a round-trip.
+- Bare image URLs are normalized before insertion: `example.com/cat.png` becomes
+  `https://example.com/cat.png`. Relative paths, `data:` and `blob:` sources are kept as-is, and
+  unsafe schemes are rejected.
 - Click an image to open its floating toolbar: align left/center/right, float left/right so text
-  wraps around it, edit alt text and title, insert or edit a link, toggle a caption, replace the
-  file, or delete the image. Replacing keeps the size, alignment and alt text. Floats are stored as
+  wraps around it, edit the image, insert or edit a link, toggle a caption, replace the file, or
+  delete the image. Replacing keeps the size, alignment and alt text. Floats are stored as
   `data-e2-float` and cannot be combined with a caption.
+- The Edit action opens a full image dialog with a live URL preview, alt text, title, caption,
+  alignment, text wrapping and width controls. Applying a URL swaps the rendered `<img src>`;
+  clearing the width restores the natural size. The width field is in pixels and cannot go below
+  24 px. Removing the image is available from the same dialog.
 - Captions use real `<figure>`/`<figcaption>` markup. Clicking Caption wraps the image in a figure
   and moves the cursor into the caption; clicking it again moves the caption text into a paragraph
   below the image. `editor.setImageCaption()`, `editor.toggleImageCaption()` and

@@ -114,7 +114,9 @@ created directly through `setLink()`; set it yourself for new-tab links created 
 <img src="https://cdn.example.com/a.png" alt="A cat" title="Optional" width="640" height="480">
 ```
 
-- `src` is required. `alt` is always emitted, as an empty string when missing.
+- `src` is required. `alt` is always emitted, as an empty string when missing. Bare hosts such as
+  `example.com/a.png` are normalized to `https://` when inserting or parsing; relative, `data:` and
+  `blob:` URLs are preserved.
 - `title`, `width` and `height` are optional. Dimensions are positive integers.
 - Resizing writes `width` and `height` in pixels; the rendered image keeps its aspect ratio.
 - Images may carry `data-e2-align="left|center|right"`. Alignment is stored on the image, not on its

@@ -60,6 +60,10 @@ export interface ImageNodeViewOptions {
   onDragEnd?: () => void;
   /** Called when the alt-text warning is activated. */
   onRequestAlt?: (pos: number) => void;
+  /** Target that receives the editor's `edit2:upload-*` events. */
+  uploadEvents?: EventTarget;
+  /** Called when the upload overlay's cancel action is pressed. */
+  onCancelUpload?: (uploadId: string) => void;
 }
 
 function readSize(node: PMNode): { width: number | null; height: number | null } {
@@ -124,22 +128,117 @@ export function createImageNodeView(
     handles.set(corner, handle);
   }
 
+  const overlay = document.createElement('span');
+  overlay.className = 'e2-image__overlay';
+  overlay.hidden = true;
+  overlay.setAttribute('aria-live', 'polite');
+
+  const uploadStatus = document.createElement('span');
+  uploadStatus.className = 'e2-image__status';
+
+  const progress = document.createElement('span');
+  progress.className = 'e2-image__progress';
+  progress.hidden = true;
+
+  const progressFill = document.createElement('span');
+  progressFill.className = 'e2-image__progress-fill';
+  progress.append(progressFill);
+
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'e2-image__cancel';
+  cancel.textContent = 'Cancel';
+  cancel.title = 'Cancel upload';
+  cancel.addEventListener('mousedown', (event) => event.preventDefault());
+  cancel.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const id = currentUploadId();
+    if (id) options.onCancelUpload?.(id);
+  });
+
+  overlay.append(uploadStatus, progress, cancel);
+  wrapper.append(overlay);
+
+  const errorBadge = document.createElement('span');
+  errorBadge.className = 'e2-image__error';
+  errorBadge.textContent = 'Image failed to load';
+  errorBadge.hidden = true;
+  wrapper.append(errorBadge);
+
+  let activeUploadId: string | null = null;
+  let uploadPercent: number | null = null;
+
+  function currentUploadId(): string | null {
+    const value = currentNode.attrs.uploadId;
+    return typeof value === 'string' && value !== '' ? value : null;
+  }
+
+  function renderUpload(): void {
+    const uploadId = currentUploadId();
+    if (uploadId !== activeUploadId) {
+      activeUploadId = uploadId;
+      uploadPercent = null;
+    }
+
+    const uploading = uploadId != null;
+    wrapper.classList.toggle('e2-image--uploading', uploading);
+    overlay.hidden = !uploading;
+    if (!uploading) {
+      progress.hidden = true;
+      progressFill.style.width = '0%';
+      return;
+    }
+
+    if (uploadPercent == null) {
+      uploadStatus.textContent = 'Uploading…';
+      progress.hidden = true;
+      progressFill.style.width = '0%';
+      return;
+    }
+
+    const percent = Math.min(100, Math.max(0, Math.round(uploadPercent)));
+    uploadStatus.textContent = `Uploading ${percent}%`;
+    progress.hidden = false;
+    progressFill.style.width = `${percent}%`;
+  }
+
   let finishResize: ((commit: boolean) => void) | null = null;
 
   function updateBadge(): void {
+    if (wrapper.dataset.e2ImageError === 'true') {
+      badge.textContent = '';
+      return;
+    }
+
     const stored = readSize(currentNode);
     const width = stored.width ?? img.naturalWidth;
     const height = stored.height ?? img.naturalHeight;
     badge.textContent = width && height ? `${width} × ${height}` : '';
   }
 
+  function clearImageError(): void {
+    delete wrapper.dataset.e2ImageError;
+    errorBadge.hidden = true;
+  }
+
+  function showImageError(): void {
+    if (currentUploadId()) return;
+    wrapper.dataset.e2ImageError = 'true';
+    errorBadge.hidden = false;
+    updateBadge();
+  }
+
   function sync(): void {
     const src = String(currentNode.attrs.src ?? '');
-    if (img.getAttribute('src') !== src) img.src = src;
+    if (img.getAttribute('src') !== src) {
+      clearImageError();
+      img.src = src;
+    }
 
     const alt = currentNode.attrs.alt == null ? '' : String(currentNode.attrs.alt);
     if (img.alt !== alt) img.alt = alt;
-    altWarning.hidden = alt.trim() !== '';
 
     const alignment = isImageAlignment(currentNode.attrs.alignment)
       ? currentNode.attrs.alignment
@@ -174,6 +273,8 @@ export function createImageNodeView(
       img.style.removeProperty('height');
     }
 
+    renderUpload();
+    altWarning.hidden = alt.trim() !== '' || currentUploadId() != null;
     updateBadge();
   }
 
@@ -315,7 +416,7 @@ export function createImageNodeView(
   }
 
   const handleDragStart = (event: DragEvent): void => {
-    if (wrapper.classList.contains('e2-image--resizing')) {
+    if (wrapper.classList.contains('e2-image--resizing') || currentUploadId()) {
       event.preventDefault();
       return;
     }
@@ -332,9 +433,43 @@ export function createImageNodeView(
     options.onDragEnd?.();
   };
 
+  const handleImageLoad = (): void => {
+    clearImageError();
+    updateBadge();
+  };
+
+  const handleImageError = (): void => {
+    showImageError();
+  };
+
+  const handleUploadEvent = (event: Event): void => {
+    const detail = (event as CustomEvent<{ uploadId?: string; percent?: number | null }>).detail;
+    if (!detail?.uploadId || detail.uploadId !== currentUploadId()) return;
+
+    if (event.type === 'edit2:upload-progress') {
+      uploadPercent = typeof detail.percent === 'number' ? detail.percent : null;
+      renderUpload();
+    }
+  };
+
+  const UPLOAD_EVENTS = [
+    'edit2:upload-start',
+    'edit2:upload-progress',
+    'edit2:upload-success',
+    'edit2:upload-error',
+    'edit2:upload-cancel',
+  ] as const;
+
   wrapper.addEventListener('dragstart', handleDragStart);
   wrapper.addEventListener('dragend', handleDragEnd);
-  img.addEventListener('load', updateBadge);
+  img.addEventListener('load', handleImageLoad);
+  img.addEventListener('error', handleImageError);
+  img.decoding = 'async';
+
+  if (options.uploadEvents) {
+    for (const name of UPLOAD_EVENTS)
+      options.uploadEvents.addEventListener(name, handleUploadEvent);
+  }
 
   sync();
 
@@ -358,7 +493,9 @@ export function createImageNodeView(
         target instanceof HTMLElement &&
         (target.classList.contains('e2-image__handle') ||
           target === altWarning ||
-          altWarning.contains(target))
+          altWarning.contains(target) ||
+          target === cancel ||
+          cancel.contains(target))
       );
     },
     ignoreMutation() {
@@ -366,9 +503,15 @@ export function createImageNodeView(
     },
     destroy() {
       finishResize?.(false);
-      img.removeEventListener('load', updateBadge);
+      img.removeEventListener('load', handleImageLoad);
+      img.removeEventListener('error', handleImageError);
       wrapper.removeEventListener('dragstart', handleDragStart);
       wrapper.removeEventListener('dragend', handleDragEnd);
+      if (options.uploadEvents) {
+        for (const name of UPLOAD_EVENTS) {
+          options.uploadEvents.removeEventListener(name, handleUploadEvent);
+        }
+      }
     },
   };
 }

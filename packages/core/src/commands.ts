@@ -40,9 +40,9 @@ import {
   isImageAlignment,
   isImageFloat,
   isImageLoading,
-  isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
+  normalizeImageUrl,
   normalizeTextColor,
   optionalText,
   type SpacingValue,
@@ -919,13 +919,14 @@ function findImage(
 /** Inserts an image at the selection. Unsafe sources are rejected. */
 export function insertImage(options: ImageOptions): Command {
   return (state, dispatch) => {
-    if (!isSafeImageUrl(options.src)) return false;
+    const src = normalizeImageUrl(options.src);
+    if (!src) return false;
 
     const imageType = state.schema.nodes.image;
     if (!imageType) return false;
 
     if (dispatch) {
-      const node = imageType.create(imageAttrsFrom(options));
+      const node = imageType.create(imageAttrsFrom({ ...options, src }));
       dispatch(state.tr.replaceSelectionWith(node, false).scrollIntoView());
     }
 
@@ -939,13 +940,18 @@ export function insertImage(options: ImageOptions): Command {
  */
 export function updateImage(attrs: ImageAttrsUpdate, uploadId?: string | null): Command {
   return (state, dispatch) => {
-    if (attrs.src !== undefined && !isSafeImageUrl(attrs.src)) return false;
+    let normalized = attrs;
+    if (attrs.src !== undefined) {
+      const src = normalizeImageUrl(attrs.src);
+      if (!src) return false;
+      normalized = { ...attrs, src };
+    }
 
     const found = findImage(state, uploadId);
     if (!found) return false;
 
     if (dispatch) {
-      const patch = imagePatchFrom(attrs);
+      const patch = imagePatchFrom(normalized);
       dispatch(
         state.tr
           .setNodeMarkup(found.pos, undefined, { ...found.node.attrs, ...patch })

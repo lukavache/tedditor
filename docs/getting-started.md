@@ -222,6 +222,15 @@ editor.root.addEventListener('edit2:upload-progress', (event) => {
 });
 ```
 
+While an upload is in flight the image shows a progress overlay with a Cancel button. The same flow
+is available from code with `editor.cancelUpload(uploadId)`, `editor.retryUpload(uploadId)` and
+`editor.getActiveUploads()`.
+
+Insert images from an external URL with `editor.insertImage({ src: 'example.com/cat.png' })`. Bare
+hosts are normalized to `https://`, while relative paths, `data:` and `blob:` URLs are kept as-is.
+Selecting an image and choosing Edit opens a dialog with a live URL preview plus alt text, title,
+caption, alignment, text wrapping and width controls.
+
 Use your own media library instead by implementing `browse()` (or both `browse()` and `upload()`).
 Without an adapter, images are inlined as data URLs, which is useful for demos but should not be
 used for production content.
