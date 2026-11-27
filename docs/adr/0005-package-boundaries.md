@@ -19,7 +19,7 @@ Publish these packages:
 - `@edit2/themes`, `@edit2/i18n` — presentation and localization.
 - `@edit2/react`, `@edit2/vue`, `@edit2/angular` — thin wrappers.
 - `@edit2/preset-full` — batteries-included preset.
-- `edit2` — public meta package.
+- `edit2` — public meta package, including an IIFE build at `dist/edit2.global.js`.
 
 The public API is Edit2's own typed command/config API. ProseMirror is internal but accessible
 through an escape hatch.

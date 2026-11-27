@@ -11,7 +11,15 @@ export {
   Edit2Editor,
   type Edit2SelectionInfo,
 } from './editor';
-export { defineEdit2Element, Edit2EditorElement } from './element';
+export {
+  defineEdit2Element,
+  Edit2EditorElement,
+  type Edit2ElementChangeDetail,
+  type Edit2ElementEventMap,
+  type Edit2ElementEventName,
+  type Edit2ElementReadyDetail,
+  type Edit2ElementSelectionDetail,
+} from './element';
 export {
   type Toolbar,
   type ToolbarCommand,

@@ -1,3 +1,4 @@
+import type { Edit2Config } from '@edit2/dom';
 import { defineEdit2Element, type Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
 import type { FileManagerAdapter } from '@edit2/file-manager';
 import { type CSSProperties, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
@@ -18,6 +19,7 @@ declare module 'react' {
         theme?: string;
         readonly?: string;
         'source-mode'?: string;
+        'source-preview'?: string;
         'aria-label'?: string;
       };
     }
@@ -27,6 +29,7 @@ declare module 'react' {
 interface Edit2ElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
+  config: Partial<Edit2Config> | null;
   getEditor(): Edit2EditorInstance | null;
   setFileManager?(adapter: FileManagerAdapter | null): void;
 }
@@ -46,8 +49,11 @@ export interface Edit2EditorProps {
   theme?: 'light' | 'dark' | 'auto';
   readOnly?: boolean;
   sourceMode?: boolean;
+  sourcePreview?: boolean;
   ariaLabel?: string;
   name?: string;
+  /** Extra options applied through the element's `config` property. */
+  config?: Partial<Edit2Config>;
   /** Upload/browse adapter. Applied through the element property, not an attribute. */
   fileManager?: FileManagerAdapter;
   className?: string;
@@ -69,8 +75,10 @@ export const Edit2Editor = forwardRef<Edit2EditorHandle, Edit2EditorProps>(funct
     theme,
     readOnly = false,
     sourceMode,
+    sourcePreview,
     ariaLabel,
     name,
+    config,
     fileManager,
     className,
     style,
@@ -116,6 +124,11 @@ export const Edit2Editor = forwardRef<Edit2EditorHandle, Edit2EditorProps>(funct
     host?.setFileManager?.(fileManager ?? null);
   }, [fileManager]);
 
+  useEffect(() => {
+    const host = hostRef.current as Edit2ElementLike | null;
+    if (host) host.config = config ?? null;
+  }, [config]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -137,6 +150,7 @@ export const Edit2Editor = forwardRef<Edit2EditorHandle, Edit2EditorProps>(funct
       theme={theme}
       readonly={readOnly ? '' : undefined}
       source-mode={sourceMode === false ? 'false' : undefined}
+      source-preview={sourcePreview ? 'true' : undefined}
       aria-label={ariaLabel}
     />
   );

@@ -910,25 +910,32 @@ Playwright coverage.
 
 **Goal:** Framework-native ergonomics with one shared implementation.
 
-- [ ] `<edit2-editor>` custom element:
-  - [ ] Attributes and properties (`value`, `config`, `readonly`, `name`, `placeholder`).
-  - [ ] `edit2:*` DOM CustomEvents with typed `detail`.
-  - [ ] Form-associated custom element via `ElementInternals`.
-  - [ ] SSR-safe import and `connectedCallback` guards.
-  - [ ] CDN/IIFE build for `<script type="module">` usage.
-- [ ] React wrapper (`@edit2/react`):
-  - [ ] Controlled/uncontrolled `value`, `onChange`, `onReady`, `ref` imperative API.
+- [x] `<edit2-editor>` custom element:
+  - [x] Attributes and properties (`value`, `config`, `readonly`, `name`, `placeholder`).
+  - [x] `edit2:*` DOM CustomEvents with typed `detail`.
+  - [x] Form-associated custom element via `ElementInternals`.
+  - [x] SSR-safe import and `connectedCallback` guards.
+  - [x] CDN/IIFE build for `<script type="module">` usage.
+- [x] React wrapper (`@edit2/react`):
+  - [x] Controlled/uncontrolled `value`, `onChange`, `onReady`, `ref` imperative API.
   - [ ] StrictMode double-mount safe; config updates without recreating the editor.
-  - [ ] SSR placeholder; no `window` access at import.
-- [ ] Vue wrapper (`@edit2/vue`):
-  - [ ] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
-  - [ ] SSR/Nuxt-safe.
+    - StrictMode is covered by element mount/unmount tests. Appearance/config changes still remount
+      the editor and preserve content; in-place option updates arrive with `setOptions()` in Phase 6.
+  - [x] SSR placeholder; no `window` access at import.
+- [x] Vue wrapper (`@edit2/vue`):
+  - [x] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
+  - [x] SSR/Nuxt-safe.
 - [ ] Angular wrapper (`@edit2/angular`):
   - [ ] Standalone component, `ControlValueAccessor`, validators.
   - [ ] `NgZone.runOutsideAngular` for typing performance.
   - [ ] `provideEdit2()` global config; SSR-safe.
+    - Deferred: the shared custom element covers Angular through `CUSTOM_ELEMENTS_SCHEMA` until a
+      dedicated package is justified.
 - [ ] Shared conformance suite run against all wrappers.
+  - React and Vue tests mount the same element, assert `edit2:change`/`edit2:ready` forwarding,
+    property sync and SSR rendering. A single generated conformance runner is still open.
 - [ ] Examples: React (Vite/Next), Vue (Vite/Nuxt), Angular CLI, vanilla CDN.
+  - `examples/cdn/index.html` and the playground cover the vanilla/CDN paths.
 - [ ] Publish `0.7.0-beta.3`.
 
 **Exit criteria:** the same document and config behave identically in all four environments; forms submit correctly; SSR frameworks render without crashing; no duplicate editors in StrictMode.

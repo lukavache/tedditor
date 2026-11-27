@@ -77,12 +77,54 @@ element.value = '<p>Updated</p>';
 element.readOnly = true;
 ```
 
-Supported attributes: `value`, `name`, `placeholder`, `toolbar` (`full`, `minimal`, `none` or a
-comma-separated list), `theme` (`light`, `dark`, `auto`), `readonly`, `disabled`, `required`,
-`source-mode` (`false` disables it), `bubble-menu` (`false` disables it) and `aria-label`.
+Supported attributes: `value`, `config` (JSON object), `name`, `placeholder`, `toolbar` (`full`,
+`minimal`, `none` or a comma-separated list), `theme` (`light`, `dark`, `auto`), `readonly`,
+`disabled`, `required`, `source-mode` (`false` disables it), `source-preview`, `bubble-menu`,
+`image-toolbar`, `table-toolbar`, `table-context-menu`, `image-loading`, `breakpoints`, `csp-nonce`
+and `aria-label`. The element also exposes `value`, `config`, `readOnly`, `disabled`, `required`,
+`getEditor()` and `setFileManager(adapter)` as properties.
 
 The toolbar uses one roving tab stop: focus a control and use Left/Right or Home/End to move between
 controls. Below 560px it collapses trailing controls into a More menu.
+
+### CDN / script tag
+
+The `edit2` package ships an IIFE bundle that registers `<edit2-editor>` immediately:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
+<script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+
+<edit2-editor name="content" toolbar="full" aria-label="Article body">
+  <p>Initial content</p>
+</edit2-editor>
+```
+
+The bundle exposes the same API as the ESM build on `window.Edit2`, including `createEditor()` and
+`defineEdit2Element()`. A local example lives in `examples/cdn/index.html`. The IIFE build cannot
+code-split, so it includes source mode (CodeMirror) in the single ~510 kB brotli file; ESM/bundler
+users still get source mode as a lazy chunk.
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Edit2Editor } from '@edit2/vue';
+import '@edit2/dom/style.css';
+
+const html = ref('<p>Hello</p>');
+</script>
+
+<template>
+  <Edit2Editor v-model="html" toolbar="full" aria-label="Article body" />
+</template>
+```
+
+`@edit2/vue` registers `<edit2-editor>` on import. `v-model` maps to `modelValue`/`update:modelValue`,
+`default-value` sets uncontrolled content, and `change`/`ready` events are re-emitted. The component
+exposes `getEditor()`, `focus()` and `element`. It is SSR-safe: the custom element class is defined
+only when `customElements` exists, and listeners attach in `onMounted`.
 
 ## React
 

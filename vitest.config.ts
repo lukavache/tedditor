@@ -16,6 +16,7 @@ export default defineConfig({
         find: /^@edit2\/source-code$/,
         replacement: resolvePath('./packages/source-code/src/index.ts'),
       },
+      { find: /^@edit2\/vue$/, replacement: resolvePath('./packages/vue/src/index.ts') },
       { find: /^edit2$/, replacement: resolvePath('./packages/edit2/src/index.ts') },
     ],
   },

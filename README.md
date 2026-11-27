@@ -45,7 +45,7 @@ The current skeleton supports:
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
-- Form-associated `<edit2-editor>` custom element and a React wrapper
+- Form-associated `<edit2-editor>` custom element, React/Vue wrappers and a CDN bundle
 
 ```ts
 import { createEditor } from 'edit2';
@@ -228,6 +228,36 @@ export function ArticleBody() {
 }
 ```
 
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Edit2Editor } from '@edit2/vue';
+import '@edit2/dom/style.css';
+
+const html = ref('<p>Hello</p>');
+</script>
+
+<template>
+  <Edit2Editor v-model="html" toolbar="full" aria-label="Article body" />
+</template>
+```
+
+### CDN
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
+<script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+
+<edit2-editor name="content" toolbar="full">
+  <p>Initial content</p>
+</edit2-editor>
+```
+
+The IIFE bundle exposes the same API on `window.Edit2` and registers the custom element on load. It
+cannot code-split, so it bundles source mode too; use the ESM package if the lazy source chunk matters.
+
 ## Packages
 
 | Package                 | Purpose                                                     |
@@ -237,7 +267,8 @@ export function ArticleBody() {
 | `packages/file-manager` | Adapter contract, file picker and default upload adapter    |
 | `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
 | `packages/react`        | React wrapper over `<edit2-editor>`                         |
-| `packages/edit2`        | Public meta package                                         |
+| `packages/vue`          | Vue 3 wrapper over `<edit2-editor>`                         |
+| `packages/edit2`        | Public meta package with ESM/CJS and the CDN IIFE bundle    |
 
 ## Scripts
 
@@ -264,8 +295,10 @@ packages/dom         UI shell and editor lifecycle
 packages/file-manager File-manager contract and upload adapter
 packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
-packages/edit2       Public package
+packages/vue         Vue 3 wrapper over the custom element
+packages/edit2       Public package and CDN bundle
 apps/playground      Vite demo and manual test surface
+examples/cdn         Script-tag example
 docs/                Architecture notes and ADRs
 e2e/                 Playwright tests
 ```

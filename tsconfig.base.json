@@ -23,6 +23,7 @@
       "@edit2/dom": ["packages/dom/src/index.ts"],
       "@edit2/file-manager": ["packages/file-manager/src/index.ts"],
       "@edit2/source-code": ["packages/source-code/src/index.ts"],
+      "@edit2/vue": ["packages/vue/src/index.ts"],
       "edit2": ["packages/edit2/src/index.ts"]
     }
   },

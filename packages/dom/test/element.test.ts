@@ -67,7 +67,7 @@ describe('edit2-editor element', () => {
     expect(events[0]?.bubbles).toBe(true);
   });
 
-  it('dispatches edit2:ready with the editor', () => {
+  it('dispatches edit2:ready with the editor', async () => {
     const tag = defineTag();
     const element = createElement(tag);
     const ready: unknown[] = [];
@@ -76,7 +76,7 @@ describe('edit2-editor element', () => {
     });
     document.body.append(element);
 
-    expect(ready).toHaveLength(1);
+    await vi.waitFor(() => expect(ready).toHaveLength(1));
     expect(ready[0]).toBe(element.getEditor());
   });
 
@@ -128,6 +128,36 @@ describe('edit2-editor element', () => {
 
     element.required = false;
     expect(element.hasAttribute('required')).toBe(false);
+  });
+
+  it('applies a config object without losing content', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.innerHTML = '<p>Config</p>';
+    element.config = { theme: 'dark', toolbar: 'minimal' };
+    document.body.append(element);
+
+    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+    expect(element.value).toBe('<p>Config</p>');
+  });
+
+  it('applies a JSON config attribute', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    element.setAttribute('config', '{"theme":"dark"}');
+    document.body.append(element);
+
+    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('exposes the disabled state through readOnly', () => {
+    const tag = defineTag();
+    const element = createElement(tag);
+    document.body.append(element);
+
+    element.disabled = true;
+    expect(element.readOnly).toBe(true);
+    expect(element.getEditor()?.view.editable).toBe(false);
   });
 
   it('re-emits selection changes', () => {

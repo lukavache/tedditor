@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit2 CDN example</title>
+    <!--
+      From npm/CDN use:
+      <link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
+      <script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+
+      The paths below point at the local build so this page works offline after `pnpm build`.
+    -->
+    <link rel="stylesheet" href="../../packages/edit2/dist/style.css" />
+    <script src="../../packages/edit2/dist/edit2.global.js"></script>
+    <style>
+      body {
+        max-width: 52rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      form {
+        display: grid;
+        gap: 1rem;
+      }
+      pre {
+        background: #f4f4f5;
+        padding: 1rem;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Edit2 from a script tag</h1>
+
+    <form id="article">
+      <edit2-editor
+        name="body"
+        toolbar="full"
+        placeholder="Write the article…"
+        aria-label="Article body"
+      >
+        <h2>Hello from the CDN build</h2>
+        <p>The IIFE bundle registers <code>&lt;edit2-editor&gt;</code> as soon as it loads.</p>
+      </edit2-editor>
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <pre id="output" hidden></pre>
+
+    <script>
+      const form = document.querySelector('#article');
+      const output = document.querySelector('#output');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        output.hidden = false;
+        output.textContent = data.get('body') ?? '';
+      });
+    </script>
+  </body>
+</html>

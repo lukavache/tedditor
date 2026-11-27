@@ -7,6 +7,8 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/edit2.global.js",
+  "jsdelivr": "./dist/edit2.global.js",
   "exports": {
     ".": {
       "import": {
@@ -27,7 +29,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsup && node scripts/copy-css.mjs",
+    "build": "tsup && node scripts/copy-css.mjs && tsup --config tsup.cdn.config.ts",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"

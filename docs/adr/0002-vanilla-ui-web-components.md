@@ -39,9 +39,16 @@ Build the UI layer in TypeScript with plain DOM APIs. Expose the editor through:
   until the editor exists. This was the only real bug found by the browser tests.
 - `@edit2/react` renders the element, maps props to attributes, forwards events and syncs
   `value`/`readOnly`. It registers the element on import and returns a handle with `getEditor()`.
+- `@edit2/vue` provides `v-model`, `change`/`ready` events, config watchers and an exposed
+  `getEditor()`/`focus()`/`element`. Its listeners attach in `onMounted`, so SSR never touches the
+  DOM.
+- `edit2` ships an IIFE `dist/edit2.global.js` that registers the element and exposes the API as
+  `window.Edit2` for `<script src>` usage. `examples/cdn/index.html` demonstrates the form flow.
+- The wrappers mount the same custom element, so StrictMode double-mounts and Vue HMR unmounts
+  destroy and recreate exactly one editor.
 - The initial editor bundle did not change measurably: the element is thin DOM code.
-- Still open: Vue/Angular wrappers, a shared conformance suite, validation (`required`, custom
-  validity) and Shadow DOM as an optional mode.
+- Still open: the Angular wrapper, validation messages beyond `required`, a shared cross-wrapper
+  conformance suite and Shadow DOM as an optional mode.
 
 ## Alternatives
 

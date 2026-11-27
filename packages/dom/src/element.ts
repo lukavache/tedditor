@@ -1,11 +1,38 @@
 import type { FileManagerAdapter } from '@edit2/file-manager';
-import { createEditor, type Edit2Config, type Edit2Editor } from './editor';
+import {
+  createEditor,
+  type Edit2Config,
+  type Edit2Editor,
+  type Edit2SelectionInfo,
+} from './editor';
 import type { ToolbarItem } from './toolbar';
 
 type Theme = NonNullable<Edit2Config['theme']>;
 
+export interface Edit2ElementChangeDetail {
+  html: string;
+  json: Record<string, unknown>;
+}
+
+export interface Edit2ElementReadyDetail {
+  editor: Edit2Editor;
+}
+
+export type Edit2ElementSelectionDetail = Edit2SelectionInfo;
+
+export interface Edit2ElementEventMap {
+  'edit2:change': Edit2ElementChangeDetail;
+  'edit2:ready': Edit2ElementReadyDetail;
+  'edit2:selection': Edit2ElementSelectionDetail;
+  'edit2:focus': undefined;
+  'edit2:blur': undefined;
+}
+
+export type Edit2ElementEventName = keyof Edit2ElementEventMap;
+
 const OBSERVED_ATTRIBUTES = [
   'value',
+  'config',
   'placeholder',
   'toolbar',
   'theme',
@@ -25,8 +52,9 @@ const OBSERVED_ATTRIBUTES = [
   'name',
 ];
 
-function parseToolbar(value: string | null): Edit2Config['toolbar'] {
-  if (value == null || value === '' || value === 'full') return 'full';
+function parseToolbar(value: string | null): Edit2Config['toolbar'] | undefined {
+  if (value == null) return undefined;
+  if (value === '' || value === 'full') return 'full';
   if (value === 'minimal') return 'minimal';
   if (value === 'none' || value === 'false') return false;
 
@@ -46,7 +74,8 @@ function parseToolbar(value: string | null): Edit2Config['toolbar'] {
   return items;
 }
 
-function parseTheme(value: string | null): Theme {
+function parseTheme(value: string | null): Theme | undefined {
+  if (value == null) return undefined;
   return value === 'dark' || value === 'auto' ? value : 'light';
 }
 
@@ -67,6 +96,19 @@ function parseBreakpoints(value: string | null): Edit2Config['breakpoints'] {
       : undefined;
   } catch {
     return undefined;
+  }
+}
+
+function parseConfig(value: string | null): Partial<Edit2Config> | null {
+  if (!value) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Partial<Edit2Config>)
+      : null;
+  } catch {
+    return null;
   }
 }
 
@@ -105,6 +147,7 @@ export class Edit2EditorElement extends HTMLElementBase {
   private mountContent: string | null = null;
   private mounting = false;
   private fileManager: FileManagerAdapter | null = null;
+  private configValue: Partial<Edit2Config> | null = null;
 
   constructor() {
     super();
@@ -116,6 +159,15 @@ export class Edit2EditorElement extends HTMLElementBase {
     }
   }
 
+  get config(): Partial<Edit2Config> | null {
+    return this.configValue;
+  }
+
+  set config(next: Partial<Edit2Config> | null) {
+    this.configValue = next;
+    if (this.isConnected && this.editor) this.remount();
+  }
+
   get value(): string {
     return this.editor?.getHTML() ?? this.lastValue;
   }
@@ -124,7 +176,9 @@ export class Edit2EditorElement extends HTMLElementBase {
     this.lastValue = next;
 
     if (this.editor) {
-      this.editor.setHTML(next);
+      // Ignore echoes from the editor's own change event. Re-setting identical HTML would
+      // reparse the document and reset the caret while the user is typing.
+      if (this.editor.getHTML() !== next) this.editor.setHTML(next);
     } else {
       this.initialHtml = next;
     }
@@ -133,11 +187,23 @@ export class Edit2EditorElement extends HTMLElementBase {
   }
 
   get readOnly(): boolean {
-    return this.hasAttribute('readonly') || this.hasAttribute('disabled');
+    return (
+      this.hasAttribute('readonly') ||
+      this.hasAttribute('disabled') ||
+      this.configValue?.readOnly === true
+    );
   }
 
   set readOnly(value: boolean) {
     this.toggleAttribute('readonly', value);
+  }
+
+  get disabled(): boolean {
+    return this.hasAttribute('disabled');
+  }
+
+  set disabled(value: boolean) {
+    this.toggleAttribute('disabled', value);
   }
 
   get required(): boolean {
@@ -170,6 +236,8 @@ export class Edit2EditorElement extends HTMLElementBase {
   connectedCallback(): void {
     if (this.editor || this.mounting) return;
 
+    this.configValue ??= parseConfig(this.getAttribute('config'));
+
     if (!this.initialHtml) {
       this.initialHtml = this.getAttribute('value') ?? this.innerHTML.trim();
     }
@@ -186,15 +254,7 @@ export class Edit2EditorElement extends HTMLElementBase {
 
     switch (name) {
       case 'value':
-        this.lastValue = newValue ?? '';
-
-        if (this.editor) {
-          this.editor.setHTML(this.lastValue);
-        } else {
-          this.initialHtml = this.lastValue;
-        }
-
-        this.syncFormValue(this.lastValue);
+        this.value = newValue ?? '';
         break;
       case 'readonly':
       case 'disabled':
@@ -202,6 +262,10 @@ export class Edit2EditorElement extends HTMLElementBase {
         break;
       case 'required':
         this.syncFormValue(this.value);
+        break;
+      case 'config':
+        this.configValue = parseConfig(newValue);
+        this.remount();
         break;
       case 'placeholder':
       case 'toolbar':
@@ -242,39 +306,42 @@ export class Edit2EditorElement extends HTMLElementBase {
     this.lastValue = content;
     this.mounting = true;
 
+    const base = this.configValue;
+    const bool = (name: string, fallback: boolean): boolean =>
+      this.hasAttribute(name) ? this.getAttribute(name) !== 'false' : fallback;
+    const string = (name: string): string | undefined => this.getAttribute(name) ?? undefined;
+
     try {
       this.editor = createEditor({
+        ...base,
         target: this,
         content,
-        toolbar: parseToolbar(this.getAttribute('toolbar')),
-        theme: parseTheme(this.getAttribute('theme')),
+        toolbar: parseToolbar(this.getAttribute('toolbar')) ?? base?.toolbar,
+        theme: parseTheme(this.getAttribute('theme')) ?? base?.theme,
         readOnly: this.readOnly,
-        placeholder: this.getAttribute('placeholder') ?? undefined,
-        ariaLabel: this.getAttribute('aria-label') ?? undefined,
-        sourceMode: this.getAttribute('source-mode') !== 'false',
-        sourcePreview:
-          this.hasAttribute('source-preview') && this.getAttribute('source-preview') !== 'false',
-        bubbleMenu: this.getAttribute('bubble-menu') !== 'false',
-        imageToolbar: this.getAttribute('image-toolbar') !== 'false',
-        tableToolbar: this.getAttribute('table-toolbar') !== 'false',
-        tableContextMenu: this.getAttribute('table-context-menu') !== 'false',
-        imageLoading: parseImageLoading(this.getAttribute('image-loading')),
-        cspNonce: this.getAttribute('csp-nonce') ?? undefined,
-        breakpoints: parseBreakpoints(this.getAttribute('breakpoints')),
-        fileManager: this.fileManager ?? undefined,
+        placeholder: string('placeholder') ?? base?.placeholder,
+        ariaLabel: string('aria-label') ?? base?.ariaLabel,
+        sourceMode: bool('source-mode', base?.sourceMode ?? true),
+        sourcePreview: bool('source-preview', base?.sourcePreview ?? false),
+        bubbleMenu: bool('bubble-menu', base?.bubbleMenu ?? true),
+        imageToolbar: bool('image-toolbar', base?.imageToolbar ?? true),
+        tableToolbar: bool('table-toolbar', base?.tableToolbar ?? true),
+        tableContextMenu: bool('table-context-menu', base?.tableContextMenu ?? true),
+        imageLoading: parseImageLoading(this.getAttribute('image-loading')) ?? base?.imageLoading,
+        cspNonce: string('csp-nonce') ?? base?.cspNonce,
+        breakpoints: parseBreakpoints(this.getAttribute('breakpoints')) ?? base?.breakpoints,
+        fileManager: this.fileManager ?? base?.fileManager,
         onChange: ({ html }) => this.handleChange(html),
         onSelection: (selection) => this.emit('edit2:selection', selection),
-        onFocus: () => this.emit('edit2:focus'),
-        onBlur: () => this.emit('edit2:blur'),
+        onFocus: () => this.emit('edit2:focus', undefined),
+        onBlur: () => this.emit('edit2:blur', undefined),
         onReady: (editor) => {
           this.syncFormValue(editor.getHTML());
-          this.dispatchEvent(
-            new CustomEvent('edit2:ready', {
-              detail: { editor },
-              bubbles: true,
-              composed: true,
-            }),
-          );
+          // Deferred so framework wrappers can attach `edit2:ready` listeners after mount.
+          setTimeout(() => {
+            if (this.editor !== editor) return;
+            this.emit('edit2:ready', { editor });
+          }, 0);
         },
       });
     } finally {
@@ -304,10 +371,10 @@ export class Edit2EditorElement extends HTMLElementBase {
   private handleChange(html: string): void {
     this.lastValue = html;
     this.syncFormValue(html);
-    this.emit('edit2:change', { html, json: this.editor?.getJSON() });
+    this.emit('edit2:change', { html, json: this.editor?.getJSON() ?? {} });
   }
 
-  private emit(name: string, detail?: unknown): void {
+  private emit<K extends Edit2ElementEventName>(name: K, detail: Edit2ElementEventMap[K]): void {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 

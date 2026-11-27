@@ -38,4 +38,10 @@ describe('@edit2/react', () => {
 
     expect(html).toContain('source-mode="false"');
   });
+
+  it('enables the source split preview through the attribute', () => {
+    const html = renderToStaticMarkup(<Edit2Editor sourcePreview />);
+
+    expect(html).toContain('source-preview="true"');
+  });
 });
