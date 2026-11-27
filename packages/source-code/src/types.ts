@@ -1,7 +1,13 @@
+import type { BreakpointMap } from './language/breakpoints';
+
 export interface SourceEditorOptions {
   value: string;
   ariaLabel?: string;
   readOnly?: boolean;
+  /** Show a live, sandboxed HTML preview next to the editor. Defaults to false. */
+  preview?: boolean;
+  /** Editor-width breakpoints used by `@media` completion. Defaults to 640/768/1024/1280. */
+  breakpoints?: Partial<BreakpointMap>;
   /** Called on every document change with the current text. */
   onChange?: (value: string) => void;
   /** Called when the user applies the source (Mod-Enter or the Apply button). */

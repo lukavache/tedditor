@@ -435,6 +435,56 @@ test('warns about unsupported markup and never runs scripts', async ({ page }) =
   expect(pwned).toBeUndefined();
 });
 
+test('expands Emmet abbreviations in source mode', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('div.card>p');
+  await page.keyboard.press('Tab');
+
+  await expect(source).toContainText('<div class="card">');
+  await expect(source).toContainText('<p></p>');
+  await expect(source).toContainText('</div>');
+});
+
+test('renders a sandboxed live preview', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const preview = page.frameLocator('.e2-source-preview');
+  await expect(preview.locator('h1').first()).toHaveText('Edit2');
+
+  const source = page.locator('.e2-source .cm-content');
+  await source.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText(
+    '<h1>Live preview</h1><script>window.parent.__e2PreviewPwned = true</script>',
+  );
+
+  await expect(preview.locator('h1')).toHaveText('Live preview');
+  const pwned = await page.evaluate(
+    () => (window as unknown as { __e2PreviewPwned?: boolean }).__e2PreviewPwned,
+  );
+  expect(pwned).toBeUndefined();
+
+  await page.locator('[data-source-action="preview"]').click();
+  await expect(page.locator('.e2-source-preview')).toBeHidden();
+});
+
+test('inserts a breakpoint block from the source toolbar', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.e2-toolbar-row button[data-command="source"]').click();
+
+  const source = page.locator('.e2-source .cm-content');
+  await source.click();
+  await page.locator('[data-source-action="breakpoint"]').click();
+
+  await expect(source).toContainText('@media (min-width: 768px)');
+});
+
 test('formats HTML from the source toolbar', async ({ page }) => {
   await page.goto('/');
   await page.locator('.e2-toolbar-row button[data-command="source"]').click();

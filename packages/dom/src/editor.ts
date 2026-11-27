@@ -1244,16 +1244,18 @@ export class Edit2Editor {
     this.toolbar?.update(this.isSourceMode);
 
     try {
-      const { createSourceEditor, formatHtml } = await import('@edit2/source-code');
+      const { createSourceEditor, formatHtmlAsync } = await import('@edit2/source-code');
       if (this.destroyed) return false;
 
       const container = document.createElement('div');
       container.className = 'e2-source';
 
       const editor = createSourceEditor({
-        value: formatHtml(this.getHTML()),
+        value: await formatHtmlAsync(this.getHTML()),
         ariaLabel: `${this.options.ariaLabel ?? 'Rich text editor'} HTML source`,
         readOnly: this.readOnly,
+        preview: this.options.sourcePreview,
+        breakpoints: this.options.breakpoints,
         onChange: (value) => {
           this.options.onChange?.({ html: value, json: this.getJSON() });
         },

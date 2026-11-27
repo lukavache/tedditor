@@ -384,6 +384,34 @@
     min-width: 0;
   }
 
+  .e2-source-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .e2-source-code {
+    display: flex;
+    flex: 1 1 50%;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .e2-source-preview {
+    flex: 1 1 50%;
+    min-width: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--e2-color-border);
+    background: #fff;
+    color-scheme: light;
+  }
+
+  .e2-source-body--preview-hidden .e2-source-preview {
+    display: none;
+  }
+
   .e2-source-editor .cm-editor {
     flex: 1;
     min-height: 0;

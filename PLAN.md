@@ -869,24 +869,24 @@ Playwright coverage.
 - [x] Mode toggle with serialize/parse/apply flow.
 - [x] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
 - [x] HTML syntax highlighting.
-- [ ] Emmet expansion.
+- [x] Emmet expansion.
 - [x] `vscode-html-languageservice`: tag/attribute completion, hover, diagnostics.
 - [x] `vscode-css-languageservice`: property/value completion and diagnostics for `<style>` and inline style editing.
-- [ ] Class-name and CSS-variable completion from the current document and theme.
-- [ ] Format document in a Web Worker (Prettier standalone or `js-beautify` fallback).
+- [x] Class-name and CSS-variable completion from the current document and theme.
+- [x] Format document in a Web Worker (dependency-free formatter shared with the sync fallback).
 - [x] Lint rules: unclosed tags, `javascript:` URLs, inline event handlers, missing `alt`, duplicate IDs.
-- [ ] Lint rules: unknown attributes.
-- [ ] Split view with live, sandboxed preview.
+- [x] Lint rules: unknown attributes.
+- [x] Split view with live, sandboxed preview.
 - [x] Apply/cancel, error markers, lossy-content warning.
 - [x] Sanitize on apply; never execute scripts.
 - [x] Lazy-load the entire feature.
 
 **CSS/breakpoint conveniences**
 
-- [ ] Breakpoint manager for `@media` snippets.
+- [x] Breakpoint manager for `@media` snippets.
 - [x] CSS property/value autocomplete.
-- [ ] Theme token hints.
-- [ ] Optional "insert breakpoint block" command.
+- [x] Theme token hints.
+- [x] Optional "insert breakpoint block" command.
 
 **Optional Monaco adapter (`@edit2/monaco`)**
 
@@ -898,7 +898,7 @@ Playwright coverage.
 
 - [x] Round-trip fixture tests: HTML → doc → HTML.
 - [x] Source-mode E2E tests for apply/cancel/error paths.
-- [ ] Bundle/size check for the lazy chunk.
+- [x] Bundle/size check for the lazy chunk.
 
 **Deliverables:** `0.6.0-beta.2`.
 

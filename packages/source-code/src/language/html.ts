@@ -1,15 +1,13 @@
 import {
-  type CompletionItem,
   type CompletionList,
   getLanguageService,
   type Hover,
   type HTMLDocument,
-  type TextEdit,
   TokenType,
 } from 'vscode-html-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import type { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
-import { offsetAt } from './offsets';
+import { unknownAttribute } from './attributes';
 
 const DOCUMENT_URI = 'file:///edit2-source.html';
 
@@ -105,6 +103,55 @@ function isUnsafeUrl(value: string): boolean {
   return /^javascript:/i.test(stripControls(decodeCharacterReferences(value)));
 }
 
+const CLASS_ATTRIBUTE = /\bclass\s*=\s*(?:"([^"]*)"?|'([^']*)'?|([^\s>]*))$/i;
+const CLASS_DECLARATION = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+/** Class names used in the current document, for `class` attribute completion. */
+export function documentClasses(text: string): string[] {
+  const classes = new Set<string>();
+  CLASS_DECLARATION.lastIndex = 0;
+
+  for (let match = CLASS_DECLARATION.exec(text); match; match = CLASS_DECLARATION.exec(text)) {
+    for (const name of (match[1] ?? match[2] ?? '').split(/\s+/)) {
+      if (name) classes.add(name);
+    }
+  }
+
+  return [...classes];
+}
+
+export interface ClassCompletion {
+  /** Offset where the current class token starts. */
+  from: number;
+  classes: string[];
+}
+
+/**
+ * Detects a cursor inside a `class` attribute value. Returns the token start so the editor can
+ * replace the partial class name, plus classes already used in the document.
+ */
+export function classAttributeCompletions(text: string, offset: number): ClassCompletion | null {
+  const tagStart = text.lastIndexOf('<', offset);
+  if (tagStart === -1) return null;
+
+  const segment = text.slice(tagStart, offset);
+  if (segment.includes('>')) return null;
+
+  const match = CLASS_ATTRIBUTE.exec(segment);
+  if (!match) return null;
+
+  // A closing quote means the cursor is past the value.
+  if (/["']$/.test(match[0])) return null;
+
+  const value = match[1] ?? match[2] ?? match[3] ?? '';
+  const word = /[^\s"']*$/.exec(value)?.[0] ?? '';
+  const classes = documentClasses(text);
+
+  if (classes.length === 0) return null;
+
+  return { from: offset - word.length, classes };
+}
+
 function unquote(value: string): string {
   if (value.length >= 2) {
     const first = value[0];
@@ -155,6 +202,16 @@ export function htmlDiagnostics(text: string): Diagnostic[] {
             attribute.length,
             `Remove the inline event handler "${name}"`,
             1,
+          ),
+        );
+      } else if (unknownAttribute(tag, name)) {
+        diagnostics.push(
+          createDiagnostic(
+            text,
+            attribute.offset,
+            attribute.length,
+            `Unknown attribute "${name}" on <${tag}>`,
+            2,
           ),
         );
       }
@@ -293,29 +350,4 @@ function createDiagnostic(
   return { range, severity, message, source: 'html' };
 }
 
-/** Formats HTML with the VS Code HTML formatter (no extra dependency). */
-export function formatHtml(text: string): string {
-  const document = createDocument(text);
-  const edits: TextEdit[] = getService().format(document, undefined, {
-    tabSize: 2,
-    insertSpaces: true,
-    wrapLineLength: 0,
-    unformatted: 'pre,code,textarea',
-  });
-
-  return applyEdits(text, edits);
-}
-
-function applyEdits(text: string, edits: TextEdit[]): string {
-  let result = text;
-
-  for (const edit of [...edits].sort((a, b) => b.range.start.line - a.range.start.line)) {
-    const from = offsetAt(result, edit.range.start.line, edit.range.start.character);
-    const to = offsetAt(result, edit.range.end.line, edit.range.end.character);
-    result = result.slice(0, from) + edit.newText + result.slice(to);
-  }
-
-  return result;
-}
-
-export type { CompletionItem, CompletionList, Hover };
+export type { CompletionItem, CompletionList, Hover } from 'vscode-html-languageservice';

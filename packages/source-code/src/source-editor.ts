@@ -32,11 +32,20 @@ import {
   lineNumbers,
   rectangularSelection,
 } from '@codemirror/view';
+import { abbreviationTracker } from '@emmetio/codemirror6-plugin';
 import type { CompletionItem, CompletionList, Hover } from 'vscode-html-languageservice';
 import type { Diagnostic } from 'vscode-languageserver-types';
+import { formatHtmlAsync } from './format';
+import { breakpointBlock, resolveBreakpoints } from './language/breakpoints';
 import { cssCompletions, cssDiagnostics, cssHover } from './language/css';
-import { formatHtml, htmlCompletions, htmlDiagnostics, htmlHover } from './language/html';
+import {
+  classAttributeCompletions,
+  htmlCompletions,
+  htmlDiagnostics,
+  htmlHover,
+} from './language/html';
 import { rangeToOffsets, severityFromDiagnostic } from './language/offsets';
+import { themeTokenAt } from './language/tokens';
 import { edit2SourceTheme } from './theme';
 import type { SourceEditor, SourceEditorOptions } from './types';
 
@@ -107,24 +116,36 @@ function toCompletionResult(
   return { from: Math.min(from, context.pos), options };
 }
 
-function completionSource(context: CompletionContext): CompletionResult | null {
-  const text = context.state.doc.toString();
+function createCompletionSource(
+  editorOptions: SourceEditorOptions,
+): (context: CompletionContext) => CompletionResult | null {
+  return (context) => {
+    const text = context.state.doc.toString();
 
-  const css = cssCompletions(text, context.pos);
-  if (css && css.items.length > 0) {
-    const block = text.slice(css.offsetBase);
-    return toCompletionResult(
-      { items: css.items, isIncomplete: css.isIncomplete },
-      block,
-      css.offsetBase,
-      context,
-    );
-  }
+    const classCompletion = classAttributeCompletions(text, context.pos);
+    if (classCompletion) {
+      return {
+        from: classCompletion.from,
+        options: classCompletion.classes.map((name) => ({ label: name, type: 'property' })),
+      };
+    }
 
-  const html = htmlCompletions(text, context.pos);
-  if (!html) return null;
+    const css = cssCompletions(text, context.pos, { breakpoints: editorOptions.breakpoints });
+    if (css && css.items.length > 0) {
+      const block = text.slice(css.offsetBase);
+      return toCompletionResult(
+        { items: css.items, isIncomplete: css.isIncomplete },
+        block,
+        css.offsetBase,
+        context,
+      );
+    }
 
-  return toCompletionResult(html, text, 0, context);
+    const html = htmlCompletions(text, context.pos);
+    if (!html) return null;
+
+    return toCompletionResult(html, text, 0, context);
+  };
 }
 
 function hoverContent(hover: Hover): string {
@@ -142,6 +163,9 @@ function hoverContent(hover: Hover): string {
 }
 
 function hoverTooltipFor(text: string, pos: number): string | null {
+  const token = themeTokenAt(text, pos);
+  if (token) return `${token.name} - ${token.description}`;
+
   const style = cssHover(text, pos);
   if (style) {
     const content = hoverContent(style);
@@ -208,6 +232,13 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     return button;
   };
 
+  const previewButton = makeButton('Preview', 'preview');
+  previewButton.title = 'Toggle the live preview';
+  previewButton.setAttribute('aria-pressed', 'true');
+
+  const breakpointButton = makeButton('Breakpoint', 'breakpoint');
+  breakpointButton.title = 'Insert a media query block';
+
   const formatButton = makeButton('Format', 'format');
   formatButton.title = 'Format HTML';
 
@@ -218,8 +249,28 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   applyButton.classList.add('e2-button--primary');
   applyButton.title = 'Apply HTML (Mod+Enter)';
 
-  topbar.append(title, warning, spacer, formatButton, cancelButton, applyButton);
-  host.append(topbar);
+  const topbarItems = [formatButton, breakpointButton];
+  if (options.preview) topbarItems.unshift(previewButton);
+  topbar.append(title, warning, spacer, ...topbarItems, cancelButton, applyButton);
+
+  const editorHost = document.createElement('div');
+  editorHost.className = 'e2-source-code';
+
+  const body = document.createElement('div');
+  body.className = 'e2-source-body';
+  body.append(editorHost);
+
+  let previewFrame: HTMLIFrameElement | null = null;
+  if (options.preview) {
+    previewFrame = document.createElement('iframe');
+    previewFrame.className = 'e2-source-preview';
+    previewFrame.title = 'HTML preview';
+    previewFrame.setAttribute('sandbox', '');
+    body.classList.add('e2-source-body--split');
+    body.append(previewFrame);
+  }
+
+  host.append(topbar, body);
 
   const extensions = [
     lineNumbers(),
@@ -253,7 +304,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
         },
       }),
     ),
-    autocompletion({ override: [completionSource] }),
+    autocompletion({ override: [createCompletionSource(options)] }),
     hoverTooltip((view, pos) => {
       const content = hoverTooltipFor(view.state.doc.toString(), pos);
       if (!content) return null;
@@ -283,7 +334,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
       if (!update.docChanged) return;
       options.onChange?.(update.state.doc.toString());
       scheduleWarningCheck();
+      schedulePreview();
     }),
+    abbreviationTracker(),
     keymap.of([
       {
         key: 'Mod-Enter',
@@ -295,7 +348,14 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
       {
         key: 'Shift-Alt-f',
         run: () => {
-          formatDocument();
+          void formatDocument();
+          return true;
+        },
+      },
+      {
+        key: 'Shift-Alt-b',
+        run: () => {
+          insertBreakpoint();
           return true;
         },
       },
@@ -310,16 +370,66 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   ];
 
   const view = new EditorView({
-    parent: host,
+    parent: editorHost,
     state: EditorState.create({ doc: options.value, extensions }),
   });
 
-  function formatDocument(): void {
-    const current = view.state.doc.toString();
-    const formatted = formatHtml(current);
-    if (formatted === current) return;
+  let destroyed = false;
+  let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
-    view.dispatch({ changes: { from: 0, to: current.length, insert: formatted } });
+  async function formatDocument(): Promise<void> {
+    const current = view.state.doc.toString();
+    formatButton.disabled = true;
+
+    try {
+      const formatted = await formatHtmlAsync(current);
+      if (destroyed || formatted === current) return;
+
+      const selection = view.state.selection.main;
+      const length = formatted.length;
+      view.dispatch({
+        changes: { from: 0, to: current.length, insert: formatted },
+        selection: {
+          anchor: Math.min(selection.anchor, length),
+          head: Math.min(selection.head, length),
+        },
+      });
+    } finally {
+      formatButton.disabled = false;
+    }
+  }
+
+  function insertBreakpoint(): void {
+    const width = resolveBreakpoints(options.breakpoints).md;
+    const snippet = breakpointBlock(width);
+    const { from, to } = view.state.selection.main;
+    const cursor = from + snippet.indexOf('\n') + 3;
+
+    view.dispatch({
+      changes: { from, to, insert: snippet },
+      selection: { anchor: Math.min(cursor, from + snippet.length) },
+    });
+    view.focus();
+  }
+
+  function updatePreview(): void {
+    if (!previewFrame) return;
+
+    const html = view.state.doc.toString();
+    previewFrame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>
+      html { color-scheme: light dark; }
+      body { margin: 16px; font-family: system-ui, sans-serif; line-height: 1.55; }
+      img, video, iframe { max-width: 100%; height: auto; }
+      table { border-collapse: collapse; }
+      td, th { padding: 4px 8px; }
+      pre { white-space: pre-wrap; }
+    </style></head><body>${html}</body></html>`;
+  }
+
+  function schedulePreview(): void {
+    if (!previewFrame) return;
+    if (previewTimer !== undefined) clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePreview, 150);
   }
 
   let warningTimer: ReturnType<typeof setTimeout> | undefined;
@@ -335,11 +445,20 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     warningTimer = setTimeout(updateWarning, 250);
   }
 
-  formatButton.addEventListener('click', () => formatDocument());
+  formatButton.addEventListener('click', () => {
+    void formatDocument();
+  });
+  breakpointButton.addEventListener('click', () => insertBreakpoint());
   cancelButton.addEventListener('click', () => options.onExit?.());
   applyButton.addEventListener('click', () => options.onApply?.(view.state.doc.toString()));
 
+  previewButton.addEventListener('click', () => {
+    const hidden = body.classList.toggle('e2-source-body--preview-hidden');
+    previewButton.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+  });
+
   updateWarning();
+  updatePreview();
 
   return {
     element: host,
@@ -354,7 +473,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     },
     focus: () => view.focus(),
     destroy: () => {
+      destroyed = true;
       if (warningTimer !== undefined) clearTimeout(warningTimer);
+      if (previewTimer !== undefined) clearTimeout(previewTimer);
       view.destroy();
     },
   };

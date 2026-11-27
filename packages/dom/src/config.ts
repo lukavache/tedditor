@@ -29,6 +29,8 @@ export interface Edit2Config {
   ariaLabel?: string;
   /** Show the source-mode toggle in the toolbar. Defaults to true. */
   sourceMode?: boolean;
+  /** Show a live, sandboxed preview beside the HTML source editor. Defaults to false. */
+  sourcePreview?: boolean;
   /** Show a compact formatting menu next to text selections. Defaults to true. */
   bubbleMenu?: boolean;
   /** Show the floating actions toolbar when an image is selected. Defaults to true. */
@@ -64,6 +66,7 @@ export interface NormalizedEdit2Config
     | 'plugins'
     | 'readOnly'
     | 'sourceMode'
+    | 'sourcePreview'
     | 'bubbleMenu'
     | 'imageToolbar'
     | 'tableToolbar'
@@ -77,6 +80,7 @@ export interface NormalizedEdit2Config
   plugins: Edit2DomPlugin[];
   readOnly: boolean;
   sourceMode: boolean;
+  sourcePreview: boolean;
   bubbleMenu: boolean;
   imageToolbar: boolean;
   tableToolbar: boolean;
@@ -211,6 +215,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   assertBoolean('readOnly', config.readOnly);
   assertBoolean('autofocus', config.autofocus);
   assertBoolean('sourceMode', config.sourceMode);
+  assertBoolean('sourcePreview', config.sourcePreview);
   assertBoolean('bubbleMenu', config.bubbleMenu);
   assertBoolean('imageToolbar', config.imageToolbar);
   assertBoolean('tableToolbar', config.tableToolbar);
@@ -255,6 +260,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     toolbar: resolveToolbar(config.toolbar, plugins),
     readOnly: config.readOnly ?? false,
     sourceMode: config.sourceMode ?? true,
+    sourcePreview: config.sourcePreview ?? false,
     bubbleMenu: config.bubbleMenu ?? true,
     imageToolbar: config.imageToolbar ?? true,
     tableToolbar: config.tableToolbar ?? true,

@@ -325,15 +325,26 @@ and logical `margin-inline: auto`, so RTL layouts center the same way.
 
 The `source` toolbar item opens a lazy-loaded CodeMirror editor over the current HTML. It formats on
 entry, highlights HTML and embedded CSS, completes tags/attributes/CSS properties, reports tag
-balance, CSS errors, unsafe `javascript:` URLs, inline event handlers, duplicate IDs and images
-without `alt`, and formats on demand.
+balance, CSS errors, unsafe `javascript:` URLs, inline event handlers, unknown attributes, duplicate
+IDs and images without `alt`, and formats on demand.
 
 - **Mod-Enter** or **Apply** sanitizes the markup and loads it into the rich text editor.
 - **Escape** or **Cancel** closes source mode without changing the document. Escape first closes an
   open completion popup.
+- **Shift-Alt-f**, the **Format** button, or the initial load formats HTML in a Web Worker so typing
+  never blocks. Browsers without workers fall back to the inline formatter.
+- **Shift-Alt-b** or **Breakpoint** inserts a `@media (min-width: …)` block for the `md` breakpoint.
+- **Emmet** abbreviations expand with Tab (`div.card>p`), including CSS abbreviations inside
+  `<style>`.
+- CSS completion includes the `--e2-*` theme tokens and custom properties declared in the document.
+  Hovering a theme token shows its description. `class` attributes complete from class names already
+  used in the document.
+- `@media` completion lists the editor's configured breakpoints.
 - If the markup contains elements or attributes the schema cannot keep (for example `<script>`,
   `<div>`, inline `style` or `class`), a warning appears before applying. Nothing in the source view
   is executed.
+- Set `sourcePreview: true` (or the `source-preview` attribute) to show a live, sandboxed preview
+  next to the editor. The preview iframe has no script access; toggle it with **Preview**.
 
 ```ts
 await editor.toggleSourceMode(true);

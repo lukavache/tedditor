@@ -76,6 +76,7 @@ const editor = createEditor({
   placeholder: 'Start writing…',
   ariaLabel: 'Edit2 playground editor',
   autofocus: true,
+  sourcePreview: true,
   fileManager: mockFileManager,
   onChange: ({ html }) => {
     output.textContent = html;

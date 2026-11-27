@@ -15,8 +15,21 @@ with the raw HTML, so removed elements, attributes and script/style bodies are r
 content is replaced. Nothing in the source view is executed; applying still sanitizes.
 
 HTML linting now reports `javascript:` URLs (including numeric-character-reference obfuscation),
-inline event handlers, images without `alt` text and duplicate IDs, alongside tag balance. Optional
-end tags are ignored.
+inline event handlers, unknown attributes, images without `alt` text and duplicate IDs, alongside
+tag balance. Optional end tags are ignored.
+
+The source editor also gains:
+
+- Emmet expansion with Tab, backed by `@emmetio/codemirror6-plugin`.
+- Class-name completion from the current document, Edit2 `--e2-*` theme-token completion and hover,
+  and custom-property completion.
+- `@media` completion for the configured breakpoints plus a **Breakpoint** button / `Shift-Alt-b`
+  that inserts a block.
+- Worker-backed formatting through `formatHtmlAsync()` with a synchronous fallback. Formatting never
+  blocks typing in browsers.
+- `sourcePreview: true` / `source-preview` for a split, sandboxed live preview that cannot execute
+  scripts.
+- A `@edit2/source-code` size-limit entry for the lazy chunk.
 
 `createSourceEditor()` gains a `checkLossy` option, and `SourceEditorOptions.onApply`/`onExit` are
 documented as commit/discard actions. `SourceEditorOptions.onChange` is unchanged, so hosts that

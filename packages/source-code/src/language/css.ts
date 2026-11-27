@@ -1,15 +1,19 @@
 import {
   type CompletionItem,
+  CompletionItemKind,
   getCSSLanguageService,
   type Hover,
   type Stylesheet,
 } from 'vscode-css-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import type { Diagnostic } from 'vscode-languageserver-types';
+import { type BreakpointMap, resolveBreakpoints } from './breakpoints';
 import { offsetAt } from './offsets';
+import { customPropertyWord, THEME_TOKENS } from './tokens';
 
 const DOCUMENT_URI = 'file:///edit2-source.css';
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+const CUSTOM_PROPERTY = /--[\w-]+\s*:/g;
 
 export interface StyleBlock {
   /** Offset of the first CSS character inside the `<style>` element. */
@@ -61,22 +65,89 @@ function blockAt(text: string, offset: number): StyleBlock | null {
   return findStyleBlocks(text).find((block) => offset >= block.from && offset <= block.to) ?? null;
 }
 
-export function cssCompletions(text: string, offset: number): CssCompletionResult | null {
+export interface CssCompletionOptions {
+  /** Editor-width breakpoints used for `@media` completion. */
+  breakpoints?: Partial<BreakpointMap>;
+}
+
+function mergeItems(items: CompletionItem[], extra: CompletionItem[]): CompletionItem[] {
+  if (extra.length === 0) return items;
+
+  const labels = new Set(items.map((item) => item.label));
+  return [...items, ...extra.filter((item) => !labels.has(item.label))];
+}
+
+function customPropertyItems(blockText: string, offset: number): CompletionItem[] {
+  const word = customPropertyWord(blockText, 0, offset);
+  if (word == null) return [];
+
+  const items: CompletionItem[] = THEME_TOKENS.map((token) => ({
+    label: token.name,
+    kind: CompletionItemKind.Variable,
+    detail: 'Edit2 theme token',
+    documentation: token.description,
+    insertText: token.name,
+  }));
+
+  CUSTOM_PROPERTY.lastIndex = 0;
+  for (
+    let match = CUSTOM_PROPERTY.exec(blockText);
+    match;
+    match = CUSTOM_PROPERTY.exec(blockText)
+  ) {
+    const name = match[0].replace(/\s*:$/, '');
+    items.push({
+      label: name,
+      kind: CompletionItemKind.Variable,
+      detail: 'Custom property in this document',
+      insertText: name,
+    });
+  }
+
+  return items;
+}
+
+function breakpointItems(
+  blockText: string,
+  offset: number,
+  options: CssCompletionOptions,
+): CompletionItem[] {
+  const before = blockText.slice(0, offset);
+  if (!/@media[^{;]*$/i.test(before)) return [];
+
+  const breakpoints = resolveBreakpoints(options.breakpoints);
+
+  return Object.entries(breakpoints).map(([name, width]) => ({
+    label: `(min-width: ${width}px)`,
+    kind: CompletionItemKind.Snippet,
+    detail: `${name} breakpoint`,
+    documentation: `Edit2 ${name} breakpoint at ${width}px.`,
+    insertText: `(min-width: ${width}px)`,
+  }));
+}
+
+export function cssCompletions(
+  text: string,
+  offset: number,
+  options: CssCompletionOptions = {},
+): CssCompletionResult | null {
   const block = blockAt(text, offset);
   if (!block) return null;
 
   const { document, stylesheet } = parse(block.text);
-  const result = getService().doComplete(
-    document,
-    document.positionAt(offset - block.from),
-    stylesheet,
-  );
+  const localOffset = offset - block.from;
+  const result = getService().doComplete(document, document.positionAt(localOffset), stylesheet);
+  const extra = [
+    ...customPropertyItems(block.text, localOffset),
+    ...breakpointItems(block.text, localOffset, options),
+  ];
+  const items = mergeItems(result?.items ?? [], extra);
 
-  if (!result) return null;
+  if (items.length === 0) return null;
 
   return {
-    items: result.items,
-    isIncomplete: result.isIncomplete ?? false,
+    items,
+    isIncomplete: result?.isIncomplete ?? false,
     offsetBase: block.from,
   };
 }

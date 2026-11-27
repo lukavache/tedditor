@@ -14,6 +14,7 @@ const OBSERVED_ATTRIBUTES = [
   'required',
   'aria-label',
   'source-mode',
+  'source-preview',
   'bubble-menu',
   'image-toolbar',
   'table-toolbar',
@@ -207,6 +208,7 @@ export class Edit2EditorElement extends HTMLElementBase {
       case 'theme':
       case 'aria-label':
       case 'source-mode':
+      case 'source-preview':
       case 'bubble-menu':
       case 'image-toolbar':
       case 'table-toolbar':
@@ -250,6 +252,8 @@ export class Edit2EditorElement extends HTMLElementBase {
         placeholder: this.getAttribute('placeholder') ?? undefined,
         ariaLabel: this.getAttribute('aria-label') ?? undefined,
         sourceMode: this.getAttribute('source-mode') !== 'false',
+        sourcePreview:
+          this.hasAttribute('source-preview') && this.getAttribute('source-preview') !== 'false',
         bubbleMenu: this.getAttribute('bubble-menu') !== 'false',
         imageToolbar: this.getAttribute('image-toolbar') !== 'false',
         tableToolbar: this.getAttribute('table-toolbar') !== 'false',

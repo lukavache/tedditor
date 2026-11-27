@@ -15,5 +15,10 @@
     "path": "packages/edit2/dist/index.js",
     "ignore": ["@edit2/source-code"],
     "limit": "109 kB"
+  },
+  {
+    "name": "@edit2/source-code (lazy chunk)",
+    "path": "packages/source-code/dist/index.js",
+    "limit": "420 kB"
   }
 ]
