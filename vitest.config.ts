@@ -17,6 +17,11 @@ export default defineConfig({
         replacement: resolvePath('./packages/source-code/src/index.ts'),
       },
       { find: /^@edit2\/vue$/, replacement: resolvePath('./packages/vue/src/index.ts') },
+      { find: /^@edit2\/react$/, replacement: resolvePath('./packages/react/src/index.tsx') },
+      {
+        find: /^@edit2\/angular$/,
+        replacement: resolvePath('./packages/angular/src/public-api.ts'),
+      },
       { find: /^edit2$/, replacement: resolvePath('./packages/edit2/src/index.ts') },
     ],
   },

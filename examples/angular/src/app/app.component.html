@@ -1,0 +1,53 @@
+<main class="page">
+  <header class="hero">
+    <p class="eyebrow">Edit2 · Angular</p>
+    <h1>Article editor</h1>
+    <p class="lede">
+      A standalone <code>@edit2/angular</code> component inside an <code>ngModel</code> form,
+      including a custom upload adapter and live HTML output.
+    </p>
+  </header>
+
+  <form class="card" (ngSubmit)="save()">
+    <div class="row">
+      <label class="field">
+        <span>Title</span>
+        <input name="title" [(ngModel)]="title" />
+      </label>
+
+      <div class="controls">
+        <button type="button" (click)="readOnly = !readOnly">
+          {{ readOnly ? 'Enable editing' : 'Read only' }}
+        </button>
+        <button type="button" (click)="theme = theme === 'light' ? 'dark' : 'light'">
+          {{ theme === 'light' ? 'Dark theme' : 'Light theme' }}
+        </button>
+        <button type="submit" class="primary">Save article</button>
+      </div>
+    </div>
+
+    <edit2-angular-editor
+      name="body"
+      [(ngModel)]="html"
+      [config]="config"
+      [theme]="theme"
+      [readOnly]="readOnly"
+      [fileManager]="fileManager"
+      toolbar="full"
+      ariaLabel="Article body"
+      placeholder="Write the article…"
+    />
+
+    @if (saved) {
+      <p class="status">Saved at {{ saved }}</p>
+    }
+  </form>
+
+  <section class="card">
+    <div class="row">
+      <h2>HTML output</h2>
+      <span class="badge">{{ html.length }} chars</span>
+    </div>
+    <pre class="output">{{ html }}</pre>
+  </section>
+</main>

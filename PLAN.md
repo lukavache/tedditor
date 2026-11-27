@@ -925,17 +925,16 @@ Playwright coverage.
 - [x] Vue wrapper (`@edit2/vue`):
   - [x] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
   - [x] SSR/Nuxt-safe.
-- [ ] Angular wrapper (`@edit2/angular`):
-  - [ ] Standalone component, `ControlValueAccessor`, validators.
-  - [ ] `NgZone.runOutsideAngular` for typing performance.
-  - [ ] `provideEdit2()` global config; SSR-safe.
-    - Deferred: the shared custom element covers Angular through `CUSTOM_ELEMENTS_SCHEMA` until a
-      dedicated package is justified.
-- [ ] Shared conformance suite run against all wrappers.
-  - React and Vue tests mount the same element, assert `edit2:change`/`edit2:ready` forwarding,
-    property sync and SSR rendering. A single generated conformance runner is still open.
-- [ ] Examples: React (Vite/Next), Vue (Vite/Nuxt), Angular CLI, vanilla CDN.
-  - `examples/cdn/index.html` and the playground cover the vanilla/CDN paths.
+- [x] Angular wrapper (`@edit2/angular`):
+  - [x] Standalone component, `ControlValueAccessor`, validators.
+  - [x] `NgZone.runOutsideAngular` for typing performance.
+  - [x] `provideEdit2()` global config; SSR-safe.
+- [x] Shared conformance suite run against all wrappers.
+  - `test/wrapper-conformance.ts` runs the same document, config, change-forwarding, read-only and
+    teardown assertions against the custom element, React, Vue and Angular adapters.
+- [x] Examples: React (Vite), Vue (Vite), Angular CLI, vanilla CDN.
+  - `examples/react`, `examples/vue` and `examples/angular` are full `0.7.0-beta.3`-era demo apps;
+    `examples/cdn/index.html` and the playground cover the vanilla/CDN paths.
 - [ ] Publish `0.7.0-beta.3`.
 
 **Exit criteria:** the same document and config behave identically in all four environments; forms submit correctly; SSR frameworks render without crashing; no duplicate editors in StrictMode.

@@ -1,0 +1,53 @@
+{
+  "name": "@edit2/angular",
+  "version": "0.0.0",
+  "description": "Angular standalone component for the Edit2 custom element.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/fesm2022/edit2-angular.mjs",
+  "module": "./dist/fesm2022/edit2-angular.mjs",
+  "types": "./dist/types/edit2-angular.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/edit2-angular.d.ts",
+      "default": "./dist/fesm2022/edit2-angular.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json",
+    "dev": "ng-packagr -p ng-package.json --watch",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit",
+    "check:package": "publint --strict && attw --pack . --profile esm-only"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=21",
+    "@angular/core": ">=21",
+    "@angular/forms": ">=21",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "@edit2/dom": "workspace:*",
+    "@edit2/file-manager": "workspace:*",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/common": "^21.2.26",
+    "@angular/compiler": "^21.2.26",
+    "@angular/compiler-cli": "^21.2.26",
+    "@angular/core": "^21.2.26",
+    "@angular/forms": "^21.2.26",
+    "@angular/platform-browser": "^21.2.26",
+    "@angular/platform-browser-dynamic": "^21.2.26",
+    "ng-packagr": "^21.2.7",
+    "rxjs": "^7.8.2",
+    "typescript": "^5.9.3",
+    "zone.js": "^0.16.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

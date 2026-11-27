@@ -17,7 +17,7 @@ Phase 0 walking skeleton with the tables, spacing, source-mode and custom-elemen
 - File-manager adapter contract, runtime validation, picker and XHR upload adapter
 - Vanilla DOM toolbar and editor lifecycle, with contextual table tools
 - Form-associated `<edit2-editor>` custom element (ADR-0002)
-- `@edit2/react` and `@edit2/vue` wrappers over the custom element
+- `@edit2/react`, `@edit2/vue` and `@edit2/angular` wrappers over the custom element
 - CDN/IIFE bundle that registers the custom element from a script tag
 - Source mode in `@edit2/source-code`: lazy-loaded CodeMirror, Emmet, HTML/CSS completion and hover,
   CSS validation, HTML tag/security lint, lossy-markup warning, a worker-backed formatter, an
@@ -46,7 +46,8 @@ Framework wrappers mount the custom element rather than a second editor implemen
 
 ```text
 @edit2/react ──┐
-@edit2/vue   ──┴─► <edit2-editor> ──► @edit2/dom ──► @edit2/core
+@edit2/vue   ──┼─► <edit2-editor> ──► @edit2/dom ──► @edit2/core
+@edit2/angular ┘
 ```
 
 Uploads leave the editor through one contract:

@@ -149,6 +149,42 @@ export function ArticleBody() {
 `ref`. `value` makes the editor controlled; `defaultValue` sets initial content. A `fileManager` prop
 is applied through the element property.
 
+## Angular
+
+```ts
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Edit2AngularEditor } from '@edit2/angular';
+import '@edit2/dom/style.css';
+
+@Component({
+  selector: 'app-article-body',
+  standalone: true,
+  imports: [FormsModule, Edit2AngularEditor],
+  template: `
+    <edit2-angular-editor
+      name="content"
+      [(ngModel)]="html"
+      toolbar="full"
+      ariaLabel="Article body"
+    />
+  `,
+})
+export class ArticleBodyComponent {
+  html = '<p>Hello</p>';
+}
+```
+
+`@edit2/angular` is a standalone component over the same custom element. It implements
+`ControlValueAccessor` and `Validator`, runs editor updates outside `NgZone`, and exposes
+`getEditor()`, `focus()` and `elementRef`. Use `provideEdit2({ config, fileManager })` for app-wide
+defaults and `required` for native-style validation.
+
+### Examples
+
+Complete example apps live in `examples/react`, `examples/vue` and `examples/angular`; the vanilla
+and CDN paths are covered by `examples/cdn` and `apps/playground`.
+
 ## Images
 
 ```ts

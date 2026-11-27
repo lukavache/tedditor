@@ -13,3 +13,6 @@ minimumReleaseAgeExclude:
   - "@types/react@19.3.1"
 allowBuilds:
   esbuild: true
+  "@parcel/watcher": true
+  lmdb: true
+  msgpackr-extract: true

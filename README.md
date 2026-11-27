@@ -45,7 +45,7 @@ The current skeleton supports:
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
-- Form-associated `<edit2-editor>` custom element, React/Vue wrappers and a CDN bundle
+- Form-associated `<edit2-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
 
 ```ts
 import { createEditor } from 'edit2';
@@ -244,6 +244,36 @@ const html = ref('<p>Hello</p>');
 </template>
 ```
 
+### Angular
+
+```ts
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Edit2AngularEditor } from '@edit2/angular';
+import '@edit2/dom/style.css';
+
+@Component({
+  selector: 'app-article-body',
+  standalone: true,
+  imports: [FormsModule, Edit2AngularEditor],
+  template: `
+    <edit2-angular-editor
+      name="content"
+      [(ngModel)]="html"
+      toolbar="full"
+      ariaLabel="Article body"
+    />
+  `,
+})
+export class ArticleBodyComponent {
+  html = '<p>Hello</p>';
+}
+```
+
+`@edit2/angular` is a standalone component that wraps `<edit2-editor>` and implements
+`ControlValueAccessor` and `Validator`, so `ngModel` and reactive forms work without adapters.
+`provideEdit2({ config, fileManager })` supplies app-wide defaults.
+
 ### CDN
 
 ```html
@@ -268,6 +298,7 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 | `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
 | `packages/react`        | React wrapper over `<edit2-editor>`                         |
 | `packages/vue`          | Vue 3 wrapper over `<edit2-editor>`                         |
+| `packages/angular`      | Angular standalone component with forms integration         |
 | `packages/edit2`        | Public meta package with ESM/CJS and the CDN IIFE bundle    |
 
 ## Scripts
@@ -296,9 +327,13 @@ packages/file-manager File-manager contract and upload adapter
 packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/vue         Vue 3 wrapper over the custom element
+packages/angular     Angular standalone component and forms integration
 packages/edit2       Public package and CDN bundle
 apps/playground      Vite demo and manual test surface
 examples/cdn         Script-tag example
+examples/react       Vite + React CMS example
+examples/vue         Vite + Vue CMS example
+examples/angular     Angular CLI CMS example
 docs/                Architecture notes and ADRs
 e2e/                 Playwright tests
 ```

@@ -5,6 +5,8 @@ coverage/
 playwright-report/
 test-results/
 .astro/
+.angular/
+out-tsc/
 .DS_Store
 Thumbs.db
 *.log
