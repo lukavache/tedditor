@@ -33,8 +33,8 @@ editor.getHTML();
 editor.setHTML('<p>Replaced content</p>');
 editor.setReadOnly(true);
 editor.setAlignment('center'); // left | center | right | justify | null
-editor.setColor('red'); // named palette, null removes
-editor.setHighlight('yellow');
+editor.setColor('red'); // named palette or any hex such as '#ff5500', null removes
+editor.setHighlight('yellow'); // highlight accepts the same values
 editor.toggleTaskList();
 editor.openLinkDialog();
 editor.can('bold'); // dry-run a command

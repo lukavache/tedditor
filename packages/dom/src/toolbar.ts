@@ -1,4 +1,10 @@
-import { type AlignmentValue, COLOR_VALUES, type ColorValue, commands, schema } from '@edit2/core';
+import {
+  type AlignmentValue,
+  COLOR_VALUES,
+  commands,
+  normalizeTextColor,
+  schema,
+} from '@edit2/core';
 import type { EditorState } from 'prosemirror-state';
 import type { Edit2Editor } from './editor';
 import { createSpacingPopover, type SpacingPopoverHandle } from './spacing-popover';
@@ -318,10 +324,10 @@ function applySelect(editor: Edit2Editor, name: ToolbarSelectName, value: string
       editor.setAlignment(value ? (value as AlignmentValue) : null);
       break;
     case 'color':
-      editor.setColor(value ? (value as ColorValue) : null);
+      editor.setColor(normalizeTextColor(value));
       break;
     case 'highlight':
-      editor.setHighlight(value ? (value as ColorValue) : null);
+      editor.setHighlight(normalizeTextColor(value));
       break;
   }
 }
@@ -337,6 +343,47 @@ function selectValue(editor: Edit2Editor, name: ToolbarSelectName): string {
   }
 }
 
+/** Expands a hex color to the six-digit form `<input type="color">` expects. */
+function inputHex(value: string): string | null {
+  if (!/^#[0-9a-f]{3,8}$/i.test(value)) return null;
+
+  const hex = value.slice(1).toLowerCase();
+  if (hex.length === 3 || hex.length === 4) {
+    return `#${[...hex.slice(0, 3)].map((character) => character + character).join('')}`;
+  }
+
+  return `#${hex.slice(0, 6)}`;
+}
+
+function colorInputValue(editor: Edit2Editor, name: 'color' | 'highlight', value: string): string {
+  const direct = value ? inputHex(value) : null;
+  if (direct) return direct;
+
+  if (value && typeof getComputedStyle === 'function') {
+    const property = name === 'color' ? `--e2-color-${value}` : `--e2-highlight-${value}`;
+    const resolved = inputHex(getComputedStyle(editor.root).getPropertyValue(property).trim());
+    if (resolved) return resolved;
+  }
+
+  return name === 'color' ? '#000000' : '#ffff00';
+}
+
+function syncSelectValue(select: HTMLSelectElement, value: string): void {
+  for (const option of select.querySelectorAll<HTMLOptionElement>('option[data-custom]')) {
+    option.remove();
+  }
+
+  if (value.startsWith('#')) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = `Custom ${value}`;
+    option.dataset.custom = '';
+    select.append(option);
+  }
+
+  select.value = value;
+}
+
 export interface Toolbar {
   element: HTMLElement;
   /** Updates pressed/disabled/hidden states. `sourceActive` reflects source mode. */
@@ -347,7 +394,7 @@ export interface Toolbar {
 /** Below this width the toolbar collapses trailing items into a More menu. */
 const COLLAPSE_WIDTH = 560;
 
-const FOCUSABLE = 'button, select';
+const FOCUSABLE = 'button, select, input';
 
 export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolbar {
   const element = document.createElement('div');
@@ -379,6 +426,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
 
   const buttons: Array<{ button: HTMLButtonElement; command: ToolbarCommand }> = [];
   const selects: Array<{ select: HTMLSelectElement; name: ToolbarSelectName }> = [];
+  const colorInputs: Array<{ input: HTMLInputElement; name: 'color' | 'highlight' }> = [];
   const entries: Array<{ element: HTMLElement; separator: boolean }> = [];
   let tablePicker: TablePickerHandle | null = null;
   let spacingPopover: SpacingPopoverHandle | null = null;
@@ -398,6 +446,10 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
 
     if (typeof normalized === 'object') {
       const config = SELECTS[normalized.name];
+      const wrapper = document.createElement('span');
+      wrapper.className = 'e2-color-control';
+      wrapper.dataset.selectControl = normalized.name;
+
       const select = document.createElement('select');
       select.className = 'e2-select';
       select.dataset.select = normalized.name;
@@ -415,9 +467,26 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
         applySelect(editor, normalized.name, select.value);
       });
 
+      wrapper.append(select);
+
+      if (normalized.name === 'color' || normalized.name === 'highlight') {
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.className = 'e2-color-input';
+        input.dataset.colorInput = normalized.name;
+        input.setAttribute('aria-label', `Custom ${config.label.toLowerCase()}`);
+        input.title = `Custom ${config.label.toLowerCase()}`;
+        input.addEventListener('input', () => {
+          applySelect(editor, normalized.name, input.value);
+        });
+
+        wrapper.append(input);
+        colorInputs.push({ input, name: normalized.name });
+      }
+
       selects.push({ select, name: normalized.name });
-      row.append(select);
-      entries.push({ element: select, separator: false });
+      row.append(wrapper);
+      entries.push({ element: wrapper, separator: false });
       continue;
     }
 
@@ -638,8 +707,13 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     }
 
     for (const { select, name } of selects) {
-      select.value = selectValue(editor, name);
+      syncSelectValue(select, selectValue(editor, name));
       select.disabled = sourceActive || editor.isReadOnly;
+    }
+
+    for (const { input, name } of colorInputs) {
+      input.value = colorInputValue(editor, name, selectValue(editor, name));
+      input.disabled = sourceActive || editor.isReadOnly;
     }
 
     // Table commands appear and disappear, which changes how much fits in the row.

@@ -344,6 +344,20 @@ test('applies alignment and text color from toolbar selects', async ({ page }) =
 
   await page.selectOption('select[data-select="color"]', 'red');
   await expect(page.locator('#output')).toContainText('data-e2-color="red"');
+
+  await page.locator('input[data-color-input="color"]').evaluate((input) => {
+    (input as HTMLInputElement).value = '#ff5500';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect(page.locator('#output')).toContainText('data-e2-color="#ff5500"');
+  await expect
+    .poll(async () => page.locator('style[data-e2-spacing]').textContent())
+    .toContain('[data-e2-color="#ff5500"] { color: #ff5500; }');
+  await expect(page.locator('.e2-prosemirror [data-e2-color="#ff5500"]')).toHaveCSS(
+    'color',
+    'rgb(255, 85, 0)',
+  );
 });
 
 test('collapses toolbar items into a More menu on narrow screens', async ({ page }) => {

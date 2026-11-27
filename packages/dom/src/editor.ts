@@ -31,6 +31,7 @@ import {
   serializeHtml,
   type TableStyleFlag,
   type TableStyleOptions,
+  type TextColorValue,
   type Unsubscribe,
 } from '@edit2/core';
 import {
@@ -59,13 +60,13 @@ import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
 import { type Edit2Config, type NormalizedEdit2Config, normalizeConfig } from './config';
+import { ContentStyleSheet } from './content-stylesheet';
 import { createImageDialog, type ImageDialogHandle } from './image-dialog';
 import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
 import { createPlaceholderPlugin } from './placeholder';
 import { hasUnsupportedMarkup } from './source-mode';
-import { SpacingStyleSheet } from './spacing-stylesheet';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableContextMenuPlugin } from './table-context-menu';
 import { createTableToolbarPlugin } from './table-toolbar';
@@ -145,7 +146,7 @@ export class Edit2Editor {
   private linkDialog: LinkDialogHandle | null = null;
   private imageDialog: ImageDialogHandle | null = null;
   private tableCaptionDialog: TableCaptionDialogHandle | null = null;
-  private readonly spacingStyles: SpacingStyleSheet;
+  private readonly contentStyles: ContentStyleSheet;
   private browseModal: BrowseModalHandle | null = null;
   private readonly uploads = new Map<string, { file: File; controller: AbortController }>();
   private readonly failedUploads = new Map<string, FailedUpload>();
@@ -297,8 +298,8 @@ export class Edit2Editor {
       },
     });
 
-    this.spacingStyles = new SpacingStyleSheet(this.root, config.breakpoints, config.cspNonce);
-    this.spacingStyles.update(this.view.state.doc);
+    this.contentStyles = new ContentStyleSheet(this.root, config.breakpoints, config.cspNonce);
+    this.contentStyles.update(this.view.state.doc);
 
     this.toolbar?.update();
 
@@ -427,27 +428,27 @@ export class Edit2Editor {
     return commands.getAlignment(this.view.state);
   }
 
-  /** Applies a named text color, or removes it when passed `null`. */
-  setColor(color: ColorValue | null): boolean {
+  /** Applies a named or hex text color, or removes it when passed `null`. */
+  setColor(color: TextColorValue | null): boolean {
     const { state, view } = this;
     const handled = commands.setTextColor(color)(state, view.dispatch, view);
     view.focus();
     return handled;
   }
 
-  getColor(): ColorValue | null {
+  getColor(): TextColorValue | null {
     return commands.getTextColor(this.view.state);
   }
 
-  /** Applies a named highlight color, or removes it when passed `null`. */
-  setHighlight(color: ColorValue | null): boolean {
+  /** Applies a named or hex highlight color, or removes it when passed `null`. */
+  setHighlight(color: TextColorValue | null): boolean {
     const { state, view } = this;
     const handled = commands.setHighlight(color)(state, view.dispatch, view);
     view.focus();
     return handled;
   }
 
-  getHighlight(): ColorValue | null {
+  getHighlight(): TextColorValue | null {
     return commands.getHighlight(this.view.state);
   }
 
@@ -1383,7 +1384,7 @@ export class Edit2Editor {
     this.sourceEditor = null;
     this.sourceContainer = null;
     this.toolbar?.destroy();
-    this.spacingStyles.destroy();
+    this.contentStyles.destroy();
     this.view.destroy();
     this.root.remove();
   }
@@ -1524,7 +1525,7 @@ export class Edit2Editor {
     this.toolbar?.update(this.isSourceMode);
 
     if (transaction.docChanged) {
-      this.spacingStyles.update(state.doc);
+      this.contentStyles.update(state.doc);
 
       const payload = {
         html: this.getHTML(),
@@ -1743,11 +1744,11 @@ export class Edit2CommandChain {
     return this.applyCommand(commands.setSpacing(spacing));
   }
 
-  setColor(color: ColorValue | null): this {
+  setColor(color: TextColorValue | null): this {
     return this.applyCommand(commands.setTextColor(color));
   }
 
-  setHighlight(color: ColorValue | null): this {
+  setHighlight(color: TextColorValue | null): this {
     return this.applyCommand(commands.setHighlight(color));
   }
 

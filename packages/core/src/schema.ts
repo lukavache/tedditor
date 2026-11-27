@@ -113,6 +113,25 @@ export function isColorValue(value: unknown): value is ColorValue {
   return typeof value === 'string' && (COLOR_VALUES as readonly string[]).includes(value);
 }
 
+/** Custom text and highlight colors are restricted to hex so generated CSS stays predictable. */
+const HEX_COLOR_PATTERN = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
+
+/** A named palette token or an arbitrary hex color such as `#ff5500`. */
+export type TextColorValue = ColorValue | `#${string}`;
+
+/** Normalizes a text color to a lowercase hex value or a palette token. */
+export function normalizeTextColor(value: unknown): TextColorValue | null {
+  if (isColorValue(value)) return value;
+  if (typeof value !== 'string') return null;
+
+  const color = value.trim().toLowerCase();
+  return HEX_COLOR_PATTERN.test(color) ? (color as TextColorValue) : null;
+}
+
+export function isTextColorValue(value: unknown): value is TextColorValue {
+  return normalizeTextColor(value) !== null;
+}
+
 export const COLOR_ATTR = 'data-e2-color';
 export const HIGHLIGHT_ATTR = 'data-e2-highlight';
 
@@ -665,32 +684,40 @@ const marks: Record<string, MarkSpec> = {
     toDOM: () => ['sub', 0],
   },
   textColor: {
-    attrs: { color: { validate: (value: unknown) => isColorValue(value) } },
+    attrs: { color: { validate: (value: unknown) => isTextColorValue(value) } },
     parseDOM: [
       {
         tag: `span[${COLOR_ATTR}]`,
         getAttrs: (dom) => {
           if (typeof dom === 'string') return false;
-          const color = dom.getAttribute(COLOR_ATTR);
-          return isColorValue(color) ? { color } : false;
+          const color = normalizeTextColor(dom.getAttribute(COLOR_ATTR));
+          return color ? { color } : false;
         },
       },
     ],
-    toDOM: (mark) => ['span', { [COLOR_ATTR]: mark.attrs.color }, 0],
+    toDOM: (mark) => [
+      'span',
+      { [COLOR_ATTR]: normalizeTextColor(mark.attrs.color) ?? mark.attrs.color },
+      0,
+    ],
   },
   highlight: {
-    attrs: { color: { validate: (value: unknown) => isColorValue(value) } },
+    attrs: { color: { validate: (value: unknown) => isTextColorValue(value) } },
     parseDOM: [
       {
         tag: `span[${HIGHLIGHT_ATTR}]`,
         getAttrs: (dom) => {
           if (typeof dom === 'string') return false;
-          const color = dom.getAttribute(HIGHLIGHT_ATTR);
-          return isColorValue(color) ? { color } : false;
+          const color = normalizeTextColor(dom.getAttribute(HIGHLIGHT_ATTR));
+          return color ? { color } : false;
         },
       },
     ],
-    toDOM: (mark) => ['span', { [HIGHLIGHT_ATTR]: mark.attrs.color }, 0],
+    toDOM: (mark) => [
+      'span',
+      { [HIGHLIGHT_ATTR]: normalizeTextColor(mark.attrs.color) ?? mark.attrs.color },
+      0,
+    ],
   },
   link: {
     attrs: {

@@ -342,6 +342,46 @@
     cursor: default;
   }
 
+  .e2-color-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .e2-color-input {
+    width: 2rem;
+    height: 2rem;
+    padding: 2px;
+    background: var(--e2-color-bg);
+    border: 1px solid var(--e2-color-border);
+    border-radius: var(--e2-radius-sm);
+    cursor: pointer;
+  }
+
+  .e2-color-input:focus-visible {
+    outline: 2px solid var(--e2-color-primary);
+    outline-offset: 1px;
+  }
+
+  .e2-color-input:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .e2-color-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .e2-color-input::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--e2-radius-sm) - 1px);
+  }
+
+  .e2-color-input::-moz-color-swatch {
+    border: 0;
+    border-radius: calc(var(--e2-radius-sm) - 1px);
+  }
+
   .e2-button[data-command="bold"] {
     font-weight: 800;
   }

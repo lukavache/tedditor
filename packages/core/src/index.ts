@@ -63,13 +63,16 @@ export {
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
+  isTextColorValue,
   MARGIN_ATTR,
+  normalizeTextColor,
   PADDING_ATTR,
   SAFE_URL_PROTOCOLS,
   SPACING_ATTR,
   SPACING_VALUES,
   type SpacingValue,
   schema,
+  type TextColorValue,
 } from './schema';
 export {
   BLOCK_WIDTH_MAX,

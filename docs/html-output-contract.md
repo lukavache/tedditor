@@ -97,6 +97,13 @@ Paragraphs and headings may also carry `data-e2-align="left|center|right|justify
 Color tokens are `red`, `orange`, `yellow`, `green`, `blue`, `purple` and `gray`. The stylesheet maps
 tokens to theme-aware values; no inline `style` is emitted.
 
+Custom colors are stored as lowercase hex values, for example
+`<span data-e2-color="#ff5500">`. The editor emits a scoped `<style>` rule for each custom color in
+use, so output stays free of inline styles and custom colors can be styled or overridden by the host.
+The toolbar pairs the named-color select with a native color picker. `setColor()` and
+`setHighlight()` accept a palette token or a 3, 4, 6 or 8 digit hex color; other formats are rejected.
+Unlike palette tokens, custom hex colors do not change with the light/dark theme.
+
 Links may also carry `title`, `target` and `rel`. The link dialog adds `rel="noopener noreferrer"`
 when "open in a new tab" is selected. The schema validates `href` but does not add `rel` to links
 created directly through `setLink()`; set it yourself for new-tab links created in host code.

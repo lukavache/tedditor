@@ -30,7 +30,7 @@ The current skeleton supports:
 - Paragraphs and headings
 - Bold, italic, underline, strikethrough, inline code, superscript and subscript
 - Bullet, ordered and task lists
-- Text color, highlight, alignment and clear formatting
+- Text color and highlight with a named palette or custom hex values, alignment and clear formatting
 - Links: insert, edit, remove and autolink, with URL validation and new-tab `rel` handling
 - Selection bubble menu and a toolbar that collapses into a More menu on narrow screens
 - Blockquotes

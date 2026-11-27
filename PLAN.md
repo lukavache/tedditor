@@ -724,7 +724,7 @@ Playwright coverage.
 - [x] Alignment: left, center, right, justify.
 - [x] Links: insert/edit/remove, autolink, target/rel handling, validation. (Dialog, editing,
       removal, new-tab `rel`, validation and autolink.)
-- [x] Text color and highlight (basic palette).
+- [x] Text color and highlight (named palette plus custom hex values).
 - [x] Clear formatting, select all, paste as plain text, drop handling. (Shift+paste inserts plain
       text; clear formatting, select all and image drops are done.)
 - [x] Placeholder, read-only, autofocus.

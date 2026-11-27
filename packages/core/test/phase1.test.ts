@@ -57,6 +57,30 @@ describe('text color and highlight', () => {
     expect(commands.getHighlight(result.state)).toBe('yellow');
   });
 
+  it('applies and reads a custom hex text color', () => {
+    const initial = cursor('<p>Hello</p>', 1, 6);
+    const result = applyCommand(initial, commands.setTextColor('#FF5500'));
+
+    expect(serializeHtml(result.state.doc)).toBe(
+      '<p><span data-e2-color="#ff5500">Hello</span></p>',
+    );
+    expect(commands.getTextColor(result.state)).toBe('#ff5500');
+  });
+
+  it('applies custom highlight colors and rejects invalid values', () => {
+    const initial = cursor('<p>Hello</p>', 1, 6);
+    const result = applyCommand(initial, commands.setHighlight('#00ff00'));
+
+    expect(serializeHtml(result.state.doc)).toBe(
+      '<p><span data-e2-highlight="#00ff00">Hello</span></p>',
+    );
+    expect(commands.getHighlight(result.state)).toBe('#00ff00');
+
+    const rejected = applyCommand(initial, commands.setTextColor('rgb(0, 0, 0)' as never));
+    expect(rejected.changed).toBe(false);
+    expect(serializeHtml(rejected.state.doc)).toBe('<p>Hello</p>');
+  });
+
   it('removes color marks with null', () => {
     const initial = cursor('<p><span data-e2-color="blue">Hello</span></p>', 1, 6);
     const result = applyCommand(initial, commands.setTextColor(null));

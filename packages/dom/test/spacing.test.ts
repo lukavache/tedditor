@@ -50,6 +50,18 @@ describe('box spacing', () => {
     editor.destroy();
   });
 
+  it('generates scoped rules for custom text and highlight colors', () => {
+    const editor = mount(
+      '<p><span data-e2-color="#FF5500"><span data-e2-highlight="#00ff00">Hi</span></span></p>',
+    );
+    const css = spacingStyle(editor).textContent ?? '';
+
+    expect(css).toContain('[data-e2-color="#ff5500"] { color: #ff5500; }');
+    expect(css).toContain('[data-e2-highlight="#00ff00"] { background-color: #00ff00; }');
+
+    editor.destroy();
+  });
+
   it('updates the stylesheet when spacing changes', () => {
     const editor = mount();
     const style = spacingStyle(editor);

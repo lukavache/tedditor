@@ -113,6 +113,22 @@ describe('phase 1 editor API', () => {
     editor.setColor('blue');
     expect(color?.value).toBe('blue');
 
+    editor.setColor('#FF5500');
+    expect(editor.getColor()).toBe('#ff5500');
+    expect(color?.value).toBe('#ff5500');
+
+    const colorInput = container.querySelector<HTMLInputElement>(
+      '.e2-color-input[data-color-input="color"]',
+    );
+    expect(colorInput?.value).toBe('#ff5500');
+
+    if (colorInput) {
+      colorInput.value = '#00ff00';
+      colorInput.dispatchEvent(new Event('input'));
+    }
+
+    expect(editor.getColor()).toBe('#00ff00');
+
     editor.destroy();
   });
 

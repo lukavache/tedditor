@@ -43,9 +43,11 @@ import {
   isSafeImageUrl,
   isSafeUrl,
   isSpacingValue,
+  normalizeTextColor,
   optionalText,
   type SpacingValue,
   schema,
+  type TextColorValue,
 } from './schema';
 import {
   type BoxSpacingState,
@@ -529,25 +531,26 @@ export function getAlignment(state: EditorState): AlignmentValue | null {
   return null;
 }
 
-function markColor(state: EditorState, markType: MarkType): ColorValue | null {
+function markColor(state: EditorState, markType: MarkType): TextColorValue | null {
   const { empty, $from } = state.selection;
   const mark = markType.isInSet(empty ? (state.storedMarks ?? $from.marks()) : $from.marks());
 
-  return mark && isColorValue(mark.attrs.color) ? mark.attrs.color : null;
+  return mark ? normalizeTextColor(mark.attrs.color) : null;
 }
 
-function setNamedColor(markType: MarkType, color: ColorValue | null): Command {
-  return (state, dispatch) => {
-    if (color != null && !isColorValue(color)) return false;
+function setColorMark(markType: MarkType, color: TextColorValue | null): Command {
+  const normalized = color == null ? null : normalizeTextColor(color);
+  if (color != null && normalized == null) return () => false;
 
+  return (state, dispatch) => {
     if (dispatch) {
       const { from, to } = state.selection;
       const tr = state.tr;
 
-      if (color == null) {
+      if (normalized == null) {
         tr.removeMark(from, to, markType).removeStoredMark(markType);
       } else {
-        const mark = markType.create({ color });
+        const mark = markType.create({ color: normalized });
         tr.addMark(from, to, mark).removeStoredMark(markType);
         if (from === to) tr.addStoredMark(mark);
       }
@@ -559,17 +562,19 @@ function setNamedColor(markType: MarkType, color: ColorValue | null): Command {
   };
 }
 
-/** Applies a named text color, or removes the mark when passed `null`. */
-export const setTextColor = (color: ColorValue | null): Command => setNamedColor(textColor, color);
+/** Applies a named or hex text color, or removes the mark when passed `null`. */
+export const setTextColor = (color: TextColorValue | null): Command =>
+  setColorMark(textColor, color);
 
-/** Applies a named highlight color, or removes the mark when passed `null`. */
-export const setHighlight = (color: ColorValue | null): Command => setNamedColor(highlight, color);
+/** Applies a named or hex highlight color, or removes the mark when passed `null`. */
+export const setHighlight = (color: TextColorValue | null): Command =>
+  setColorMark(highlight, color);
 
-export function getTextColor(state: EditorState): ColorValue | null {
+export function getTextColor(state: EditorState): TextColorValue | null {
   return markColor(state, textColor);
 }
 
-export function getHighlight(state: EditorState): ColorValue | null {
+export function getHighlight(state: EditorState): TextColorValue | null {
   return markColor(state, highlight);
 }
 

@@ -5,7 +5,10 @@ import {
   type BreakpointKey,
   type BreakpointMap,
   boxSpacingAttr,
+  COLOR_ATTR,
+  HIGHLIGHT_ATTR,
   MARGIN_ATTR,
+  normalizeTextColor,
   PADDING_ATTR,
   parseBoxSpacing,
 } from '@edit2/core';
@@ -57,6 +60,23 @@ function widthRules(scope: string, values: Set<string>): string {
     .join('\n');
 }
 
+function customColorRules(
+  scope: string,
+  attribute: string,
+  property: 'color' | 'background-color',
+  values: Set<string>,
+): string {
+  return [...values]
+    .sort()
+    .map((value) => {
+      const color = normalizeTextColor(value);
+      if (!color?.startsWith('#')) return '';
+      return `[data-e2-instance="${scope}"] [${attribute}="${color}"] { ${property}: ${color}; }`;
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
 function indent(css: string): string {
   return css
     .split('\n')
@@ -97,12 +117,13 @@ function breakpointCss(
 }
 
 /**
- * Emits only the spacing rules a document actually uses, scoped to one editor instance. Base values
+ * Emits only the rules a document actually uses, scoped to one editor instance. Base spacing values
  * apply at every width; breakpoint values are wrapped in container queries (with a viewport media
- * query fallback) so they respond to editor width rather than window width. Keeping the rules in a
- * `<style>` element (with an optional CSP nonce) avoids inline styles in the stored HTML.
+ * query fallback) so they respond to editor width rather than window width. Custom hex text and
+ * highlight colors get one rule each. Keeping the rules in a `<style>` element (with an optional CSP
+ * nonce) avoids inline styles in the stored HTML.
  */
-export class SpacingStyleSheet {
+export class ContentStyleSheet {
   private readonly style: HTMLStyleElement;
   private readonly scope: string;
   private signature = '';
@@ -126,6 +147,8 @@ export class SpacingStyleSheet {
     const margins = new Set<string>();
     const paddings = new Set<string>();
     const widths = new Set<string>();
+    const textColors = new Set<string>();
+    const highlights = new Set<string>();
     const overrides = new Map<BreakpointKey, BreakpointValues>(
       BREAKPOINT_KEYS.map((key) => [key, emptyBreakpointValues()]),
     );
@@ -138,6 +161,14 @@ export class SpacingStyleSheet {
       if (typeof margin === 'string') margins.add(margin);
       if (typeof padding === 'string') paddings.add(padding);
       if (typeof width === 'string') widths.add(width);
+
+      for (const mark of node.marks) {
+        const color = mark.attrs.color;
+        if (typeof color !== 'string' || !color.startsWith('#')) continue;
+
+        if (mark.type.name === 'textColor') textColors.add(color);
+        if (mark.type.name === 'highlight') highlights.add(color);
+      }
 
       for (const key of BREAKPOINT_KEYS) {
         const override = overrides.get(key)!;
@@ -157,6 +188,8 @@ export class SpacingStyleSheet {
       [...margins].sort(),
       [...paddings].sort(),
       [...widths].sort(),
+      [...textColors].sort(),
+      [...highlights].sort(),
       BREAKPOINT_KEYS.map((key) => {
         const override = overrides.get(key)!;
         return [[...override.margins].sort(), [...override.paddings].sort()];
@@ -175,6 +208,8 @@ export class SpacingStyleSheet {
       // Width rules come last: `margin-inline: auto` must win over any spacing rule that resets
       // inline margins, including breakpoint overrides, so capped blocks stay centered.
       widthRules(this.scope, widths),
+      customColorRules(this.scope, COLOR_ATTR, 'color', textColors),
+      customColorRules(this.scope, HIGHLIGHT_ATTR, 'background-color', highlights),
     ]
       .filter(Boolean)
       .join('\n');
