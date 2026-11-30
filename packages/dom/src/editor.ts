@@ -979,6 +979,7 @@ export class Edit2Editor {
     const uploadId = createUploadId();
     const controller = new AbortController();
     let inserted = false;
+    let insertTime: number | null = null;
 
     this.uploads.set(uploadId, { file, controller });
     this.failedUploads.delete(uploadId);
@@ -989,7 +990,16 @@ export class Edit2Editor {
         alt: stripFileExtension(file.name),
         loading: this.options.imageLoading,
         uploadId,
-      })(this.view.state, this.view.dispatch, this.view);
+      })(
+        this.view.state,
+        (tr) => {
+          // Remember when the preview entered the document so the final image can join the same
+          // history event. Otherwise undo removes the finished image but leaves the preview behind.
+          insertTime = tr.time;
+          this.view.dispatch(tr);
+        },
+        this.view,
+      );
     }
 
     this.emitUpload('edit2:upload-start', { file, uploadId });
@@ -1002,7 +1012,14 @@ export class Edit2Editor {
         commands.updateImage(
           { ...attrs, loading: this.options.imageLoading, uploadId: null },
           uploadId,
-        )(this.view.state, this.view.dispatch, this.view);
+        )(
+          this.view.state,
+          (tr) => {
+            this.mergeUploadHistory(tr, insertTime);
+            this.view.dispatch(tr);
+          },
+          this.view,
+        );
       } else {
         commands.insertImage({ ...attrs, loading: this.options.imageLoading })(
           this.view.state,
@@ -1017,7 +1034,14 @@ export class Edit2Editor {
       if (this.destroyed) return false;
 
       if (inserted) {
-        commands.removeImage(uploadId)(this.view.state, this.view.dispatch, this.view);
+        commands.removeImage(uploadId)(
+          this.view.state,
+          (tr) => {
+            this.mergeUploadHistory(tr, insertTime);
+            this.view.dispatch(tr);
+          },
+          this.view,
+        );
       }
 
       if (isAbortError(error)) {
@@ -1091,7 +1115,10 @@ export class Edit2Editor {
       ...(current.attrs.alt ? { alt: String(current.attrs.alt) } : {}),
       ...(current.attrs.title ? { title: String(current.attrs.title) } : {}),
     };
-    const previewed = previewUrl ? this.updateImageAt(pos, { src: previewUrl, uploadId }) : false;
+    const previewedAt = previewUrl
+      ? this.updateImageAtWithTime(pos, { src: previewUrl, uploadId })
+      : null;
+    const previewed = previewedAt != null;
 
     this.uploads.set(uploadId, { file, controller });
     this.failedUploads.delete(uploadId);
@@ -1104,7 +1131,14 @@ export class Edit2Editor {
       const merged = { ...attrs, ...keep, uploadId: null };
 
       if (previewed) {
-        commands.updateImage(merged, uploadId)(this.view.state, this.view.dispatch, this.view);
+        commands.updateImage(merged, uploadId)(
+          this.view.state,
+          (tr) => {
+            this.mergeUploadHistory(tr, previewedAt);
+            this.view.dispatch(tr);
+          },
+          this.view,
+        );
       } else {
         this.updateImageAt(pos, merged);
       }
@@ -1117,7 +1151,10 @@ export class Edit2Editor {
       if (previewed) {
         commands.updateImage({ src: String(current.attrs.src), uploadId: null }, uploadId)(
           this.view.state,
-          this.view.dispatch,
+          (tr) => {
+            this.mergeUploadHistory(tr, previewedAt);
+            this.view.dispatch(tr);
+          },
           this.view,
         );
       }
@@ -1193,13 +1230,16 @@ export class Edit2Editor {
   }
 
   private updateImageAt(pos: number, attrs: ImageAttrsUpdate): boolean {
-    const node = this.imageNodeAt(pos);
-    if (!node) return false;
+    return this.updateImageAtWithTime(pos, attrs) != null;
+  }
 
-    this.view.dispatch(
-      this.view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attrs }),
-    );
-    return true;
+  private updateImageAtWithTime(pos: number, attrs: ImageAttrsUpdate): number | null {
+    const node = this.imageNodeAt(pos);
+    if (!node) return null;
+
+    const tr = this.view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attrs });
+    this.view.dispatch(tr);
+    return tr.time;
   }
 
   private setImageAlignmentAt(pos: number, alignment: ImageAlignment): boolean {
@@ -1463,6 +1503,15 @@ export class Edit2Editor {
       ...(item.srcset !== undefined ? { srcset: item.srcset } : {}),
       ...(item.sizes !== undefined ? { sizes: item.sizes } : {}),
     };
+  }
+
+  /**
+   * Joins an upload follow-up transaction to the transaction that first added the preview. ProseMirror
+   * groups history events by time and locality, so restoring the preview's timestamp makes the final
+   * image (or its removal) part of the same undo/redo step instead of leaving a stale preview behind.
+   */
+  private mergeUploadHistory(tr: Transaction, time: number | null): void {
+    if (time != null) tr.setTime(time);
   }
 
   private emitUpload(name: string, detail: Record<string, unknown>): void {

@@ -43,6 +43,7 @@
     "prosemirror-view": "^1.42.9"
   },
   "devDependencies": {
+    "prosemirror-history": "^1.5.1",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"
   },

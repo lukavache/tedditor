@@ -32,6 +32,24 @@ test('uploads an image through the toolbar picker', async ({ page }) => {
   await expect(page.locator('#output')).toContainText('loading="lazy"');
 });
 
+test('undoes and redoes a finished upload in a single step', async ({ page }) => {
+  await page.goto('/');
+  await uploadImage(page);
+
+  const editor = page.locator('.e2-prosemirror');
+  await editor.locator('p').last().click();
+  await page.keyboard.press('Control+z');
+
+  await expect(editor.locator('.e2-image')).toHaveCount(0);
+  await expect(page.locator('#output')).not.toContainText('<img');
+
+  await page.keyboard.press('Control+Shift+z');
+
+  await expect(editor.locator('.e2-image')).toHaveCount(1);
+  await expect(editor.locator('.e2-image__img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await expect(page.locator('#output')).toContainText('<img src="data:image/png;base64,');
+});
+
 test('shows move and resize affordances on the image', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);

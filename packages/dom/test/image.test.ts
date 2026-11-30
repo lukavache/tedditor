@@ -1,4 +1,5 @@
 import type { FileManagerAdapter } from '@edit2/file-manager';
+import { redoNoScroll, undoNoScroll } from 'prosemirror-history';
 import { NodeSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, type Edit2Editor } from '../src';
@@ -841,6 +842,84 @@ describe('upload lifecycle', () => {
     expect(
       container.querySelector<HTMLElement>('.e2-image')?.classList.contains('e2-image--uploading'),
     ).toBe(false);
+
+    editor.destroy();
+  });
+
+  it('undoes and redoes a finished upload as one step', async () => {
+    const createObjectURL = vi.fn(() => 'blob:https://example.test/preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
+
+    type UploadedItem = { id: string; name: string; url: string; mime: string };
+    let resolveUpload!: (item: UploadedItem) => void;
+    const uploadDone = new Promise<UploadedItem>((resolve) => {
+      resolveUpload = resolve;
+    });
+
+    const editor = mount({
+      fileManager: {
+        upload: async (file) => ({
+          ...(await uploadDone),
+          name: file.name,
+        }),
+      },
+    });
+
+    const promise = editor.insertImageFile(createPngFile());
+    await vi.waitFor(() =>
+      expect(editor.getHTML()).toContain('src="blob:https://example.test/preview"'),
+    );
+
+    resolveUpload({
+      id: 'final',
+      name: 'pixel.png',
+      url: 'https://cdn.example.test/final.png',
+      mime: 'image/png',
+    });
+    await expect(promise).resolves.toBe(true);
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/final.png"');
+
+    expect(undoNoScroll(editor.state, editor.view.dispatch)).toBe(true);
+    expect(editor.getHTML()).not.toContain('<img');
+    expect(editor.getHTML()).not.toContain('blob:');
+
+    expect(redoNoScroll(editor.state, editor.view.dispatch)).toBe(true);
+    expect(editor.getHTML()).toContain('src="https://cdn.example.test/final.png"');
+    expect(editor.getHTML()).not.toContain('blob:');
+
+    editor.destroy();
+  });
+
+  it('does not restore a cancelled preview on undo', async () => {
+    const createObjectURL = vi.fn(() => 'blob:https://example.test/preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
+
+    const editor = mount({
+      fileManager: {
+        upload: (_file, context) =>
+          new Promise<never>((_, reject) => {
+            context.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'));
+            });
+          }),
+      },
+    });
+
+    const promise = editor.insertImageFile(createPngFile());
+    await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
+
+    const [{ uploadId }] = editor.getActiveUploads();
+    editor.cancelUpload(uploadId);
+    await expect(promise).resolves.toBe(false);
+    expect(editor.getHTML()).not.toContain('<img');
+
+    undoNoScroll(editor.state, editor.view.dispatch);
+    expect(editor.getHTML()).not.toContain('<img');
+    expect(editor.getHTML()).not.toContain('blob:');
 
     editor.destroy();
   });

@@ -446,6 +446,9 @@ importers:
         specifier: ^1.42.9
         version: 1.42.9
     devDependencies:
+      prosemirror-history:
+        specifier: ^1.5.1
+        version: 1.5.1
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(postcss@8.5.33)(supports-color@7.2.0)(typescript@5.9.3)(yaml@2.9.1)

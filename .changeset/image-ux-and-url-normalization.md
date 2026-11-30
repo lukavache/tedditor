@@ -15,5 +15,7 @@ Improve the image editing and upload experience.
 - Show an upload overlay with progress and a Cancel action inside the image node view, and hide
   resize handles, the size badge and the alt warning while an upload is running.
 - Surface a load-failure state on images that cannot be fetched.
+- Group an upload's preview and final image into one undo/redo step, so a single undo removes the
+  uploaded image instead of leaving the temporary preview behind.
 
 The `@edit2/dom` and `edit2` bundle-size budgets grow by 2 kB to cover the image UX additions.
