@@ -1,16 +1,16 @@
 {
-  "name": "@edit2/angular",
+  "name": "@tadditor/angular",
   "version": "0.0.0",
-  "description": "Angular standalone component for the Edit2 custom element.",
+  "description": "Angular standalone component for the Tadditor custom element.",
   "license": "MIT",
   "type": "module",
-  "main": "./dist/fesm2022/edit2-angular.mjs",
-  "module": "./dist/fesm2022/edit2-angular.mjs",
-  "types": "./dist/types/edit2-angular.d.ts",
+  "main": "./dist/fesm2022/tadditor-angular.mjs",
+  "module": "./dist/fesm2022/tadditor-angular.mjs",
+  "types": "./dist/types/tadditor-angular.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/edit2-angular.d.ts",
-      "default": "./dist/fesm2022/edit2-angular.mjs"
+      "types": "./dist/types/tadditor-angular.d.ts",
+      "default": "./dist/fesm2022/tadditor-angular.mjs"
     }
   },
   "files": [
@@ -30,8 +30,8 @@
     "rxjs": "^7.8.0"
   },
   "dependencies": {
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*",
+    "@tadditor/dom": "workspace:*",
+    "@tadditor/file-manager": "workspace:*",
     "tslib": "^2.9.1"
   },
   "devDependencies": {

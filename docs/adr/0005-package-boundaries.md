@@ -13,15 +13,15 @@ management.
 
 Publish these packages:
 
-- `@edit2/core` — headless schema, state, commands, parsing and serialization.
-- `@edit2/dom` — DOM mount, toolbar, dialogs and lifecycle.
-- `@edit2/table`, `@edit2/image`, `@edit2/file-manager`, `@edit2/source-code` — feature packages.
-- `@edit2/themes`, `@edit2/i18n` — presentation and localization.
-- `@edit2/react`, `@edit2/vue`, `@edit2/angular` — thin wrappers.
-- `@edit2/preset-full` — batteries-included preset.
-- `edit2` — public meta package, including an IIFE build at `dist/edit2.global.js`.
+- `@tadditor/core` — headless schema, state, commands, parsing and serialization.
+- `@tadditor/dom` — DOM mount, toolbar, dialogs and lifecycle.
+- `@tadditor/table`, `@tadditor/image`, `@tadditor/file-manager`, `@tadditor/source-code` — feature packages.
+- `@tadditor/themes`, `@tadditor/i18n` — presentation and localization.
+- `@tadditor/react`, `@tadditor/vue`, `@tadditor/angular` — thin wrappers.
+- `@tadditor/preset-full` — batteries-included preset.
+- `tadditor` — public meta package, including an IIFE build at `dist/tadditor.global.js`.
 
-The public API is Edit2's own typed command/config API. ProseMirror is internal but accessible
+The public API is Tadditor's own typed command/config API. ProseMirror is internal but accessible
 through an escape hatch.
 
 ## Consequences

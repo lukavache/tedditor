@@ -1,7 +1,7 @@
-import type { Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
+import type { TadditorEditor as TadditorEditorInstance } from '@tadditor/dom';
 import { createApp, h, nextTick, reactive } from 'vue';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { Edit2Editor } from '../src';
+import { TadditorEditor } from '../src';
 
 runWrapperConformanceSuite({
   name: 'vue',
@@ -18,13 +18,13 @@ runWrapperConformanceSuite({
     });
 
     const app = createApp({
-      render: () => h(Edit2Editor, props),
+      render: () => h(TadditorEditor, props),
     });
     app.mount(root);
 
-    const element = root.querySelector('edit2-editor') as HTMLElement & {
+    const element = root.querySelector('tadditor-editor') as HTMLElement & {
       value: string;
-      getEditor(): Edit2EditorInstance | null;
+      getEditor(): TadditorEditorInstance | null;
     };
 
     return {

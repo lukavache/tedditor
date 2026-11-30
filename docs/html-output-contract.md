@@ -30,7 +30,7 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 | Hard break                                                                                         | `<br>`                                                                        |
 | Bullet list                                                                                        | `<ul><li><p>…</p></li></ul>`                                                  |
 | Ordered list                                                                                       | `<ol><li><p>…</p></li></ol>`, with `start` when ≠ 1                           |
-| Task list                                                                                          | `<ul data-e2-task-list="true"><li data-e2-checked="false"><p>…</p></li></ul>` |
+| Task list                                                                                          | `<ul data-td-task-list="true"><li data-td-checked="false"><p>…</p></li></ul>` |
 | Table                                                                                              | `<table><tbody><tr><th>…</th><td>…</td></tr></tbody></table>`                 |
 | Tables keep `colspan`, `rowspan` and `data-colwidth` on cells. Header cells are `<th>`, body cells |
 | are `<td>`.                                                                                        |
@@ -39,13 +39,13 @@ Tables and cells carry presentation attributes:
 
 | Attribute             | Values                                                       | Applies to     |
 | --------------------- | ------------------------------------------------------------ | -------------- |
-| `data-e2-bordered`    | `true`                                                       | `<table>`      |
-| `data-e2-striped`     | `true`                                                       | `<table>`      |
-| `data-e2-compact`     | `true`                                                       | `<table>`      |
-| `data-e2-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
-| `data-e2-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
-| `data-e2-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
-| `data-e2-cell-border` | `none`, `strong`                                             | `<th>`, `<td>` |
+| `data-td-bordered`    | `true`                                                       | `<table>`      |
+| `data-td-striped`     | `true`                                                       | `<table>`      |
+| `data-td-compact`     | `true`                                                       | `<table>`      |
+| `data-td-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
+| `data-td-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
+| `data-td-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+| `data-td-cell-border` | `none`, `strong`                                             | `<th>`, `<td>` |
 
 A table may start with a plain-text `<caption>`:
 
@@ -56,28 +56,28 @@ A table may start with a plain-text `<caption>`:
 Absent attributes mean the default presentation. Unknown values are dropped on parse. The
 stylesheet owns all visual output; no inline `style` is emitted.
 
-Paragraphs and headings may carry `data-e2-spacing="none|xs|sm|md|lg|xl"`. The attribute is the
+Paragraphs and headings may carry `data-td-spacing="none|xs|sm|md|lg|xl"`. The attribute is the
 storage format for the spacing token; the visual scale comes from the stylesheet and its container
 queries, not from inline CSS.
 
-For arbitrary box spacing, the same blocks accept `data-e2-margin` and `data-e2-padding`. Values use
+For arbitrary box spacing, the same blocks accept `data-td-margin` and `data-td-padding`. Values use
 CSS shorthand order mapped to logical sides (block-start, inline-end, block-end, inline-start) and
 are limited to `px`, `rem`, `em`, `%` or unitless zero. Padding may not be negative. Invalid values
 are dropped on parse, and the editor emits a scoped stylesheet with one rule per value in use:
 
 ```html
-<p data-e2-margin="8px 0 8px 0" data-e2-padding="4px 12px 4px 12px">Body</p>
+<p data-td-margin="8px 0 8px 0" data-td-padding="4px 12px 4px 12px">Body</p>
 ```
 
-Breakpoint overrides append the key: `data-e2-margin-sm|md|lg|xl` and
-`data-e2-padding-sm|md|lg|xl`. A block may also carry `data-e2-width="full|narrow|wide|<length>"`,
+Breakpoint overrides append the key: `data-td-margin-sm|md|lg|xl` and
+`data-td-padding-sm|md|lg|xl`. A block may also carry `data-td-width="full|narrow|wide|<length>"`,
 which the generated stylesheet renders as a capped, centered width.
 
 The generated `<style>` element carries the `cspNonce` / `csp-nonce` value when provided, so strict
 CSP setups do not need `unsafe-inline` for layout styles.
 
-Paragraphs and headings may also carry `data-e2-align="left|center|right|justify"`. Task items carry
-`data-e2-checked="true|false"`; the checkbox itself is editor chrome and is not serialized.
+Paragraphs and headings may also carry `data-td-align="left|center|right|justify"`. Task items carry
+`data-td-checked="true|false"`; the checkbox itself is editor chrome and is not serialized.
 
 ### Marks
 
@@ -90,15 +90,15 @@ Paragraphs and headings may also carry `data-e2-align="left|center|right|justify
 | Inline code   | `<code>`                         |
 | Superscript   | `<sup>`                          |
 | Subscript     | `<sub>`                          |
-| Text color    | `<span data-e2-color="red">`     |
-| Highlight     | `<span data-e2-highlight="red">` |
+| Text color    | `<span data-td-color="red">`     |
+| Highlight     | `<span data-td-highlight="red">` |
 | Link          | `<a href="…">`                   |
 
 Color tokens are `red`, `orange`, `yellow`, `green`, `blue`, `purple` and `gray`. The stylesheet maps
 tokens to theme-aware values; no inline `style` is emitted.
 
 Custom colors are stored as lowercase hex values, for example
-`<span data-e2-color="#ff5500">`. The editor emits a scoped `<style>` rule for each custom color in
+`<span data-td-color="#ff5500">`. The editor emits a scoped `<style>` rule for each custom color in
 use, so output stays free of inline styles and custom colors can be styled or overridden by the host.
 The toolbar pairs the named-color select with a native color picker. `setColor()` and
 `setHighlight()` accept a palette token or a 3, 4, 6 or 8 digit hex color; other formats are rejected.
@@ -119,9 +119,9 @@ created directly through `setLink()`; set it yourself for new-tab links created 
   `blob:` URLs are preserved.
 - `title`, `width` and `height` are optional. Dimensions are positive integers.
 - Resizing writes `width` and `height` in pixels; the rendered image keeps its aspect ratio.
-- Images may carry `data-e2-align="left|center|right"`. Alignment is stored on the image, not on its
+- Images may carry `data-td-align="left|center|right"`. Alignment is stored on the image, not on its
   parent paragraph. Images are not justified.
-- Images may carry `data-e2-float="left|right"`. Floats let following text wrap around the image and
+- Images may carry `data-td-float="left|right"`. Floats let following text wrap around the image and
   are stored on the image itself. A floated image cannot have a caption; wrapping removes the float.
 - `srcset` and `sizes` are preserved and may be supplied by a `FileItem` when inserting from the media
   browser.
@@ -150,8 +150,8 @@ Captioned images are wrapped in a figure:
   `span`, `sup`, `sub`, `a`, `blockquote`, `hr`, `br`, `img`, `figure`, `figcaption`, `ul`, `ol`,
   `li`, `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `td`, `th`, `colgroup`, `col`.
 - **Attributes:** `href`, `title`, `target`, `rel`, `src`, `alt`, `width`, `height`, `colspan`,
-  `rowspan`, `span`, `start`, `data-colwidth`, `data-e2-spacing`, `data-e2-align`, `data-e2-color`,
-  `data-e2-highlight`, `data-e2-task-list`, `data-e2-checked`.
+  `rowspan`, `span`, `start`, `data-colwidth`, `data-td-spacing`, `data-td-align`, `data-td-color`,
+  `data-td-highlight`, `data-td-task-list`, `data-td-checked`.
 - ARIA and generic `data-*` attributes are stripped. Add them again in your own render layer if your
   design system needs them.
 
@@ -178,7 +178,7 @@ Image data URLs are limited to `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` and `
 
 ## Forms
 
-`<edit2-editor>` is form-associated. It submits its HTML under `name`, restores the initial value on
+`<tadditor-editor>` is form-associated. It submits its HTML under `name`, restores the initial value on
 form reset, and becomes read-only when the field or form is disabled. With `required`, an empty value
 reports `valueMissing` through `ElementInternals` so native constraint validation blocks submission.
 
@@ -186,28 +186,28 @@ reports `valueMissing` through `ElementInternals` so native constraint validatio
 
 Callbacks passed to `createEditor()` and custom events use the same payloads.
 
-| Event / callback                   | Where                   | `detail` / argument                                     |
-| ---------------------------------- | ----------------------- | ------------------------------------------------------- |
-| `onReady(editor)`                  | `createEditor()` option | The `Edit2Editor` instance                              |
-| `edit2:ready`                      | `<edit2-editor>`        | `{ editor }`                                            |
-| `onChange({ html, json })`         | `createEditor()` option | Serialized HTML and the ProseMirror JSON document       |
-| `edit2:change`                     | `<edit2-editor>`        | `{ html, json }`                                        |
-| `onSelection({ from, to, empty })` | `createEditor()` option | Current selection offsets                               |
-| `edit2:selection`                  | `<edit2-editor>`        | `{ from, to, empty }`                                   |
-| `onFocus()` / `onBlur()`           | `createEditor()` option | Called when the editable surface gains or loses focus   |
-| `edit2:focus` / `edit2:blur`       | `<edit2-editor>`        | No detail                                               |
-| `onError(error)`                   | `createEditor()` option | `Edit2Error` with a `code` and a human-readable message |
-| `edit2:file-browse`                | `editor.root`, bubbles  | `{ kind, accept, multiple }`                            |
-| `edit2:upload-start`               | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
-| `edit2:upload-progress`            | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`            |
-| `edit2:upload-cancel`              | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
-| `edit2:upload-success`             | `editor.root`, bubbles  | `{ file, uploadId }`                                    |
-| `edit2:upload-error`               | `editor.root`, bubbles  | `{ file, uploadId, error }`                             |
+| Event / callback                   | Where                   | `detail` / argument                                        |
+| ---------------------------------- | ----------------------- | ---------------------------------------------------------- |
+| `onReady(editor)`                  | `createEditor()` option | The `TadditorEditor` instance                              |
+| `tadditor:ready`                   | `<tadditor-editor>`     | `{ editor }`                                               |
+| `onChange({ html, json })`         | `createEditor()` option | Serialized HTML and the ProseMirror JSON document          |
+| `tadditor:change`                  | `<tadditor-editor>`     | `{ html, json }`                                           |
+| `onSelection({ from, to, empty })` | `createEditor()` option | Current selection offsets                                  |
+| `tadditor:selection`               | `<tadditor-editor>`     | `{ from, to, empty }`                                      |
+| `onFocus()` / `onBlur()`           | `createEditor()` option | Called when the editable surface gains or loses focus      |
+| `tadditor:focus` / `tadditor:blur` | `<tadditor-editor>`     | No detail                                                  |
+| `onError(error)`                   | `createEditor()` option | `TadditorError` with a `code` and a human-readable message |
+| `tadditor:file-browse`             | `editor.root`, bubbles  | `{ kind, accept, multiple }`                               |
+| `tadditor:upload-start`            | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tadditor:upload-progress`         | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`               |
+| `tadditor:upload-cancel`           | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tadditor:upload-success`          | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tadditor:upload-error`            | `editor.root`, bubbles  | `{ file, uploadId, error }`                                |
 
-- DOM events use the `edit2:` prefix, bubble and are `composed: true`, so they cross shadow roots.
+- DOM events use the `tadditor:` prefix, bubble and are `composed: true`, so they cross shadow roots.
 - `uploadId` is stable for one file from start to success or error. Use it to correlate concurrent
   uploads; it never appears in serialized HTML.
-- Upload events are emitted on `editor.root`, which is inside `@edit2/dom`'s editor markup. The
+- Upload events are emitted on `editor.root`, which is inside `@tadditor/dom`'s editor markup. The
   custom element re-emits them by bubbling.
 - Events are additive: new events may be added in a minor release.
 
@@ -217,6 +217,6 @@ Callbacks passed to `createEditor()` and custom events use the same payloads.
   change** and needs a major release once 1.0 is out.
 - Adding new allowed HTML, new optional attributes or new events is **additive** and ships in a minor
   release.
-- `data-e2-*` is reserved for Edit2. Do not use it for host application data.
+- `data-td-*` is reserved for Tadditor. Do not use it for host application data.
 - The JSON document shape mirrors the ProseMirror schema. Schema changes that alter JSON are called
   out in the changelog and the relevant ADR.

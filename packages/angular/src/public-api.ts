@@ -1,6 +1,6 @@
+export { provideTadditor } from './provide-tadditor';
 export {
-  EDIT2_GLOBAL_CONFIG,
-  Edit2AngularEditor,
-  type Edit2AngularGlobalConfig,
-} from './edit2-angular-editor.component';
-export { provideEdit2 } from './provide-edit2';
+  TADDITOR_GLOBAL_CONFIG,
+  TadditorAngularEditor,
+  type TadditorAngularGlobalConfig,
+} from './tadditor-angular-editor.component';

@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/vue",
+  "name": "@tadditor/vue",
   "version": "0.0.0",
-  "description": "Vue 3 wrapper for the Edit2 custom element.",
+  "description": "Vue 3 wrapper for the Tadditor custom element.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -33,8 +33,8 @@
     "vue": ">=3.4"
   },
   "dependencies": {
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*"
+    "@tadditor/dom": "workspace:*",
+    "@tadditor/file-manager": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

@@ -3,7 +3,7 @@ export interface ChangePayload {
   json: Record<string, unknown>;
 }
 
-export interface Edit2Error extends Error {
+export interface TadditorError extends Error {
   code?: string;
   cause?: unknown;
 }

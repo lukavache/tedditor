@@ -115,7 +115,7 @@ function isNamespacedAttribute(name: string): boolean {
   );
 }
 
-/** Reports attributes that are not part of the HTML schema Edit2 targets. */
+/** Reports attributes that are not part of the HTML schema Tadditor targets. */
 export function unknownAttribute(tag: string, name: string): boolean {
   if (!LINTED_TAGS.has(tag) || isNamespacedAttribute(name)) return false;
   if (GLOBAL_ATTRIBUTES.has(name)) return false;

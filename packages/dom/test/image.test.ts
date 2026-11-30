@@ -1,12 +1,12 @@
-import type { FileManagerAdapter } from '@edit2/file-manager';
+import type { FileManagerAdapter } from '@tadditor/file-manager';
 import { redoNoScroll, undoNoScroll } from 'prosemirror-history';
 import { NodeSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type Edit2Editor } from '../src';
+import { createEditor, type TadditorEditor } from '../src';
 
 let container: HTMLElement;
 
-function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Edit2Editor {
+function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TadditorEditor {
   return createEditor({
     target: container,
     content: '<p>Hello</p>',
@@ -19,7 +19,7 @@ function createPngFile(name = 'pixel.png'): File {
   return new File([png], name, { type: 'image/png' });
 }
 
-function selectImage(editor: Edit2Editor): number {
+function selectImage(editor: TadditorEditor): number {
   let pos: number | null = null;
 
   editor.state.doc.descendants((node, nodePos) => {
@@ -174,7 +174,11 @@ describe('image uploads', () => {
     const editor = mount({ fileManager });
     const events: string[] = [];
     const uploadIds: string[] = [];
-    for (const name of ['edit2:upload-start', 'edit2:upload-progress', 'edit2:upload-success']) {
+    for (const name of [
+      'tadditor:upload-start',
+      'tadditor:upload-progress',
+      'tadditor:upload-success',
+    ]) {
       editor.root.addEventListener(name, (event) => {
         events.push(name);
         uploadIds.push((event as CustomEvent<{ uploadId: string }>).detail.uploadId);
@@ -188,7 +192,11 @@ describe('image uploads', () => {
     expect(editor.getHTML()).toContain(
       '<img src="https://cdn.example.test/final.png" alt="A pixel" width="640" height="480" loading="lazy">',
     );
-    expect(events).toEqual(['edit2:upload-start', 'edit2:upload-progress', 'edit2:upload-success']);
+    expect(events).toEqual([
+      'tadditor:upload-start',
+      'tadditor:upload-progress',
+      'tadditor:upload-success',
+    ]);
     expect(new Set(uploadIds).size).toBe(1);
     expect(uploadIds[0]).toBeTruthy();
 
@@ -240,7 +248,7 @@ describe('image controls', () => {
     const editor = mount({ content: IMAGE });
     selectImage(editor);
 
-    const toolbar = container.querySelector<HTMLElement>('.e2-image-toolbar');
+    const toolbar = container.querySelector<HTMLElement>('.td-image-toolbar');
     if (!toolbar) throw new Error('Image toolbar is missing.');
 
     expect(toolbar.hidden).toBe(false);
@@ -249,7 +257,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-align="center"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    expect(editor.getHTML()).toContain('data-e2-align="center"');
+    expect(editor.getHTML()).toContain('data-td-align="center"');
     expect(toolbar.querySelector('[data-image-align="center"]')?.getAttribute('aria-pressed')).toBe(
       'true',
     );
@@ -265,7 +273,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const dialog = container.querySelector<HTMLElement>('.td-image-dialog');
     if (!dialog) throw new Error('Image dialog is missing.');
 
     const alt = dialog.querySelector<HTMLInputElement>('input[name="alt"]');
@@ -277,7 +285,7 @@ describe('image controls', () => {
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     expect(editor.getHTML()).toContain('alt="A relaxed cat"');
-    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+    expect(container.querySelector('.td-image-dialog')).toBeNull();
 
     editor.destroy();
   });
@@ -293,7 +301,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const dialog = container.querySelector<HTMLElement>('.td-image-dialog');
     const alt = dialog?.querySelector<HTMLInputElement>('input[name="alt"]');
     if (!dialog || !alt) throw new Error('Image dialog is missing.');
 
@@ -318,7 +326,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const dialog = container.querySelector<HTMLElement>('.td-image-dialog');
     if (!dialog) throw new Error('Image dialog is missing.');
 
     const src = dialog.querySelector<HTMLInputElement>('input[name="src"]');
@@ -339,9 +347,9 @@ describe('image controls', () => {
     const html = editor.getHTML();
     expect(html).toContain('src="https://cdn.example.test/new-cat.png"');
     expect(html).toContain('width="320"');
-    expect(html).toContain('data-e2-align="right"');
-    expect(html).toContain('data-e2-float="left"');
-    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+    expect(html).toContain('data-td-align="right"');
+    expect(html).toContain('data-td-float="left"');
+    expect(container.querySelector('.td-image-dialog')).toBeNull();
 
     editor.destroy();
   });
@@ -354,7 +362,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const dialog = container.querySelector<HTMLElement>('.td-image-dialog');
     if (!dialog) throw new Error('Image dialog is missing.');
 
     const src = dialog.querySelector<HTMLInputElement>('input[name="src"]');
@@ -366,7 +374,7 @@ describe('image controls', () => {
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
     expect(editor.getHTML()).toContain('src="https://cdn.example.test/cat.png"');
-    expect(dialog.querySelector('.e2-link-dialog__error')?.textContent).toMatch(/valid/i);
+    expect(dialog.querySelector('.td-link-dialog__error')?.textContent).toMatch(/valid/i);
 
     editor.destroy();
   });
@@ -379,7 +387,7 @@ describe('image controls', () => {
       .querySelector<HTMLButtonElement>('[data-image-action="alt"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    const dialog = container.querySelector<HTMLElement>('.e2-image-dialog');
+    const dialog = container.querySelector<HTMLElement>('.td-image-dialog');
     if (!dialog) throw new Error('Image dialog is missing.');
 
     const captionToggle = dialog.querySelector<HTMLInputElement>('input[name="captionEnabled"]');
@@ -401,7 +409,7 @@ describe('image controls', () => {
     const html = editor.getHTML();
     expect(html).toContain('<figure>');
     expect(html).toContain('<figcaption>A relaxed cat</figcaption>');
-    expect(html).not.toContain('data-e2-float');
+    expect(html).not.toContain('data-td-float');
 
     editor.destroy();
   });
@@ -415,11 +423,11 @@ describe('image controls', () => {
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     container
-      .querySelector<HTMLButtonElement>('.e2-image-dialog [data-action="remove"]')
+      .querySelector<HTMLButtonElement>('.td-image-dialog [data-action="remove"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(editor.getHTML()).not.toContain('<img');
-    expect(container.querySelector('.e2-image-dialog')).toBeNull();
+    expect(container.querySelector('.td-image-dialog')).toBeNull();
 
     editor.destroy();
   });
@@ -433,7 +441,7 @@ describe('image controls', () => {
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(editor.getHTML()).not.toContain('<img');
-    expect(container.querySelector<HTMLElement>('.e2-image-toolbar')?.hidden).toBe(true);
+    expect(container.querySelector<HTMLElement>('.td-image-toolbar')?.hidden).toBe(true);
 
     editor.destroy();
   });
@@ -442,7 +450,7 @@ describe('image controls', () => {
     const editor = mount({ content: IMAGE });
     selectImage(editor);
 
-    const toolbar = container.querySelector<HTMLElement>('.e2-image-toolbar');
+    const toolbar = container.querySelector<HTMLElement>('.td-image-toolbar');
     if (!toolbar) throw new Error('Image toolbar is missing.');
 
     const left = toolbar.querySelector<HTMLButtonElement>('[data-image-float="left"]');
@@ -451,12 +459,12 @@ describe('image controls', () => {
 
     left.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    expect(editor.getHTML()).toContain('data-e2-float="left"');
+    expect(editor.getHTML()).toContain('data-td-float="left"');
     expect(left.getAttribute('aria-pressed')).toBe('true');
 
     left.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    expect(editor.getHTML()).not.toContain('data-e2-float');
+    expect(editor.getHTML()).not.toContain('data-td-float');
 
     editor.destroy();
   });
@@ -466,9 +474,9 @@ describe('image controls', () => {
     selectImage(editor);
 
     expect(editor.setImageFloat('right')).toBe(true);
-    expect(editor.getHTML()).toContain('data-e2-float="right"');
+    expect(editor.getHTML()).toContain('data-td-float="right"');
     expect(editor.setImageFloat(null)).toBe(true);
-    expect(editor.getHTML()).not.toContain('data-e2-float');
+    expect(editor.getHTML()).not.toContain('data-td-float');
 
     editor.destroy();
   });
@@ -496,7 +504,7 @@ describe('image controls', () => {
     });
     selectImage(editor);
 
-    const dom = container.querySelector<HTMLElement>('.e2-prosemirror');
+    const dom = container.querySelector<HTMLElement>('.td-prosemirror');
     if (!dom) throw new Error('Editor DOM is missing.');
 
     const right = new KeyboardEvent('keydown', {
@@ -551,7 +559,7 @@ describe('image controls', () => {
 
     expect(editor.getHTML()).toContain('<figure>');
     expect(editor.getHTML()).toContain('<figcaption></figcaption>');
-    expect(container.querySelector<HTMLElement>('.e2-image-toolbar')?.hidden).toBe(true);
+    expect(container.querySelector<HTMLElement>('.td-image-toolbar')?.hidden).toBe(true);
 
     selectImage(editor);
     const reselected = container.querySelector<HTMLButtonElement>('[data-image-action="caption"]');
@@ -584,7 +592,7 @@ describe('image controls', () => {
     const editor = mount({ content: IMAGE, imageToolbar: false });
     selectImage(editor);
 
-    expect(container.querySelector('.e2-image-toolbar')).toBeNull();
+    expect(container.querySelector('.td-image-toolbar')).toBeNull();
 
     editor.destroy();
   });
@@ -594,7 +602,7 @@ describe('image controls', () => {
     selectImage(editor);
 
     expect(editor.setImageAlignment('right')).toBe(true);
-    expect(editor.getHTML()).toContain('data-e2-align="right"');
+    expect(editor.getHTML()).toContain('data-td-align="right"');
     expect(editor.setImageAlt('Cat on a mat')).toBe(true);
     expect(editor.getHTML()).toContain('alt="Cat on a mat"');
     expect(editor.removeImage()).toBe(true);
@@ -606,7 +614,7 @@ describe('image controls', () => {
   it('replaces an image while preserving size and alignment', async () => {
     const editor = mount({
       content:
-        '<p><img src="https://cdn.example.test/cat.png" alt="Old cat" width="120" data-e2-align="center"></p>',
+        '<p><img src="https://cdn.example.test/cat.png" alt="Old cat" width="120" data-td-align="center"></p>',
     });
     const pos = selectImage(editor);
 
@@ -616,7 +624,7 @@ describe('image controls', () => {
     expect(replaced).toBe(true);
     expect(html).toMatch(/src="data:image\/png;base64,/);
     expect(html).toContain('width="120"');
-    expect(html).toContain('data-e2-align="center"');
+    expect(html).toContain('data-td-align="center"');
     expect(html).toContain('alt="Old cat"');
 
     editor.destroy();
@@ -657,21 +665,21 @@ describe('media browser', () => {
       fileManager: { list: vi.fn(async () => [ITEM]) },
     });
     const onBrowse = vi.fn();
-    editor.root.addEventListener('edit2:file-browse', onBrowse);
+    editor.root.addEventListener('tadditor:file-browse', onBrowse);
 
     const promise = editor.pickImage();
 
-    await vi.waitFor(() => expect(container.querySelectorAll('.e2-browse__card')).toHaveLength(1));
+    await vi.waitFor(() => expect(container.querySelectorAll('.td-browse__card')).toHaveLength(1));
     expect(onBrowse).toHaveBeenCalledOnce();
 
-    container.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    container.querySelector<HTMLButtonElement>('.td-browse__card')?.click();
     container
-      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      .querySelector<HTMLButtonElement>('.td-browse [data-action="confirm"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await promise;
 
     expect(editor.getHTML()).toContain('src="https://cdn.example.test/cat.png"');
-    expect(container.querySelector('.e2-browse')).toBeNull();
+    expect(container.querySelector('.td-browse')).toBeNull();
 
     editor.destroy();
   });
@@ -679,17 +687,17 @@ describe('media browser', () => {
   it('replaces an image with a browsed item and keeps its layout', async () => {
     const editor = mount({
       content:
-        '<p><img src="https://cdn.example.test/old.png" alt="Old" width="120" data-e2-align="right"></p>',
+        '<p><img src="https://cdn.example.test/old.png" alt="Old" width="120" data-td-align="right"></p>',
       fileManager: { list: vi.fn(async () => [ITEM]) },
     });
     selectImage(editor);
 
     const promise = editor.replaceImage();
-    await vi.waitFor(() => expect(container.querySelectorAll('.e2-browse__card')).toHaveLength(1));
+    await vi.waitFor(() => expect(container.querySelectorAll('.td-browse__card')).toHaveLength(1));
 
-    container.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    container.querySelector<HTMLButtonElement>('.td-browse__card')?.click();
     container
-      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      .querySelector<HTMLButtonElement>('.td-browse [data-action="confirm"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     await expect(promise).resolves.toBe(true);
@@ -698,7 +706,7 @@ describe('media browser', () => {
     expect(html).toContain('src="https://cdn.example.test/cat.png"');
     expect(html).toContain('alt="Old"');
     expect(html).toContain('width="120"');
-    expect(html).toContain('data-e2-align="right"');
+    expect(html).toContain('data-td-align="right"');
 
     editor.destroy();
   });
@@ -732,7 +740,7 @@ describe('upload lifecycle', () => {
     );
     const editor = mount({ fileManager: { upload } });
     const cancelled = vi.fn();
-    editor.root.addEventListener('edit2:upload-cancel', cancelled);
+    editor.root.addEventListener('tadditor:upload-cancel', cancelled);
 
     const promise = editor.insertImageFile(createPngFile());
     await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
@@ -764,7 +772,7 @@ describe('upload lifecycle', () => {
     });
     const editor = mount({ fileManager: { upload } });
     const uploadIds: string[] = [];
-    editor.root.addEventListener('edit2:upload-error', (event) => {
+    editor.root.addEventListener('tadditor:upload-error', (event) => {
       uploadIds.push((event as CustomEvent<{ uploadId: string }>).detail.uploadId);
     });
 
@@ -797,23 +805,23 @@ describe('upload lifecycle', () => {
     const promise = editor.insertImageFile(createPngFile());
     await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
 
-    const overlay = container.querySelector<HTMLElement>('.e2-image__overlay');
+    const overlay = container.querySelector<HTMLElement>('.td-image__overlay');
     if (!overlay) throw new Error('Upload overlay is missing.');
     expect(overlay.hidden).toBe(false);
-    expect(container.querySelector('.e2-image__status')?.textContent).toBe('Uploading…');
+    expect(container.querySelector('.td-image__status')?.textContent).toBe('Uploading…');
 
     const [{ uploadId }] = editor.getActiveUploads();
     editor.root.dispatchEvent(
-      new CustomEvent('edit2:upload-progress', {
+      new CustomEvent('tadditor:upload-progress', {
         detail: { uploadId, loaded: 40, total: 100, percent: 40 },
       }),
     );
 
-    expect(container.querySelector('.e2-image__status')?.textContent).toBe('Uploading 40%');
-    expect(container.querySelector<HTMLElement>('.e2-image__progress')?.hidden).toBe(false);
+    expect(container.querySelector('.td-image__status')?.textContent).toBe('Uploading 40%');
+    expect(container.querySelector<HTMLElement>('.td-image__progress')?.hidden).toBe(false);
 
     container
-      .querySelector<HTMLButtonElement>('.e2-image__cancel')
+      .querySelector<HTMLButtonElement>('.td-image__cancel')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     await expect(promise).resolves.toBe(false);
@@ -837,10 +845,10 @@ describe('upload lifecycle', () => {
 
     await expect(editor.insertImageFile(createPngFile())).resolves.toBe(true);
 
-    const overlay = container.querySelector<HTMLElement>('.e2-image__overlay');
+    const overlay = container.querySelector<HTMLElement>('.td-image__overlay');
     expect(overlay?.hidden).toBe(true);
     expect(
-      container.querySelector<HTMLElement>('.e2-image')?.classList.contains('e2-image--uploading'),
+      container.querySelector<HTMLElement>('.td-image')?.classList.contains('td-image--uploading'),
     ).toBe(false);
 
     editor.destroy();

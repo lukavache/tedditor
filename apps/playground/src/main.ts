@@ -4,8 +4,8 @@ import {
   type FileManagerAdapter,
   readFileAsDataUrl,
   type SpacingValue,
-} from 'edit2';
-import 'edit2/style.css';
+} from 'tadditor';
+import 'tadditor/style.css';
 import './demo.css';
 
 const output = document.querySelector<HTMLElement>('#output');
@@ -40,15 +40,15 @@ const mockFileManager: FileManagerAdapter = {
 const editor = createEditor({
   target: '#editor',
   content: `
-    <h1>Edit2</h1>
+    <h1>Tadditor</h1>
     <p>An open-source, framework-agnostic editor for <strong>CMS and admin panels</strong>.</p>
     <p>Try <em>formatting</em>, <a href="https://example.com">links</a>, headings, lists, quotes, images and undo/redo, then inspect the HTML output below.</p>
-    <p data-e2-align="center"><span data-e2-color="blue">Centered, colored text</span> with <span data-e2-highlight="yellow">a highlight</span> and H<sub>2</sub>O / E = mc<sup>2</sup>.</p>
-    <h2 data-e2-spacing="lg">Task list and tables</h2>
-    <ul data-e2-task-list="true">
-      <li data-e2-checked="true"><p>Link dialog</p></li>
-      <li data-e2-checked="false"><p>Task lists</p></li>
-      <li data-e2-checked="false"><p>Alignment, color and highlight</p></li>
+    <p data-td-align="center"><span data-td-color="blue">Centered, colored text</span> with <span data-td-highlight="yellow">a highlight</span> and H<sub>2</sub>O / E = mc<sup>2</sup>.</p>
+    <h2 data-td-spacing="lg">Task list and tables</h2>
+    <ul data-td-task-list="true">
+      <li data-td-checked="true"><p>Link dialog</p></li>
+      <li data-td-checked="false"><p>Task lists</p></li>
+      <li data-td-checked="false"><p>Alignment, color and highlight</p></li>
     </ul>
     <table>
       <tbody>
@@ -70,11 +70,11 @@ const editor = createEditor({
         </tr>
       </tbody>
     </table>
-    <p data-e2-spacing="sm">Use the image button or drop an image into the editor. Hover an image to drag a corner and resize it, or drag the image itself to move it.</p>
+    <p data-td-spacing="sm">Use the image button or drop an image into the editor. Hover an image to drag a corner and resize it, or drag the image itself to move it.</p>
   `,
   toolbar: 'full',
   placeholder: 'Start writing…',
-  ariaLabel: 'Edit2 playground editor',
+  ariaLabel: 'Tadditor playground editor',
   autofocus: true,
   sourcePreview: true,
   fileManager: mockFileManager,
@@ -90,22 +90,22 @@ function setUploadStatus(text: string) {
   if (uploadStatus) uploadStatus.textContent = text;
 }
 
-editor.root.addEventListener('edit2:upload-start', (event) => {
+editor.root.addEventListener('tadditor:upload-start', (event) => {
   const { file } = (event as CustomEvent<{ file: File }>).detail;
   setUploadStatus(`Uploading ${file.name}…`);
 });
 
-editor.root.addEventListener('edit2:upload-progress', (event) => {
+editor.root.addEventListener('tadditor:upload-progress', (event) => {
   const { file, percent } = (event as CustomEvent<{ file: File; percent: number | null }>).detail;
   setUploadStatus(`Uploading ${file.name} — ${percent ?? '…'}%`);
 });
 
-editor.root.addEventListener('edit2:upload-success', (event) => {
+editor.root.addEventListener('tadditor:upload-success', (event) => {
   const { file } = (event as CustomEvent<{ file: File }>).detail;
   setUploadStatus(`Uploaded ${file.name}`);
 });
 
-editor.root.addEventListener('edit2:upload-error', (event) => {
+editor.root.addEventListener('tadditor:upload-error', (event) => {
   const { error } = (event as CustomEvent<{ error: unknown }>).detail;
   setUploadStatus(`Upload failed: ${error instanceof Error ? error.message : 'unknown error'}`);
 });

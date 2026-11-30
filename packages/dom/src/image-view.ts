@@ -1,4 +1,4 @@
-import { isImageAlignment, isImageFloat, isImageLoading } from '@edit2/core';
+import { isImageAlignment, isImageFloat, isImageLoading } from '@tadditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 
@@ -60,7 +60,7 @@ export interface ImageNodeViewOptions {
   onDragEnd?: () => void;
   /** Called when the alt-text warning is activated. */
   onRequestAlt?: (pos: number) => void;
-  /** Target that receives the editor's `edit2:upload-*` events. */
+  /** Target that receives the editor's `tadditor:upload-*` events. */
   uploadEvents?: EventTarget;
   /** Called when the upload overlay's cancel action is pressed. */
   onCancelUpload?: (uploadId: string) => void;
@@ -91,20 +91,20 @@ export function createImageNodeView(
   let currentNode = node;
 
   const wrapper = document.createElement('span');
-  wrapper.className = 'e2-image';
+  wrapper.className = 'td-image';
 
   const img = document.createElement('img');
-  img.className = 'e2-image__img';
+  img.className = 'td-image__img';
   wrapper.append(img);
 
   const badge = document.createElement('span');
-  badge.className = 'e2-image__badge';
+  badge.className = 'td-image__badge';
   badge.setAttribute('aria-hidden', 'true');
   wrapper.append(badge);
 
   const altWarning = document.createElement('button');
   altWarning.type = 'button';
-  altWarning.className = 'e2-image__alt-warning';
+  altWarning.className = 'td-image__alt-warning';
   altWarning.textContent = 'Add alt text';
   altWarning.title = 'Add alternative text for accessibility';
   altWarning.setAttribute('aria-label', 'Add alternative text for accessibility');
@@ -121,7 +121,7 @@ export function createImageNodeView(
   const handles = new Map<ImageCorner, HTMLSpanElement>();
   for (const corner of IMAGE_CORNERS) {
     const handle = document.createElement('span');
-    handle.className = `e2-image__handle e2-image__handle--${corner}`;
+    handle.className = `td-image__handle td-image__handle--${corner}`;
     handle.style.cursor = CURSORS[corner];
     handle.setAttribute('aria-hidden', 'true');
     wrapper.append(handle);
@@ -129,24 +129,24 @@ export function createImageNodeView(
   }
 
   const overlay = document.createElement('span');
-  overlay.className = 'e2-image__overlay';
+  overlay.className = 'td-image__overlay';
   overlay.hidden = true;
   overlay.setAttribute('aria-live', 'polite');
 
   const uploadStatus = document.createElement('span');
-  uploadStatus.className = 'e2-image__status';
+  uploadStatus.className = 'td-image__status';
 
   const progress = document.createElement('span');
-  progress.className = 'e2-image__progress';
+  progress.className = 'td-image__progress';
   progress.hidden = true;
 
   const progressFill = document.createElement('span');
-  progressFill.className = 'e2-image__progress-fill';
+  progressFill.className = 'td-image__progress-fill';
   progress.append(progressFill);
 
   const cancel = document.createElement('button');
   cancel.type = 'button';
-  cancel.className = 'e2-image__cancel';
+  cancel.className = 'td-image__cancel';
   cancel.textContent = 'Cancel';
   cancel.title = 'Cancel upload';
   cancel.addEventListener('mousedown', (event) => event.preventDefault());
@@ -162,7 +162,7 @@ export function createImageNodeView(
   wrapper.append(overlay);
 
   const errorBadge = document.createElement('span');
-  errorBadge.className = 'e2-image__error';
+  errorBadge.className = 'td-image__error';
   errorBadge.textContent = 'Image failed to load';
   errorBadge.hidden = true;
   wrapper.append(errorBadge);
@@ -183,7 +183,7 @@ export function createImageNodeView(
     }
 
     const uploading = uploadId != null;
-    wrapper.classList.toggle('e2-image--uploading', uploading);
+    wrapper.classList.toggle('td-image--uploading', uploading);
     overlay.hidden = !uploading;
     if (!uploading) {
       progress.hidden = true;
@@ -207,7 +207,7 @@ export function createImageNodeView(
   let finishResize: ((commit: boolean) => void) | null = null;
 
   function updateBadge(): void {
-    if (wrapper.dataset.e2ImageError === 'true') {
+    if (wrapper.dataset.tdImageError === 'true') {
       badge.textContent = '';
       return;
     }
@@ -219,13 +219,13 @@ export function createImageNodeView(
   }
 
   function clearImageError(): void {
-    delete wrapper.dataset.e2ImageError;
+    delete wrapper.dataset.tdImageError;
     errorBadge.hidden = true;
   }
 
   function showImageError(): void {
     if (currentUploadId()) return;
-    wrapper.dataset.e2ImageError = 'true';
+    wrapper.dataset.tdImageError = 'true';
     errorBadge.hidden = false;
     updateBadge();
   }
@@ -243,12 +243,12 @@ export function createImageNodeView(
     const alignment = isImageAlignment(currentNode.attrs.alignment)
       ? currentNode.attrs.alignment
       : null;
-    if (alignment) wrapper.dataset.e2Align = alignment;
-    else delete wrapper.dataset.e2Align;
+    if (alignment) wrapper.dataset.tdAlign = alignment;
+    else delete wrapper.dataset.tdAlign;
 
     const float = isImageFloat(currentNode.attrs.float) ? currentNode.attrs.float : null;
-    if (float) wrapper.dataset.e2Float = float;
-    else delete wrapper.dataset.e2Float;
+    if (float) wrapper.dataset.tdFloat = float;
+    else delete wrapper.dataset.tdFloat;
 
     const title = currentNode.attrs.title == null ? '' : String(currentNode.attrs.title);
     if (title) img.title = title;
@@ -309,9 +309,9 @@ export function createImageNodeView(
       // Pointer capture is best-effort; window listeners still track the drag.
     }
 
-    wrapper.classList.add('e2-image--resizing');
-    document.documentElement.classList.add('e2-image-resizing');
-    document.documentElement.style.setProperty('--e2-image-resize-cursor', CURSORS[corner]);
+    wrapper.classList.add('td-image--resizing');
+    document.documentElement.classList.add('td-image-resizing');
+    document.documentElement.style.setProperty('--td-image-resize-cursor', CURSORS[corner]);
 
     const move = (moveEvent: PointerEvent): void => {
       if (
@@ -342,9 +342,9 @@ export function createImageNodeView(
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
-      wrapper.classList.remove('e2-image--resizing');
-      document.documentElement.classList.remove('e2-image-resizing');
-      document.documentElement.style.removeProperty('--e2-image-resize-cursor');
+      wrapper.classList.remove('td-image--resizing');
+      document.documentElement.classList.remove('td-image-resizing');
+      document.documentElement.style.removeProperty('--td-image-resize-cursor');
 
       try {
         handle.releasePointerCapture(pointerId);
@@ -416,7 +416,7 @@ export function createImageNodeView(
   }
 
   const handleDragStart = (event: DragEvent): void => {
-    if (wrapper.classList.contains('e2-image--resizing') || currentUploadId()) {
+    if (wrapper.classList.contains('td-image--resizing') || currentUploadId()) {
       event.preventDefault();
       return;
     }
@@ -424,12 +424,12 @@ export function createImageNodeView(
     const pos = getPos();
     if (typeof pos !== 'number') return;
 
-    wrapper.classList.add('e2-image--dragging');
+    wrapper.classList.add('td-image--dragging');
     options.onDragStart?.(pos);
   };
 
   const handleDragEnd = (): void => {
-    wrapper.classList.remove('e2-image--dragging');
+    wrapper.classList.remove('td-image--dragging');
     options.onDragEnd?.();
   };
 
@@ -446,18 +446,18 @@ export function createImageNodeView(
     const detail = (event as CustomEvent<{ uploadId?: string; percent?: number | null }>).detail;
     if (!detail?.uploadId || detail.uploadId !== currentUploadId()) return;
 
-    if (event.type === 'edit2:upload-progress') {
+    if (event.type === 'tadditor:upload-progress') {
       uploadPercent = typeof detail.percent === 'number' ? detail.percent : null;
       renderUpload();
     }
   };
 
   const UPLOAD_EVENTS = [
-    'edit2:upload-start',
-    'edit2:upload-progress',
-    'edit2:upload-success',
-    'edit2:upload-error',
-    'edit2:upload-cancel',
+    'tadditor:upload-start',
+    'tadditor:upload-progress',
+    'tadditor:upload-success',
+    'tadditor:upload-error',
+    'tadditor:upload-cancel',
   ] as const;
 
   wrapper.addEventListener('dragstart', handleDragStart);
@@ -491,7 +491,7 @@ export function createImageNodeView(
       const target = event.target;
       return (
         target instanceof HTMLElement &&
-        (target.classList.contains('e2-image__handle') ||
+        (target.classList.contains('td-image__handle') ||
           target === altWarning ||
           altWarning.contains(target) ||
           target === cancel ||

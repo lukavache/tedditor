@@ -1,24 +1,24 @@
 export {
-  type Edit2Config,
-  type Edit2DomPlugin,
-  type Edit2Theme,
-  type NormalizedEdit2Config,
+  type NormalizedTadditorConfig,
   normalizeConfig,
+  type TadditorConfig,
+  type TadditorDomPlugin,
+  type TadditorTheme,
 } from './config';
 export {
   createEditor,
-  Edit2CommandChain,
-  Edit2Editor,
-  type Edit2SelectionInfo,
+  TadditorCommandChain,
+  TadditorEditor,
+  type TadditorSelectionInfo,
 } from './editor';
 export {
-  defineEdit2Element,
-  Edit2EditorElement,
-  type Edit2ElementChangeDetail,
-  type Edit2ElementEventMap,
-  type Edit2ElementEventName,
-  type Edit2ElementReadyDetail,
-  type Edit2ElementSelectionDetail,
+  defineTadditorElement,
+  TadditorEditorElement,
+  type TadditorElementChangeDetail,
+  type TadditorElementEventMap,
+  type TadditorElementEventName,
+  type TadditorElementReadyDetail,
+  type TadditorElementSelectionDetail,
 } from './element';
 export {
   type Toolbar,

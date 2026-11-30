@@ -9,7 +9,7 @@ import { expect, type Page, test } from '@playwright/test';
  * `pnpm test:visual` to compare.
  */
 
-const EDITOR = '.e2-editor';
+const EDITOR = '.td-editor';
 
 /** Waits for fonts and moves focus out of the editor so no caret or focus ring is captured. */
 async function settle(page: Page): Promise<void> {
@@ -19,10 +19,10 @@ async function settle(page: Page): Promise<void> {
 }
 
 async function openSpacingPanel(page: Page) {
-  await page.locator('.e2-prosemirror p').first().click();
-  await page.locator('.e2-toolbar-row button[data-command="spacing"]').click();
+  await page.locator('.td-prosemirror p').first().click();
+  await page.locator('.td-toolbar-row button[data-command="spacing"]').click();
 
-  const panel = page.locator('.e2-spacing-panel');
+  const panel = page.locator('.td-spacing-panel');
   await expect(panel).toBeVisible();
   return panel;
 }
@@ -30,7 +30,7 @@ async function openSpacingPanel(page: Page) {
 test('renders the default document at desktop width', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/');
-  await expect(page.locator('style[data-e2-spacing]')).toHaveCount(1);
+  await expect(page.locator('style[data-td-spacing]')).toHaveCount(1);
 
   await settle(page);
   await expect(page.locator(EDITOR)).toHaveScreenshot('default.png');

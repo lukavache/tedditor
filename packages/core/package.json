@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/core",
+  "name": "@tadditor/core",
   "version": "0.0.0",
-  "description": "Headless editing engine for Edit2.",
+  "description": "Headless editing engine for Tadditor.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",

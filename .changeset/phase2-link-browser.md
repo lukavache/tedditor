@@ -1,7 +1,7 @@
 ---
 
-"@edit2/dom": minor
-"edit2": minor
+"@tadditor/dom": minor
+"tadditor": minor
 ---
 
 Add a Browse action to the link dialog.

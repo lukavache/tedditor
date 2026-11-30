@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Edit2 CDN example</title>
+    <title>Tadditor CDN example</title>
     <!--
       From npm/CDN use:
-      <link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
-      <script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+      <link rel="stylesheet" href="https://unpkg.com/tadditor/dist/style.css" />
+      <script src="https://unpkg.com/tadditor/dist/tadditor.global.js"></script>
 
       The paths below point at the local build so this page works offline after `pnpm build`.
     -->
-    <link rel="stylesheet" href="../../packages/edit2/dist/style.css" />
-    <script src="../../packages/edit2/dist/edit2.global.js"></script>
+    <link rel="stylesheet" href="../../packages/tadditor/dist/style.css" />
+    <script src="../../packages/tadditor/dist/tadditor.global.js"></script>
     <style>
       body {
         max-width: 52rem;
@@ -32,18 +32,18 @@
     </style>
   </head>
   <body>
-    <h1>Edit2 from a script tag</h1>
+    <h1>Tadditor from a script tag</h1>
 
     <form id="article">
-      <edit2-editor
+      <tadditor-editor
         name="body"
         toolbar="full"
         placeholder="Write the article…"
         aria-label="Article body"
       >
         <h2>Hello from the CDN build</h2>
-        <p>The IIFE bundle registers <code>&lt;edit2-editor&gt;</code> as soon as it loads.</p>
-      </edit2-editor>
+        <p>The IIFE bundle registers <code>&lt;tadditor-editor&gt;</code> as soon as it loads.</p>
+      </tadditor-editor>
 
       <button type="submit">Submit</button>
     </form>

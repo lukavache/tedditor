@@ -1,27 +1,27 @@
 import {
   assertPlugin,
   type BreakpointMap,
-  type Edit2Plugin,
   type ImageLoading,
   isImageLoading,
   resolveBreakpoints,
-} from '@edit2/core';
-import type { FileManagerAdapter } from '@edit2/file-manager';
-import type { Edit2Editor } from './editor';
+  type TadditorPlugin,
+} from '@tadditor/core';
+import type { FileManagerAdapter } from '@tadditor/file-manager';
+import type { TadditorEditor } from './editor';
 import { isToolbarItem, type ToolbarItem, toolbarPresets } from './toolbar';
 
-export type Edit2Theme = 'light' | 'dark' | 'auto';
+export type TadditorTheme = 'light' | 'dark' | 'auto';
 
 /** A plugin that can also add items to the editor toolbar. */
-export interface Edit2DomPlugin extends Edit2Plugin {
+export interface TadditorDomPlugin extends TadditorPlugin {
   toolbar?: ToolbarItem[];
 }
 
-export interface Edit2Config {
+export interface TadditorConfig {
   target: Element | string;
   content?: string;
   toolbar?: ToolbarItem[] | keyof typeof toolbarPresets | false;
-  theme?: Edit2Theme;
+  theme?: TadditorTheme;
   readOnly?: boolean;
   placeholder?: string;
   autofocus?: boolean;
@@ -48,19 +48,19 @@ export interface Edit2Config {
   /** Upload/browse adapter for images and attachments. Without one, images are inlined as data URLs. */
   fileManager?: FileManagerAdapter;
   /** Core plugins contributing ProseMirror plugins, commands and toolbar items. */
-  plugins?: Edit2DomPlugin[];
+  plugins?: TadditorDomPlugin[];
   onChange?: (payload: { html: string; json: Record<string, unknown> }) => void;
   onSelection?: (selection: { from: number; to: number; empty: boolean }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
-  onReady?: (editor: Edit2Editor) => void;
+  onReady?: (editor: TadditorEditor) => void;
   onError?: (error: Error & { code?: string; cause?: unknown }) => void;
 }
 
 /** Config after defaults are applied and values are validated. */
-export interface NormalizedEdit2Config
+export interface NormalizedTadditorConfig
   extends Omit<
-    Edit2Config,
+    TadditorConfig,
     | 'theme'
     | 'toolbar'
     | 'plugins'
@@ -75,9 +75,9 @@ export interface NormalizedEdit2Config
     | 'autofocus'
     | 'breakpoints'
   > {
-  theme: Edit2Theme;
+  theme: TadditorTheme;
   toolbar: ToolbarItem[] | null;
-  plugins: Edit2DomPlugin[];
+  plugins: TadditorDomPlugin[];
   readOnly: boolean;
   sourceMode: boolean;
   sourcePreview: boolean;
@@ -90,27 +90,27 @@ export interface NormalizedEdit2Config
   breakpoints: BreakpointMap;
 }
 
-const THEMES: readonly Edit2Theme[] = ['light', 'dark', 'auto'];
+const THEMES: readonly TadditorTheme[] = ['light', 'dark', 'auto'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function assertBoolean(name: keyof Edit2Config, value: unknown): void {
+function assertBoolean(name: keyof TadditorConfig, value: unknown): void {
   if (value !== undefined && typeof value !== 'boolean') {
-    throw new TypeError(`Edit2: "${name}" must be a boolean.`);
+    throw new TypeError(`Tadditor: "${name}" must be a boolean.`);
   }
 }
 
-function assertString(name: keyof Edit2Config, value: unknown): void {
+function assertString(name: keyof TadditorConfig, value: unknown): void {
   if (value !== undefined && typeof value !== 'string') {
-    throw new TypeError(`Edit2: "${name}" must be a string.`);
+    throw new TypeError(`Tadditor: "${name}" must be a string.`);
   }
 }
 
-function assertCallback(name: keyof Edit2Config, value: unknown): void {
+function assertCallback(name: keyof TadditorConfig, value: unknown): void {
   if (value !== undefined && typeof value !== 'function') {
-    throw new TypeError(`Edit2: "${name}" must be a function.`);
+    throw new TypeError(`Tadditor: "${name}" must be a function.`);
   }
 }
 
@@ -121,15 +121,15 @@ function assertToolbarItems(
   for (const item of items) {
     if (!isToolbarItem(item)) {
       throw new TypeError(
-        `Edit2: ${source} contains an unsupported toolbar item "${String(item)}".`,
+        `Tadditor: ${source} contains an unsupported toolbar item "${String(item)}".`,
       );
     }
   }
 }
 
 function resolveToolbar(
-  toolbar: Edit2Config['toolbar'],
-  plugins: readonly Edit2DomPlugin[],
+  toolbar: TadditorConfig['toolbar'],
+  plugins: readonly TadditorDomPlugin[],
 ): ToolbarItem[] | null {
   if (toolbar === false) return null;
 
@@ -141,7 +141,7 @@ function resolveToolbar(
     const preset = toolbarPresets[toolbar];
     if (!preset) {
       throw new TypeError(
-        `Edit2: unknown toolbar preset "${toolbar}". Use "full", "minimal", "none" or an array.`,
+        `Tadditor: unknown toolbar preset "${toolbar}". Use "full", "minimal", "none" or an array.`,
       );
     }
     items = [...preset];
@@ -149,7 +149,7 @@ function resolveToolbar(
     assertToolbarItems(toolbar, 'the toolbar array');
     items = [...toolbar];
   } else {
-    throw new TypeError('Edit2: "toolbar" must be a preset name, an array or false.');
+    throw new TypeError('Tadditor: "toolbar" must be a preset name, an array or false.');
   }
 
   const pluginItems = plugins.flatMap((plugin) => plugin.toolbar ?? []);
@@ -161,10 +161,10 @@ function resolveToolbar(
   return items;
 }
 
-function resolvePlugins(plugins: Edit2Config['plugins']): Edit2DomPlugin[] {
+function resolvePlugins(plugins: TadditorConfig['plugins']): TadditorDomPlugin[] {
   if (plugins === undefined) return [];
   if (!Array.isArray(plugins)) {
-    throw new TypeError('Edit2: "plugins" must be an array.');
+    throw new TypeError('Tadditor: "plugins" must be an array.');
   }
 
   const names = new Set<string>();
@@ -174,13 +174,13 @@ function resolvePlugins(plugins: Edit2Config['plugins']): Edit2DomPlugin[] {
 
     if (plugin.toolbar !== undefined) {
       if (!Array.isArray(plugin.toolbar)) {
-        throw new TypeError(`Edit2: plugin "${plugin.name}" toolbar must be an array.`);
+        throw new TypeError(`Tadditor: plugin "${plugin.name}" toolbar must be an array.`);
       }
       assertToolbarItems(plugin.toolbar, `plugin "${plugin.name}"`);
     }
 
     if (names.has(plugin.name)) {
-      throw new TypeError(`Edit2: plugin "${plugin.name}" was registered more than once.`);
+      throw new TypeError(`Tadditor: plugin "${plugin.name}" was registered more than once.`);
     }
     names.add(plugin.name);
   }
@@ -192,20 +192,20 @@ function resolvePlugins(plugins: Edit2Config['plugins']): Edit2DomPlugin[] {
  * Applies defaults and validates the public config. Validation happens before any DOM is touched so
  * typos fail fast with an actionable message.
  */
-export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
+export function normalizeConfig(config: TadditorConfig): NormalizedTadditorConfig {
   if (!isRecord(config)) {
-    throw new TypeError('Edit2: createEditor() expects a config object.');
+    throw new TypeError('Tadditor: createEditor() expects a config object.');
   }
 
   if (config.target === undefined || config.target === null || config.target === '') {
-    throw new TypeError('Edit2: "target" is required (an element or a CSS selector).');
+    throw new TypeError('Tadditor: "target" is required (an element or a CSS selector).');
   }
 
   if (
     typeof config.target !== 'string' &&
     !(typeof Element !== 'undefined' && config.target instanceof Element)
   ) {
-    throw new TypeError('Edit2: "target" must be an Element or a CSS selector.');
+    throw new TypeError('Tadditor: "target" must be an Element or a CSS selector.');
   }
 
   assertString('content', config.content);
@@ -226,7 +226,7 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
   try {
     breakpoints = resolveBreakpoints(config.breakpoints);
   } catch (error) {
-    throw new TypeError(`Edit2: ${(error as Error).message}`);
+    throw new TypeError(`Tadditor: ${(error as Error).message}`);
   }
 
   if (
@@ -234,11 +234,11 @@ export function normalizeConfig(config: Edit2Config): NormalizedEdit2Config {
     config.imageLoading !== false &&
     !isImageLoading(config.imageLoading)
   ) {
-    throw new TypeError('Edit2: "imageLoading" must be "lazy", "eager" or false.');
+    throw new TypeError('Tadditor: "imageLoading" must be "lazy", "eager" or false.');
   }
 
   if (config.theme !== undefined && !THEMES.includes(config.theme)) {
-    throw new TypeError('Edit2: "theme" must be "light", "dark" or "auto".');
+    throw new TypeError('Tadditor: "theme" must be "light", "dark" or "auto".');
   }
 
   for (const callback of [

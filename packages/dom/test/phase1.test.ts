@@ -1,10 +1,10 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type Edit2Config, type Edit2Editor } from '../src';
+import { createEditor, type TadditorConfig, type TadditorEditor } from '../src';
 
 let container: HTMLElement;
 
-function mount(config: Partial<Edit2Config> = {}): Edit2Editor {
+function mount(config: Partial<TadditorConfig> = {}): TadditorEditor {
   return createEditor({
     target: container,
     content: '<p>Hello</p>',
@@ -12,7 +12,7 @@ function mount(config: Partial<Edit2Config> = {}): Edit2Editor {
   });
 }
 
-function selectAll(editor: Edit2Editor): void {
+function selectAll(editor: TadditorEditor): void {
   const { state } = editor.view;
   editor.view.dispatch(
     state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
@@ -20,7 +20,7 @@ function selectAll(editor: Edit2Editor): void {
 }
 
 function submitLinkDialog(href: string, extra: { title?: string; target?: boolean } = {}): void {
-  const dialog = document.querySelector<HTMLElement>('.e2-link-dialog');
+  const dialog = document.querySelector<HTMLElement>('.td-link-dialog');
   if (!dialog) throw new Error('Link dialog is not open.');
 
   const form = dialog.querySelector('form') as HTMLFormElement;
@@ -49,7 +49,7 @@ describe('phase 1 editor API', () => {
 
     expect(editor.setAlignment('center')).toBe(true);
     expect(editor.getAlignment()).toBe('center');
-    expect(editor.getHTML()).toBe('<p data-e2-align="center">Hello</p>');
+    expect(editor.getHTML()).toBe('<p data-td-align="center">Hello</p>');
 
     expect(editor.setAlignment(null)).toBe(true);
     expect(editor.getHTML()).toBe('<p>Hello</p>');
@@ -67,7 +67,7 @@ describe('phase 1 editor API', () => {
     expect(editor.setHighlight('yellow')).toBe(true);
     expect(editor.getHighlight()).toBe('yellow');
     expect(editor.getHTML()).toBe(
-      '<p><span data-e2-color="red"><span data-e2-highlight="yellow">Hello</span></span></p>',
+      '<p><span data-td-color="red"><span data-td-highlight="yellow">Hello</span></span></p>',
     );
 
     editor.destroy();
@@ -78,7 +78,7 @@ describe('phase 1 editor API', () => {
 
     expect(editor.toggleTaskList()).toBe(true);
     expect(editor.getHTML()).toBe(
-      '<ul data-e2-task-list="true"><li data-e2-checked="false"><p>Hello</p></li></ul>',
+      '<ul data-td-task-list="true"><li data-td-checked="false"><p>Hello</p></li></ul>',
     );
 
     const checkbox = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
@@ -86,8 +86,8 @@ describe('phase 1 editor API', () => {
 
     checkbox?.click();
 
-    expect(editor.getHTML()).toContain('<li data-e2-checked="true">');
-    expect(container.querySelector('.e2-task-item')?.getAttribute('data-checked')).toBe('true');
+    expect(editor.getHTML()).toContain('<li data-td-checked="true">');
+    expect(container.querySelector('.td-task-item')?.getAttribute('data-checked')).toBe('true');
 
     editor.destroy();
   });
@@ -104,7 +104,7 @@ describe('phase 1 editor API', () => {
 
   it('updates toolbar alignment and color selects', () => {
     const editor = mount({ toolbar: ['align', 'color'] });
-    const [align, color] = Array.from(container.querySelectorAll<HTMLSelectElement>('.e2-select'));
+    const [align, color] = Array.from(container.querySelectorAll<HTMLSelectElement>('.td-select'));
 
     editor.setAlignment('right');
     expect(align?.value).toBe('right');
@@ -118,7 +118,7 @@ describe('phase 1 editor API', () => {
     expect(color?.value).toBe('#ff5500');
 
     const colorInput = container.querySelector<HTMLInputElement>(
-      '.e2-color-input[data-color-input="color"]',
+      '.td-color-input[data-color-input="color"]',
     );
     expect(colorInput?.value).toBe('#ff5500');
 
@@ -166,11 +166,11 @@ describe('link dialog', () => {
 
     editor.run('link');
 
-    expect(document.querySelector('.e2-link-dialog')).not.toBeNull();
+    expect(document.querySelector('.td-link-dialog')).not.toBeNull();
 
     submitLinkDialog('https://example.com', { title: 'Example', target: true });
 
-    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+    expect(document.querySelector('.td-link-dialog')).toBeNull();
     expect(editor.getHTML()).toBe(
       '<p><a href="https://example.com" title="Example" target="_blank" rel="noopener noreferrer">Hello</a></p>',
     );
@@ -185,7 +185,7 @@ describe('link dialog', () => {
 
     submitLinkDialog('javascript:alert(1)');
 
-    const error = document.querySelector<HTMLElement>('.e2-link-dialog__error');
+    const error = document.querySelector<HTMLElement>('.td-link-dialog__error');
     expect(error?.hidden).toBe(false);
     expect(error?.textContent).toContain('valid');
     expect(editor.getHTML()).toBe('<p>Hello</p>');
@@ -205,7 +205,7 @@ describe('link dialog', () => {
     remove?.click();
 
     expect(editor.getHTML()).toBe('<p>Hello</p>');
-    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+    expect(document.querySelector('.td-link-dialog')).toBeNull();
 
     editor.destroy();
   });
@@ -242,21 +242,21 @@ describe('link dialog', () => {
     expect(browse.hidden).toBe(false);
     browse.click();
 
-    await vi.waitFor(() => expect(document.querySelectorAll('.e2-browse__card')).toHaveLength(1));
-    document.querySelector<HTMLButtonElement>('.e2-browse__card')?.click();
+    await vi.waitFor(() => expect(document.querySelectorAll('.td-browse__card')).toHaveLength(1));
+    document.querySelector<HTMLButtonElement>('.td-browse__card')?.click();
     document
-      .querySelector<HTMLButtonElement>('.e2-browse [data-action="confirm"]')
+      .querySelector<HTMLButtonElement>('.td-browse [data-action="confirm"]')
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     await vi.waitFor(() => {
-      const href = document.querySelector<HTMLInputElement>('.e2-link-dialog input[name="href"]');
+      const href = document.querySelector<HTMLInputElement>('.td-link-dialog input[name="href"]');
       expect(href?.value).toBe('https://cdn.example.test/report.pdf');
     });
 
     submitLinkDialog('https://cdn.example.test/report.pdf');
 
     expect(editor.getHTML()).toBe('<p><a href="https://cdn.example.test/report.pdf">Hello</a></p>');
-    expect(document.querySelector('.e2-link-dialog')).toBeNull();
+    expect(document.querySelector('.td-link-dialog')).toBeNull();
 
     editor.destroy();
   });

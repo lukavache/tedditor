@@ -26,18 +26,18 @@ export function createTablePicker({
   onImportCsv,
 }: TablePickerOptions): TablePickerHandle {
   const element = document.createElement('div');
-  element.className = 'e2-table-picker';
+  element.className = 'td-table-picker';
   element.hidden = true;
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-label', 'Insert table');
 
   const label = document.createElement('p');
-  label.className = 'e2-table-picker__label';
+  label.className = 'td-table-picker__label';
   label.textContent = 'Insert table';
   element.append(label);
 
   const grid = document.createElement('div');
-  grid.className = 'e2-table-picker__grid';
+  grid.className = 'td-table-picker__grid';
   grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', 'Table size');
   element.append(grid);
@@ -51,7 +51,7 @@ export function createTablePicker({
       const row = Number(cell.dataset.row);
       const column = Number(cell.dataset.column);
       const active = row <= rows && column <= columns;
-      cell.classList.toggle('e2-table-picker__cell--active', active);
+      cell.classList.toggle('td-table-picker__cell--active', active);
       cell.setAttribute('aria-pressed', String(active));
     }
 
@@ -67,7 +67,7 @@ export function createTablePicker({
     for (let column = 1; column <= MAX_COLUMNS; column += 1) {
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'e2-table-picker__cell';
+      cell.className = 'td-table-picker__cell';
       cell.dataset.row = String(row);
       cell.dataset.column = String(column);
       cell.setAttribute(
@@ -88,18 +88,18 @@ export function createTablePicker({
 
   if (onImportCsv) {
     const footer = document.createElement('div');
-    footer.className = 'e2-table-picker__footer';
+    footer.className = 'td-table-picker__footer';
 
     const importButton = document.createElement('button');
     importButton.type = 'button';
-    importButton.className = 'e2-button e2-table-picker__import';
+    importButton.className = 'td-button td-table-picker__import';
     importButton.textContent = 'Import CSV';
     importButton.title = 'Insert a table from a CSV file';
 
     importInput = document.createElement('input');
     importInput.type = 'file';
     importInput.accept = '.csv,text/csv';
-    importInput.className = 'e2-file-input';
+    importInput.className = 'td-file-input';
     importInput.addEventListener('change', () => {
       const file = importInput?.files?.[0];
       importInput!.value = '';
@@ -124,7 +124,7 @@ export function createTablePicker({
 
   element.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement | null;
-    if (!target?.classList.contains('e2-table-picker__cell')) {
+    if (!target?.classList.contains('td-table-picker__cell')) {
       if (event.key === 'Escape') close();
       return;
     }

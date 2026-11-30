@@ -1,9 +1,9 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: { edit2: 'src/cdn.ts' },
+  entry: { tadditor: 'src/cdn.ts' },
   format: ['iife'],
-  globalName: 'Edit2',
+  globalName: 'Tadditor',
   platform: 'browser',
   target: 'es2022',
   minify: true,

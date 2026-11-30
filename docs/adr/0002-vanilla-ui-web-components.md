@@ -5,7 +5,7 @@
 
 ## Context
 
-Edit2 must work in React, Vue, Angular, vanilla JavaScript and CDN setups. Shipping a
+Tadditor must work in React, Vue, Angular, vanilla JavaScript and CDN setups. Shipping a
 framework runtime inside the editor would penalize every host application.
 
 ## Decision
@@ -13,7 +13,7 @@ framework runtime inside the editor would penalize every host application.
 Build the UI layer in TypeScript with plain DOM APIs. Expose the editor through:
 
 1. `createEditor()` for imperative use.
-2. `<edit2-editor>` as a form-associated custom element.
+2. `<tadditor-editor>` as a form-associated custom element.
 3. Thin React, Vue and Angular wrappers over the same DOM layer.
 
 ## Consequences
@@ -26,24 +26,24 @@ Build the UI layer in TypeScript with plain DOM APIs. Expose the editor through:
 
 ## Phase 0 spike results
 
-- `<edit2-editor>` lives in `@edit2/dom` and is registered with `defineEdit2Element()`. The
+- `<tadditor-editor>` lives in `@tadditor/dom` and is registered with `defineTadditorElement()`. The
   function is idempotent, accepts a custom tag name, and returns the constructor.
 - The element is form-associated through `ElementInternals`: `setFormValue` on every change,
   `formResetCallback` restores the initial content and `formDisabledCallback` toggles read-only.
 - Initial content comes from the `value` attribute or the element's light DOM.
-- `value`, `readOnly` and `getEditor()` are exposed as properties/methods. `edit2:change` and
-  `edit2:ready` bubble and cross shadow boundaries.
+- `value`, `readOnly` and `getEditor()` are exposed as properties/methods. `tadditor:change` and
+  `tadditor:ready` bubble and cross shadow boundaries.
 - Changing appearance attributes (`theme`, `toolbar`, `placeholder`, `aria-label`,
   `source-mode`) remounts the editor and keeps the current content.
 - Attribute callbacks also fire during upgrade, before the first mount, so remounting is skipped
   until the editor exists. This was the only real bug found by the browser tests.
-- `@edit2/react` renders the element, maps props to attributes, forwards events and syncs
+- `@tadditor/react` renders the element, maps props to attributes, forwards events and syncs
   `value`/`readOnly`. It registers the element on import and returns a handle with `getEditor()`.
-- `@edit2/vue` provides `v-model`, `change`/`ready` events, config watchers and an exposed
+- `@tadditor/vue` provides `v-model`, `change`/`ready` events, config watchers and an exposed
   `getEditor()`/`focus()`/`element`. Its listeners attach in `onMounted`, so SSR never touches the
   DOM.
-- `edit2` ships an IIFE `dist/edit2.global.js` that registers the element and exposes the API as
-  `window.Edit2` for `<script src>` usage. `examples/cdn/index.html` demonstrates the form flow.
+- `tadditor` ships an IIFE `dist/tadditor.global.js` that registers the element and exposes the API as
+  `window.Tadditor` for `<script src>` usage. `examples/cdn/index.html` demonstrates the form flow.
 - The wrappers mount the same custom element, so StrictMode double-mounts and Vue HMR unmounts
   destroy and recreate exactly one editor.
 - The initial editor bundle did not change measurably: the element is thin DOM code.

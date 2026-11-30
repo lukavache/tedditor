@@ -15,7 +15,7 @@ export function isSafeUrl(url: string): boolean {
   if (!url) return false;
 
   try {
-    const parsed = new URL(url, 'https://edit2.invalid');
+    const parsed = new URL(url, 'https://tadditor.invalid');
     return SAFE_URL_PROTOCOLS.has(parsed.protocol);
   } catch {
     return false;
@@ -33,7 +33,7 @@ export function isSafeImageUrl(url: string | null | undefined): boolean {
   if (IMAGE_DATA_URL.test(url)) return true;
 
   try {
-    const parsed = new URL(url, 'https://edit2.invalid');
+    const parsed = new URL(url, 'https://tadditor.invalid');
     return (
       parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'blob:'
     );
@@ -78,10 +78,10 @@ export function isSpacingValue(value: unknown): value is SpacingValue {
 }
 
 /** Attribute name used in serialized HTML so spacing survives a round-trip. */
-export const SPACING_ATTR = 'data-e2-spacing';
-export const MARGIN_ATTR = 'data-e2-margin';
-export const PADDING_ATTR = 'data-e2-padding';
-export const BLOCK_WIDTH_ATTR = 'data-e2-width';
+export const SPACING_ATTR = 'data-td-spacing';
+export const MARGIN_ATTR = 'data-td-margin';
+export const PADDING_ATTR = 'data-td-padding';
+export const BLOCK_WIDTH_ATTR = 'data-td-width';
 
 /** Horizontal alignment tokens for paragraphs and headings. */
 export const ALIGNMENT_VALUES = ['left', 'center', 'right', 'justify'] as const;
@@ -93,7 +93,7 @@ export function isAlignmentValue(value: unknown): value is AlignmentValue {
 }
 
 /** Attribute name used in serialized HTML so alignment survives a round-trip. */
-export const ALIGNMENT_ATTR = 'data-e2-align';
+export const ALIGNMENT_ATTR = 'data-td-align';
 
 /** Images align but do not justify. */
 export const IMAGE_ALIGNMENT_VALUES = ['left', 'center', 'right'] as const;
@@ -114,7 +114,7 @@ export function isImageFloat(value: unknown): value is ImageFloat {
 }
 
 /** Attribute name used in serialized HTML so image floats survive a round-trip. */
-export const IMAGE_FLOAT_ATTR = 'data-e2-float';
+export const IMAGE_FLOAT_ATTR = 'data-td-float';
 
 /** Native lazy-loading strategies supported by the image node. */
 export const IMAGE_LOADING_VALUES = ['lazy', 'eager'] as const;
@@ -158,8 +158,8 @@ export function isTextColorValue(value: unknown): value is TextColorValue {
   return normalizeTextColor(value) !== null;
 }
 
-export const COLOR_ATTR = 'data-e2-color';
-export const HIGHLIGHT_ATTR = 'data-e2-highlight';
+export const COLOR_ATTR = 'data-td-color';
+export const HIGHLIGHT_ATTR = 'data-td-highlight';
 
 /** Horizontal and vertical alignment supported on table cells. */
 export const CELL_ALIGN_VALUES = ['left', 'center', 'right'] as const;
@@ -182,10 +182,10 @@ export function isCellBorder(value: unknown): value is CellBorder {
   return typeof value === 'string' && (CELL_BORDER_VALUES as readonly string[]).includes(value);
 }
 
-export const CELL_ALIGN_ATTR = 'data-e2-cell-align';
-export const CELL_VALIGN_ATTR = 'data-e2-cell-valign';
-export const CELL_BG_ATTR = 'data-e2-cell-bg';
-export const CELL_BORDER_ATTR = 'data-e2-cell-border';
+export const CELL_ALIGN_ATTR = 'data-td-cell-align';
+export const CELL_VALIGN_ATTR = 'data-td-cell-valign';
+export const CELL_BG_ATTR = 'data-td-cell-bg';
+export const CELL_BORDER_ATTR = 'data-td-cell-border';
 
 const spacingAttr = {
   default: null,
@@ -563,9 +563,9 @@ tableNodeSpecs.table = {
         );
 
         return {
-          bordered: dom.getAttribute('data-e2-bordered') === 'true',
-          striped: dom.getAttribute('data-e2-striped') === 'true',
-          compact: dom.getAttribute('data-e2-compact') === 'true',
+          bordered: dom.getAttribute('data-td-bordered') === 'true',
+          striped: dom.getAttribute('data-td-striped') === 'true',
+          compact: dom.getAttribute('data-td-compact') === 'true',
           caption: caption?.textContent?.trim() || null,
         };
       },
@@ -575,9 +575,9 @@ tableNodeSpecs.table = {
   ],
   toDOM: (node) => {
     const attrs: Record<string, string> = {};
-    if (node.attrs.bordered) attrs['data-e2-bordered'] = 'true';
-    if (node.attrs.striped) attrs['data-e2-striped'] = 'true';
-    if (node.attrs.compact) attrs['data-e2-compact'] = 'true';
+    if (node.attrs.bordered) attrs['data-td-bordered'] = 'true';
+    if (node.attrs.striped) attrs['data-td-striped'] = 'true';
+    if (node.attrs.compact) attrs['data-td-compact'] = 'true';
 
     const caption =
       typeof node.attrs.caption === 'string' && node.attrs.caption.trim()
@@ -593,8 +593,8 @@ const taskNodes: Record<string, NodeSpec> = {
     group: 'block',
     content: 'task_item+',
     defining: true,
-    parseDOM: [{ tag: 'ul[data-e2-task-list]', priority: 60 }],
-    toDOM: () => ['ul', { 'data-e2-task-list': 'true' }, 0],
+    parseDOM: [{ tag: 'ul[data-td-task-list]', priority: 60 }],
+    toDOM: () => ['ul', { 'data-td-task-list': 'true' }, 0],
   },
   task_item: {
     content: 'paragraph block*',
@@ -609,15 +609,15 @@ const taskNodes: Record<string, NodeSpec> = {
     },
     parseDOM: [
       {
-        tag: 'li[data-e2-checked]',
+        tag: 'li[data-td-checked]',
         priority: 60,
         getAttrs: (dom) => {
           if (typeof dom === 'string') return false;
-          return { checked: dom.getAttribute('data-e2-checked') === 'true' };
+          return { checked: dom.getAttribute('data-td-checked') === 'true' };
         },
       },
     ],
-    toDOM: (node) => ['li', { 'data-e2-checked': String(node.attrs.checked) }, 0],
+    toDOM: (node) => ['li', { 'data-td-checked': String(node.attrs.checked) }, 0],
   },
 };
 

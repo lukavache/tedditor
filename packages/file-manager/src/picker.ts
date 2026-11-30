@@ -22,7 +22,7 @@ export interface FilePicker {
 export function createFilePicker(options: FilePickerOptions = {}): FilePicker {
   const input = document.createElement('input');
   input.type = 'file';
-  input.className = 'e2-file-input';
+  input.className = 'td-file-input';
   input.hidden = true;
   input.tabIndex = -1;
   input.setAttribute('aria-hidden', 'true');

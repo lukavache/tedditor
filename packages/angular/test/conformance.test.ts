@@ -4,10 +4,10 @@ import {
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
-import type { Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
+import type { TadditorEditor as TadditorEditorInstance } from '@tadditor/dom';
 import { afterEach, beforeAll } from 'vitest';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { Edit2AngularEditor } from '../src/public-api';
+import { TadditorAngularEditor } from '../src/public-api';
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
@@ -22,7 +22,7 @@ afterEach(() => {
 runWrapperConformanceSuite({
   name: 'angular',
   mount({ html, readOnly, config, ariaLabel, onChange }) {
-    const fixture = TestBed.createComponent(Edit2AngularEditor);
+    const fixture = TestBed.createComponent(TadditorAngularEditor);
     const component = fixture.componentInstance;
 
     if (html != null) component.value = html;
@@ -36,7 +36,7 @@ runWrapperConformanceSuite({
     const element = component.elementRef as
       | (HTMLElement & {
           value: string;
-          getEditor(): Edit2EditorInstance | null;
+          getEditor(): TadditorEditorInstance | null;
         })
       | null;
 

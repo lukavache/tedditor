@@ -16,14 +16,14 @@ sanitizable and free of inline styles.
   but map to logical sides: block-start, inline-end, block-end, inline-start.
 - Allowed units are `px`, `rem`, `em`, `%` and unitless zero. Padding cannot be negative. Values are
   validated in the schema and by commands, then dropped on parse if invalid.
-- Values serialize as `data-e2-margin` / `data-e2-padding`.
-- Breakpoint overrides use the same shape with a key suffix: `data-e2-margin-sm|md|lg|xl` and the
+- Values serialize as `data-td-margin` / `data-td-padding`.
+- Breakpoint overrides use the same shape with a key suffix: `data-td-margin-sm|md|lg|xl` and the
   matching `padding` attributes. Defaults are 640/768/1024/1280 px and are configurable with the
   `breakpoints` option; thresholds must be ascending positive integers.
-- A block may carry `data-e2-width="full|narrow|wide|<length>"`. Named values render as capped,
+- A block may carry `data-td-width="full|narrow|wide|<length>"`. Named values render as capped,
   centered widths (`narrow` 48rem, `wide` 72rem); a custom length becomes a max-width.
 - Each editor instance generates a scoped `<style>` element containing only the rules the document
-  uses. Base rules apply everywhere; breakpoint rules are wrapped in `@container e2-content
+  uses. Base rules apply everywhere; breakpoint rules are wrapped in `@container td-content
   (min-width: …)`, with a `@media` fallback inside `@supports not (container-type: inline-size)`.
 - The stylesheet can carry a CSP nonce via `cspNonce` / `csp-nonce`. No inline styles are stored in
   content.
@@ -33,7 +33,7 @@ sanitizable and free of inline styles.
 ## Consequences
 
 - Stored HTML stays declarative and safe; rendering depends on the editor stylesheet, which host
-  pages must include (`edit2/style.css`).
+  pages must include (`tadditor/style.css`).
 - Breakpoints respond to editor width, not window width, so the same content works in sidebars and
   full-page layouts.
 - Logical properties mean RTL mirrors without extra rules.

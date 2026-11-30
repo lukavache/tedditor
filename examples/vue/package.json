@@ -1,5 +1,5 @@
 {
-  "name": "@edit2/example-vue",
+  "name": "@tadditor/example-vue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*",
-    "@edit2/vue": "workspace:*",
+    "@tadditor/dom": "workspace:*",
+    "@tadditor/file-manager": "workspace:*",
+    "@tadditor/vue": "workspace:*",
     "vue": "^3.5.24"
   },
   "devDependencies": {

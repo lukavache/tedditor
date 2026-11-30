@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  external: ['@edit2/dom', 'react', 'react-dom'],
+  external: ['@tadditor/dom', 'react', 'react-dom'],
 });

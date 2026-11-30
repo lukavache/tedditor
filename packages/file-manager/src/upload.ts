@@ -1,4 +1,4 @@
-import { isSafeUrl } from '@edit2/core';
+import { isSafeUrl } from '@tadditor/core';
 import { FileManagerError } from './errors';
 import type { FileItem, FileManagerAdapter, UploadContext, UrlVariant } from './types';
 
@@ -182,7 +182,7 @@ export function createUploadAdapter(options: UploadAdapterOptions): FileManagerA
   ) {
     throw new FileManagerError(
       'invalid-adapter',
-      'Edit2: createUploadAdapter() needs an endpoint string or function.',
+      'Tadditor: createUploadAdapter() needs an endpoint string or function.',
     );
   }
 
@@ -199,7 +199,7 @@ export function createUploadAdapter(options: UploadAdapterOptions): FileManagerA
       if (!isSafeUrl(endpoint)) {
         throw new FileManagerError(
           'unsafe-url',
-          'Edit2: upload endpoint must be an http(s) URL or a relative path.',
+          'Tadditor: upload endpoint must be an http(s) URL or a relative path.',
         );
       }
 

@@ -1,4 +1,4 @@
-import type { LinkAttrs } from '@edit2/core';
+import type { LinkAttrs } from '@tadditor/core';
 
 export interface LinkDialogValues {
   href: string;
@@ -36,33 +36,33 @@ export interface LinkDialogHandle {
 }
 
 const TEMPLATE = `
-  <form class="e2-link-dialog__form">
-    <div class="e2-link-dialog__field">
+  <form class="td-link-dialog__form">
+    <div class="td-link-dialog__field">
       <span>URL</span>
-      <div class="e2-link-dialog__row">
+      <div class="td-link-dialog__row">
         <input name="href" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" />
-        <button type="button" class="e2-button e2-link-dialog__browse" data-action="browse" hidden>
+        <button type="button" class="td-button td-link-dialog__browse" data-action="browse" hidden>
           Browse…
         </button>
       </div>
     </div>
-    <label class="e2-link-dialog__field" data-field="text">
+    <label class="td-link-dialog__field" data-field="text">
       <span>Text</span>
       <input name="text" type="text" autocomplete="off" placeholder="Link text" />
     </label>
-    <label class="e2-link-dialog__field">
+    <label class="td-link-dialog__field">
       <span>Title</span>
       <input name="title" type="text" autocomplete="off" placeholder="Optional tooltip" />
     </label>
-    <label class="e2-link-dialog__check">
+    <label class="td-link-dialog__check">
       <input name="target" type="checkbox" />
       <span>Open in a new tab</span>
     </label>
-    <p class="e2-link-dialog__error" role="alert" hidden></p>
-    <div class="e2-link-dialog__actions">
-      <button type="submit" class="e2-button e2-button--primary" data-action="apply">Apply</button>
-      <button type="button" class="e2-button" data-action="remove">Remove</button>
-      <button type="button" class="e2-button" data-action="cancel">Cancel</button>
+    <p class="td-link-dialog__error" role="alert" hidden></p>
+    <div class="td-link-dialog__actions">
+      <button type="submit" class="td-button td-button--primary" data-action="apply">Apply</button>
+      <button type="button" class="td-button" data-action="remove">Remove</button>
+      <button type="button" class="td-button" data-action="cancel">Cancel</button>
     </div>
   </form>
 `;
@@ -73,7 +73,7 @@ const TEMPLATE = `
  */
 export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions): LinkDialogHandle {
   const element = document.createElement('div');
-  element.className = 'e2-link-dialog';
+  element.className = 'td-link-dialog';
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-label', 'Link');
   element.innerHTML = TEMPLATE;
@@ -84,7 +84,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
   const titleInput = form.elements.namedItem('title') as HTMLInputElement;
   const targetInput = form.elements.namedItem('target') as HTMLInputElement;
   const textField = element.querySelector<HTMLElement>('[data-field="text"]') as HTMLElement;
-  const errorLine = element.querySelector<HTMLElement>('.e2-link-dialog__error') as HTMLElement;
+  const errorLine = element.querySelector<HTMLElement>('.td-link-dialog__error') as HTMLElement;
   const removeButton = element.querySelector<HTMLButtonElement>('[data-action="remove"]')!;
   const cancelButton = element.querySelector<HTMLButtonElement>('[data-action="cancel"]');
   const browseButton = element.querySelector<HTMLButtonElement>('[data-action="browse"]')!;
@@ -174,7 +174,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     if (!(event.target instanceof Node) || element.contains(event.target)) return;
 
     // The media browser opens on top of this dialog; interacting with it must not close the form.
-    if (event.target instanceof Element && event.target.closest('.e2-browse')) return;
+    if (event.target instanceof Element && event.target.closest('.td-browse')) return;
 
     close();
   }

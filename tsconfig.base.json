@@ -19,14 +19,14 @@
     "verbatimModuleSyntax": true,
     "baseUrl": ".",
     "paths": {
-      "@edit2/core": ["packages/core/src/index.ts"],
-      "@edit2/dom": ["packages/dom/src/index.ts"],
-      "@edit2/file-manager": ["packages/file-manager/src/index.ts"],
-      "@edit2/source-code": ["packages/source-code/src/index.ts"],
-      "@edit2/react": ["packages/react/src/index.tsx"],
-      "@edit2/vue": ["packages/vue/src/index.ts"],
-      "@edit2/angular": ["packages/angular/src/public-api.ts"],
-      "edit2": ["packages/edit2/src/index.ts"]
+      "@tadditor/core": ["packages/core/src/index.ts"],
+      "@tadditor/dom": ["packages/dom/src/index.ts"],
+      "@tadditor/file-manager": ["packages/file-manager/src/index.ts"],
+      "@tadditor/source-code": ["packages/source-code/src/index.ts"],
+      "@tadditor/react": ["packages/react/src/index.tsx"],
+      "@tadditor/vue": ["packages/vue/src/index.ts"],
+      "@tadditor/angular": ["packages/angular/src/public-api.ts"],
+      "tadditor": ["packages/tadditor/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "dist"]

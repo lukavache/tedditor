@@ -1,6 +1,6 @@
-# Contributing to Edit2
+# Contributing to Tadditor
 
-Thanks for helping build Edit2. This project is MIT licensed and uses the
+Thanks for helping build Tadditor. This project is MIT licensed and uses the
 Developer Certificate of Origin (DCO) instead of a CLA.
 
 ## Setup

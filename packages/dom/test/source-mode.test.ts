@@ -25,6 +25,6 @@ describe('hasUnsupportedMarkup', () => {
   });
 
   it('accepts the editor data attributes', () => {
-    expect(hasUnsupportedMarkup('<p data-e2-margin="8px" data-e2-width="wide">Hi</p>')).toBe(false);
+    expect(hasUnsupportedMarkup('<p data-td-margin="8px" data-td-width="wide">Hi</p>')).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import {
   COLOR_VALUES,
   type ColorValue,
   commands,
-} from '@edit2/core';
+} from '@tadditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { CellSelection, findTable } from 'prosemirror-tables';
@@ -20,46 +20,46 @@ export interface TableToolbarOptions {
 }
 
 const TEMPLATE = `
-  <span class="e2-table-toolbar__group" role="group" aria-label="Rows">
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="addRowBefore" title="Insert row above" aria-label="Insert row above">↑ Row</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="addRowAfter" title="Insert row below" aria-label="Insert row below">↓ Row</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="deleteRow" title="Delete row" aria-label="Delete row">- Row</button>
+  <span class="td-table-toolbar__group" role="group" aria-label="Rows">
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowBefore" title="Insert row above" aria-label="Insert row above">↑ Row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowAfter" title="Insert row below" aria-label="Insert row below">↓ Row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteRow" title="Delete row" aria-label="Delete row">- Row</button>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Columns">
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="addColumnBefore" title="Insert column left" aria-label="Insert column left">← Col</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="addColumnAfter" title="Insert column right" aria-label="Insert column right">→ Col</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="deleteColumn" title="Delete column" aria-label="Delete column">- Col</button>
+  <span class="td-table-toolbar__group" role="group" aria-label="Columns">
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnBefore" title="Insert column left" aria-label="Insert column left">← Col</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnAfter" title="Insert column right" aria-label="Insert column right">→ Col</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteColumn" title="Delete column" aria-label="Delete column">- Col</button>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Cells">
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="mergeCells" title="Merge selected cells" aria-label="Merge selected cells">Merge</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="splitCell" title="Split the merged cell" aria-label="Split the merged cell">Split</button>
+  <span class="td-table-toolbar__group" role="group" aria-label="Cells">
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="mergeCells" title="Merge selected cells" aria-label="Merge selected cells">Merge</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="splitCell" title="Split the merged cell" aria-label="Split the merged cell">Split</button>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Cell alignment">
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-align="left" title="Align cell left" aria-label="Align cell left">L</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-align="center" title="Align cell center" aria-label="Align cell center">C</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-align="right" title="Align cell right" aria-label="Align cell right">R</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-valign="top" title="Align cell top" aria-label="Align cell top">T</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-valign="middle" title="Align cell middle" aria-label="Align cell middle">M</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-cell-valign="bottom" title="Align cell bottom" aria-label="Align cell bottom">B</button>
+  <span class="td-table-toolbar__group" role="group" aria-label="Cell alignment">
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-align="left" title="Align cell left" aria-label="Align cell left">L</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-align="center" title="Align cell center" aria-label="Align cell center">C</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-align="right" title="Align cell right" aria-label="Align cell right">R</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-valign="top" title="Align cell top" aria-label="Align cell top">T</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-valign="middle" title="Align cell middle" aria-label="Align cell middle">M</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-cell-valign="bottom" title="Align cell bottom" aria-label="Align cell bottom">B</button>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Cell background">
-    <select class="e2-select e2-table-toolbar__select" data-cell-bg aria-label="Cell background" title="Cell background">
+  <span class="td-table-toolbar__group" role="group" aria-label="Cell background">
+    <select class="td-select td-table-toolbar__select" data-cell-bg aria-label="Cell background" title="Cell background">
       <option value="">Background</option>
       ${COLOR_VALUES.map((value) => `<option value="${value}">${value[0]?.toUpperCase()}${value.slice(1)}</option>`).join('')}
     </select>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Cell border">
-    <select class="e2-select e2-table-toolbar__select" data-cell-border aria-label="Cell border" title="Cell border">
+  <span class="td-table-toolbar__group" role="group" aria-label="Cell border">
+    <select class="td-select td-table-toolbar__select" data-cell-border aria-label="Cell border" title="Cell border">
       <option value="">Border</option>
       <option value="none">No border</option>
       <option value="strong">Strong border</option>
     </select>
   </span>
-  <span class="e2-table-toolbar__group" role="group" aria-label="Table">
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="toggleHeaderRow" title="Toggle header row" aria-label="Toggle header row" aria-pressed="false">Header row</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Distribute column widths evenly">Even</button>
-    <button type="button" class="e2-button e2-table-toolbar__button" data-table-command="caption" title="Edit table caption" aria-label="Edit table caption" aria-pressed="false">Caption</button>
-    <button type="button" class="e2-button e2-table-toolbar__button e2-table-toolbar__button--danger" data-table-command="deleteTable" title="Delete table" aria-label="Delete table">Delete</button>
+  <span class="td-table-toolbar__group" role="group" aria-label="Table">
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="toggleHeaderRow" title="Toggle header row" aria-label="Toggle header row" aria-pressed="false">Header row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Distribute column widths evenly">Even</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="caption" title="Edit table caption" aria-label="Edit table caption" aria-pressed="false">Caption</button>
+    <button type="button" class="td-button td-table-toolbar__button td-table-toolbar__button--danger" data-table-command="deleteTable" title="Delete table" aria-label="Delete table">Delete</button>
   </span>
 `;
 
@@ -71,7 +71,7 @@ class TableToolbarView {
     private readonly options: TableToolbarOptions,
   ) {
     this.element = document.createElement('div');
-    this.element.className = 'e2-table-toolbar';
+    this.element.className = 'td-table-toolbar';
     this.element.setAttribute('role', 'toolbar');
     this.element.setAttribute('aria-label', 'Table actions');
     this.element.hidden = true;

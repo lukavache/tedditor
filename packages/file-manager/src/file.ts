@@ -5,9 +5,9 @@ export function readFileAsDataUrl(file: Blob): Promise<string> {
 
     reader.onload = () => {
       if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('Edit2: FileReader did not return a data URL.'));
+      else reject(new Error('Tadditor: FileReader did not return a data URL.'));
     };
-    reader.onerror = () => reject(reader.error ?? new Error('Edit2: could not read the file.'));
+    reader.onerror = () => reject(reader.error ?? new Error('Tadditor: could not read the file.'));
     reader.readAsDataURL(file);
   });
 }

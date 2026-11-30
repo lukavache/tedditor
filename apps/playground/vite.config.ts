@@ -18,31 +18,31 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: 'edit2/style.css',
-        replacement: resolvePath('../../packages/edit2/src/style.css'),
+        find: 'tadditor/style.css',
+        replacement: resolvePath('../../packages/tadditor/src/style.css'),
       },
       {
-        find: /^edit2$/,
-        replacement: resolvePath('../../packages/edit2/src/index.ts'),
+        find: /^tadditor$/,
+        replacement: resolvePath('../../packages/tadditor/src/index.ts'),
       },
       {
-        find: '@edit2/dom/style.css',
+        find: '@tadditor/dom/style.css',
         replacement: resolvePath('../../packages/dom/src/style.css'),
       },
       {
-        find: /^@edit2\/dom$/,
+        find: /^@tadditor\/dom$/,
         replacement: resolvePath('../../packages/dom/src/index.ts'),
       },
       {
-        find: /^@edit2\/core$/,
+        find: /^@tadditor\/core$/,
         replacement: resolvePath('../../packages/core/src/index.ts'),
       },
       {
-        find: /^@edit2\/file-manager$/,
+        find: /^@tadditor\/file-manager$/,
         replacement: resolvePath('../../packages/file-manager/src/index.ts'),
       },
       {
-        find: /^@edit2\/source-code$/,
+        find: /^@tadditor\/source-code$/,
         replacement: resolvePath('../../packages/source-code/src/index.ts'),
       },
     ],

@@ -1,28 +1,31 @@
-import type { Edit2Config } from '@edit2/dom';
-import { defineEdit2Element, type Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
-import type { FileManagerAdapter } from '@edit2/file-manager';
+import type { TadditorConfig } from '@tadditor/dom';
+import {
+  defineTadditorElement,
+  type TadditorEditor as TadditorEditorInstance,
+} from '@tadditor/dom';
+import type { FileManagerAdapter } from '@tadditor/file-manager';
 import { defineComponent, h, onBeforeUnmount, onMounted, type PropType, ref, watch } from 'vue';
 
-defineEdit2Element();
+defineTadditorElement();
 
-interface Edit2ElementLike extends HTMLElement {
+interface TadditorElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
-  config: Partial<Edit2Config> | null;
-  getEditor(): Edit2EditorInstance | null;
+  config: Partial<TadditorConfig> | null;
+  getEditor(): TadditorEditorInstance | null;
   setFileManager?(adapter: FileManagerAdapter | null): void;
 }
 
-export interface Edit2EditorExposed {
-  /** The underlying `Edit2Editor` instance, or `null` before mount. */
-  getEditor(): Edit2EditorInstance | null;
+export interface TadditorEditorExposed {
+  /** The underlying `TadditorEditor` instance, or `null` before mount. */
+  getEditor(): TadditorEditorInstance | null;
   focus(): void;
   /** The host custom element. */
   element: HTMLElement | null;
 }
 
-export const Edit2Editor = defineComponent({
-  name: 'Edit2Editor',
+export const TadditorEditor = defineComponent({
+  name: 'TadditorEditor',
   props: {
     /** Controlled HTML value; use with `v-model`. */
     modelValue: { type: String, default: undefined },
@@ -40,17 +43,17 @@ export const Edit2Editor = defineComponent({
     ariaLabel: { type: String, default: undefined },
     name: { type: String, default: undefined },
     /** Extra options merged into the element config. */
-    config: { type: Object as PropType<Partial<Edit2Config>>, default: undefined },
+    config: { type: Object as PropType<Partial<TadditorConfig>>, default: undefined },
     /** Upload/browse adapter. Applied through the element property, not an attribute. */
     fileManager: { type: Object as PropType<FileManagerAdapter>, default: undefined },
   },
   emits: {
     'update:modelValue': (_html: string) => true,
     change: (_html: string) => true,
-    ready: (_editor: Edit2EditorInstance) => true,
+    ready: (_editor: TadditorEditorInstance) => true,
   },
   setup(props, { emit, expose }) {
-    const host = ref<Edit2ElementLike | null>(null);
+    const host = ref<TadditorElementLike | null>(null);
     let cleanup: Array<() => void> = [];
 
     const syncValue = (): void => {
@@ -71,14 +74,14 @@ export const Edit2Editor = defineComponent({
         emit('change', html);
       };
       const onReady = (event: Event): void => {
-        emit('ready', (event as CustomEvent<{ editor: Edit2EditorInstance }>).detail.editor);
+        emit('ready', (event as CustomEvent<{ editor: TadditorEditorInstance }>).detail.editor);
       };
 
-      element.addEventListener('edit2:change', onChange);
-      element.addEventListener('edit2:ready', onReady);
+      element.addEventListener('tadditor:change', onChange);
+      element.addEventListener('tadditor:ready', onReady);
       cleanup = [
-        () => element.removeEventListener('edit2:change', onChange),
-        () => element.removeEventListener('edit2:ready', onReady),
+        () => element.removeEventListener('tadditor:change', onChange),
+        () => element.removeEventListener('tadditor:ready', onReady),
       ];
 
       syncValue();
@@ -115,10 +118,10 @@ export const Edit2Editor = defineComponent({
       get element() {
         return host.value;
       },
-    } satisfies Edit2EditorExposed);
+    } satisfies TadditorEditorExposed);
 
     return () =>
-      h('edit2-editor', {
+      h('tadditor-editor', {
         ref: host,
         name: props.name,
         value: props.modelValue ?? props.defaultValue,
@@ -133,4 +136,4 @@ export const Edit2Editor = defineComponent({
   },
 });
 
-export default Edit2Editor;
+export default TadditorEditor;

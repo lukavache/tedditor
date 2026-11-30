@@ -54,7 +54,7 @@ export function parseCsv(text: string, options: CsvParseOptions = {}): string[][
   const delimiter = options.delimiter ?? detectDelimiter(input);
 
   if (delimiter.length !== 1) {
-    throw new TypeError('Edit2: the CSV delimiter must be a single character.');
+    throw new TypeError('Tadditor: the CSV delimiter must be a single character.');
   }
 
   const rows: string[][] = [];

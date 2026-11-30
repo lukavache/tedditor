@@ -4,8 +4,8 @@ import {
   type BreakpointKey,
   formatBoxSpacing,
   parseBoxSpacing,
-} from '@edit2/core';
-import type { Edit2Editor } from './editor';
+} from '@tadditor/core';
+import type { TadditorEditor } from './editor';
 
 export interface SpacingPopoverHandle {
   element: HTMLElement;
@@ -32,20 +32,23 @@ let panelCounter = 0;
  * core spacing helpers, so only lengths in px, rem, em or % reach the document. Breakpoint tabs edit
  * per-editor-width overrides; untouched sides inherit the base value.
  */
-export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): SpacingPopoverHandle {
+export function createSpacingPopover(
+  editor: TadditorEditor,
+  root: HTMLElement,
+): SpacingPopoverHandle {
   const element = document.createElement('div');
-  element.className = 'e2-spacing-panel';
+  element.className = 'td-spacing-panel';
   element.hidden = true;
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-label', 'Margin and padding');
 
   const title = document.createElement('p');
-  title.className = 'e2-spacing-panel__title';
+  title.className = 'td-spacing-panel__title';
   title.textContent = 'Spacing';
 
   const linkButton = document.createElement('button');
   linkButton.type = 'button';
-  linkButton.className = 'e2-button e2-spacing-panel__link';
+  linkButton.className = 'td-button td-spacing-panel__link';
   linkButton.textContent = '⛓';
   linkButton.title = 'Link all sides';
   linkButton.setAttribute('aria-label', 'Link all sides');
@@ -53,13 +56,13 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   linkButton.addEventListener('click', () => {
     linked = !linked;
     linkButton.setAttribute('aria-pressed', String(linked));
-    linkButton.classList.toggle('e2-spacing-panel__link--active', linked);
+    linkButton.classList.toggle('td-spacing-panel__link--active', linked);
   });
   title.append(linkButton);
   element.append(title);
 
   const breakpointSelect = document.createElement('select');
-  breakpointSelect.className = 'e2-spacing-panel__breakpoint';
+  breakpointSelect.className = 'td-spacing-panel__breakpoint';
   breakpointSelect.dataset.breakpoint = '';
   breakpointSelect.setAttribute('aria-label', 'Breakpoint');
   for (const [value, label] of [
@@ -78,7 +81,7 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   element.append(breakpointSelect);
 
   panelCounter += 1;
-  const listId = `e2-spacing-values-${panelCounter}`;
+  const listId = `td-spacing-values-${panelCounter}`;
   const datalist = document.createElement('datalist');
   datalist.id = listId;
   for (const value of SUGGESTIONS) {
@@ -175,14 +178,14 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
 
   for (const kind of KINDS) {
     const section = document.createElement('fieldset');
-    section.className = 'e2-spacing-panel__section';
+    section.className = 'td-spacing-panel__section';
 
     const legend = document.createElement('legend');
-    legend.className = 'e2-spacing-panel__legend';
+    legend.className = 'td-spacing-panel__legend';
     legend.append(kind === 'margin' ? 'Margin' : 'Padding');
 
     const preset = document.createElement('select');
-    preset.className = 'e2-spacing-panel__preset';
+    preset.className = 'td-spacing-panel__preset';
     preset.dataset.kind = kind;
     preset.setAttribute('aria-label', `${kind === 'margin' ? 'Margin' : 'Padding'} preset`);
     for (const [value, label] of [
@@ -210,12 +213,12 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     section.append(legend);
 
     const grid = document.createElement('div');
-    grid.className = 'e2-spacing-panel__grid';
+    grid.className = 'td-spacing-panel__grid';
 
     for (const { side, label, area } of SIDES) {
       const input = document.createElement('input');
       input.type = 'text';
-      input.className = 'e2-spacing-panel__input';
+      input.className = 'td-spacing-panel__input';
       input.inputMode = 'decimal';
       input.autocomplete = 'off';
       input.spellcheck = false;
@@ -242,7 +245,7 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
     }
 
     const center = document.createElement('span');
-    center.className = 'e2-spacing-panel__center';
+    center.className = 'td-spacing-panel__center';
     center.textContent = kind;
     center.setAttribute('aria-hidden', 'true');
     center.style.gridArea = 'center';
@@ -253,11 +256,11 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   }
 
   const widthRow = document.createElement('label');
-  widthRow.className = 'e2-spacing-panel__width';
+  widthRow.className = 'td-spacing-panel__width';
   widthRow.append('Width');
 
   const widthSelect = document.createElement('select');
-  widthSelect.className = 'e2-spacing-panel__width-select';
+  widthSelect.className = 'td-spacing-panel__width-select';
   widthSelect.dataset.width = '';
   for (const [value, label] of [
     ['', 'Auto'],
@@ -279,11 +282,11 @@ export function createSpacingPopover(editor: Edit2Editor, root: HTMLElement): Sp
   element.append(widthRow);
 
   const footer = document.createElement('div');
-  footer.className = 'e2-spacing-panel__footer';
+  footer.className = 'td-spacing-panel__footer';
 
   const reset = document.createElement('button');
   reset.type = 'button';
-  reset.className = 'e2-button';
+  reset.className = 'td-button';
   reset.textContent = 'Reset';
   reset.title = 'Remove spacing';
   reset.addEventListener('click', () => {

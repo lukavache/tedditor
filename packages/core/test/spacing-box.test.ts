@@ -48,16 +48,16 @@ describe('box spacing values', () => {
 
   it('round-trips margin and padding attributes', () => {
     const html =
-      '<p data-e2-margin="8px 0" data-e2-padding="4px 12px">Body</p><h2 data-e2-margin="0 8px 16px">Title</h2>';
+      '<p data-td-margin="8px 0" data-td-padding="4px 12px">Body</p><h2 data-td-margin="0 8px 16px">Title</h2>';
 
     expect(serializeHtml(parseHtml(html))).toBe(
-      '<p data-e2-margin="8px 0 8px 0" data-e2-padding="4px 12px 4px 12px">Body</p><h2 data-e2-margin="0 8px 16px 8px">Title</h2>',
+      '<p data-td-margin="8px 0 8px 0" data-td-padding="4px 12px 4px 12px">Body</p><h2 data-td-margin="0 8px 16px 8px">Title</h2>',
     );
   });
 
   it('drops invalid spacing attributes while parsing', () => {
     expect(
-      serializeHtml(parseHtml('<p data-e2-margin="8vh" data-e2-padding="-4px">Body</p>')),
+      serializeHtml(parseHtml('<p data-td-margin="8vh" data-td-padding="-4px">Body</p>')),
     ).toBe('<p>Body</p>');
   });
 });
@@ -81,16 +81,16 @@ describe('breakpoint values', () => {
 
   it('round-trips per-breakpoint margin and padding attributes', () => {
     const html =
-      '<p data-e2-margin="8px 0" data-e2-margin-md="4px" data-e2-padding-lg="12px 0">Body</p>';
+      '<p data-td-margin="8px 0" data-td-margin-md="4px" data-td-padding-lg="12px 0">Body</p>';
 
     expect(serializeHtml(parseHtml(html))).toBe(
-      '<p data-e2-margin="8px 0 8px 0" data-e2-margin-md="4px 4px 4px 4px" data-e2-padding-lg="12px 0 12px 0">Body</p>',
+      '<p data-td-margin="8px 0 8px 0" data-td-margin-md="4px 4px 4px 4px" data-td-padding-lg="12px 0 12px 0">Body</p>',
     );
   });
 
   it('drops invalid breakpoint values while parsing', () => {
     expect(
-      serializeHtml(parseHtml('<p data-e2-margin-sm="8vh" data-e2-padding-md="-4px">Body</p>')),
+      serializeHtml(parseHtml('<p data-td-margin-sm="8vh" data-td-padding-md="-4px">Body</p>')),
     ).toBe('<p>Body</p>');
   });
 
@@ -100,7 +100,7 @@ describe('breakpoint values', () => {
     const applied = applyCommand(selected, commands.setBoxSpacing('margin', '4px', 'md'));
 
     expect(serializeHtml(applied.state.doc)).toBe(
-      '<p data-e2-margin-md="4px 4px 4px 4px">Hello</p>',
+      '<p data-td-margin-md="4px 4px 4px 4px">Hello</p>',
     );
     expect(commands.getBoxSpacing(applied.state, 'md')).toEqual({
       margin: '4px 4px 4px 4px',
@@ -125,13 +125,13 @@ describe('block width', () => {
   });
 
   it('round-trips the width attribute', () => {
-    const html = '<p data-e2-width="wide">Body</p><h2 data-e2-width="40rem">Title</h2>';
+    const html = '<p data-td-width="wide">Body</p><h2 data-td-width="40rem">Title</h2>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
   it('drops invalid widths while parsing', () => {
-    expect(serializeHtml(parseHtml('<p data-e2-width="huge">Body</p>'))).toBe('<p>Body</p>');
+    expect(serializeHtml(parseHtml('<p data-td-width="huge">Body</p>'))).toBe('<p>Body</p>');
   });
 
   it('sets and resets width on the selected blocks', () => {
@@ -142,7 +142,7 @@ describe('block width', () => {
     const applied = applyCommand(selected, commands.setBlockWidth('narrow'));
 
     expect(serializeHtml(applied.state.doc)).toBe(
-      '<p data-e2-width="narrow">Hello</p><h2 data-e2-width="narrow">Title</h2>',
+      '<p data-td-width="narrow">Hello</p><h2 data-td-width="narrow">Title</h2>',
     );
     expect(commands.getBlockWidth(applied.state)).toBe('narrow');
 
@@ -165,7 +165,7 @@ describe('setBoxSpacing', () => {
 
     const margin = applyCommand(selected, commands.setBoxSpacing('margin', '8px 0'));
     expect(margin.changed).toBe(true);
-    expect(serializeHtml(margin.state.doc)).toBe('<p data-e2-margin="8px 0 8px 0">Hello</p>');
+    expect(serializeHtml(margin.state.doc)).toBe('<p data-td-margin="8px 0 8px 0">Hello</p>');
 
     const padding = applyCommand(margin.state, commands.setBoxSpacing('padding', '4px 12px'));
     expect(padding.changed).toBe(true);
@@ -183,16 +183,16 @@ describe('setBoxSpacing', () => {
     const result = applyCommand(selected, commands.setBoxSpacing('margin', '0 0 12px 0'));
 
     expect(serializeHtml(result.state.doc)).toBe(
-      '<p data-e2-margin="0 0 12px 0">One</p><h2 data-e2-margin="0 0 12px 0">Two</h2>',
+      '<p data-td-margin="0 0 12px 0">One</p><h2 data-td-margin="0 0 12px 0">Two</h2>',
     );
   });
 
   it('clears the selected kind when passed null', () => {
-    const initial = createEditorState('<p data-e2-margin="8px" data-e2-padding="4px">Hello</p>');
+    const initial = createEditorState('<p data-td-margin="8px" data-td-padding="4px">Hello</p>');
     const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 3)));
     const result = applyCommand(selected, commands.setBoxSpacing('margin', null));
 
-    expect(serializeHtml(result.state.doc)).toBe('<p data-e2-padding="4px 4px 4px 4px">Hello</p>');
+    expect(serializeHtml(result.state.doc)).toBe('<p data-td-padding="4px 4px 4px 4px">Hello</p>');
   });
 
   it('rejects invalid values and negative padding', () => {

@@ -4,7 +4,7 @@ import {
   isImageAlignment,
   isImageFloat,
   normalizeImageUrl,
-} from '@edit2/core';
+} from '@tadditor/core';
 
 export interface ImageDialogInitial {
   src: string;
@@ -44,30 +44,30 @@ export interface ImageDialogHandle {
 }
 
 const TEMPLATE = `
-  <form class="e2-link-dialog__form e2-image-dialog__form">
-    <div class="e2-image-dialog__preview" data-preview-wrap>
+  <form class="td-link-dialog__form td-image-dialog__form">
+    <div class="td-image-dialog__preview" data-preview-wrap>
       <img data-preview alt="" hidden />
-      <span class="e2-image-dialog__placeholder" data-preview-state>Enter an image URL to see a preview.</span>
+      <span class="td-image-dialog__placeholder" data-preview-state>Enter an image URL to see a preview.</span>
     </div>
-    <label class="e2-link-dialog__field">
+    <label class="td-link-dialog__field">
       <span>Image URL</span>
       <input name="src" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/photo.jpg" />
     </label>
-    <div class="e2-image-dialog__grid">
-      <label class="e2-link-dialog__field">
+    <div class="td-image-dialog__grid">
+      <label class="td-link-dialog__field">
         <span>Alt text</span>
         <input name="alt" type="text" autocomplete="off" placeholder="Describe the image" />
       </label>
-      <label class="e2-link-dialog__field">
+      <label class="td-link-dialog__field">
         <span>Title</span>
         <input name="title" type="text" autocomplete="off" placeholder="Optional tooltip" />
       </label>
     </div>
-    <p class="e2-image-dialog__hint">Alt text is read by screen readers. Leave it empty for decorative images.</p>
-    <fieldset class="e2-image-dialog__styles">
+    <p class="td-image-dialog__hint">Alt text is read by screen readers. Leave it empty for decorative images.</p>
+    <fieldset class="td-image-dialog__styles">
       <legend>Layout</legend>
-      <div class="e2-image-dialog__grid e2-image-dialog__grid--layout">
-        <label class="e2-link-dialog__field">
+      <div class="td-image-dialog__grid td-image-dialog__grid--layout">
+        <label class="td-link-dialog__field">
           <span>Alignment</span>
           <select name="alignment">
             <option value="">Default</option>
@@ -76,7 +76,7 @@ const TEMPLATE = `
             <option value="right">Right</option>
           </select>
         </label>
-        <label class="e2-link-dialog__field">
+        <label class="td-link-dialog__field">
           <span>Text wrap</span>
           <select name="float">
             <option value="">No wrap</option>
@@ -84,26 +84,26 @@ const TEMPLATE = `
             <option value="right">Wrap left</option>
           </select>
         </label>
-        <label class="e2-link-dialog__field">
+        <label class="td-link-dialog__field">
           <span>Width (px)</span>
           <input name="width" type="number" min="24" step="1" inputmode="numeric" placeholder="Auto" />
         </label>
       </div>
     </fieldset>
-    <label class="e2-link-dialog__check">
+    <label class="td-link-dialog__check">
       <input name="captionEnabled" type="checkbox" />
       <span>Show a caption below the image</span>
     </label>
-    <label class="e2-link-dialog__field" data-field="caption" hidden>
+    <label class="td-link-dialog__field" data-field="caption" hidden>
       <span>Caption</span>
       <input name="caption" type="text" autocomplete="off" placeholder="Optional caption" />
     </label>
-    <p class="e2-image-dialog__hint" data-wrap-hint hidden>Captions and text wrapping cannot be combined. The caption will remove the wrap.</p>
-    <p class="e2-link-dialog__error" role="alert" hidden></p>
-    <div class="e2-link-dialog__actions">
-      <button type="submit" class="e2-button e2-button--primary" data-action="apply">Save</button>
-      <button type="button" class="e2-button" data-action="remove" hidden>Remove</button>
-      <button type="button" class="e2-button" data-action="cancel">Cancel</button>
+    <p class="td-image-dialog__hint" data-wrap-hint hidden>Captions and text wrapping cannot be combined. The caption will remove the wrap.</p>
+    <p class="td-link-dialog__error" role="alert" hidden></p>
+    <div class="td-link-dialog__actions">
+      <button type="submit" class="td-button td-button--primary" data-action="apply">Save</button>
+      <button type="button" class="td-button" data-action="remove" hidden>Remove</button>
+      <button type="button" class="td-button" data-action="cancel">Cancel</button>
     </div>
   </form>
 `;
@@ -126,7 +126,7 @@ export function createImageDialog(
 ): ImageDialogHandle {
   const { initial } = options;
   const element = document.createElement('div');
-  element.className = 'e2-link-dialog e2-image-dialog';
+  element.className = 'td-link-dialog td-image-dialog';
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-label', 'Edit image');
   element.innerHTML = TEMPLATE;
@@ -144,7 +144,7 @@ export function createImageDialog(
   const wrapHint = element.querySelector<HTMLElement>('[data-wrap-hint]') as HTMLElement;
   const preview = element.querySelector<HTMLImageElement>('[data-preview]') as HTMLImageElement;
   const previewState = element.querySelector<HTMLElement>('[data-preview-state]') as HTMLElement;
-  const errorLine = element.querySelector<HTMLElement>('.e2-link-dialog__error') as HTMLElement;
+  const errorLine = element.querySelector<HTMLElement>('.td-link-dialog__error') as HTMLElement;
   const removeButton = element.querySelector<HTMLButtonElement>('[data-action="remove"]')!;
   const cancelButton = element.querySelector<HTMLButtonElement>('[data-action="cancel"]')!;
 

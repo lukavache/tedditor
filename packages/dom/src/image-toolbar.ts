@@ -1,4 +1,4 @@
-import type { ImageAlignment, ImageFloat } from '@edit2/core';
+import type { ImageAlignment, ImageFloat } from '@tadditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
@@ -21,21 +21,21 @@ export interface ImageToolbarOptions {
 }
 
 const TEMPLATE = `
-  <span class="e2-image-toolbar__group" role="group" aria-label="Alignment">
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="left" title="Align left" aria-label="Align left">L</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="center" title="Align center" aria-label="Align center">C</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-align="right" title="Align right" aria-label="Align right">R</button>
+  <span class="td-image-toolbar__group" role="group" aria-label="Alignment">
+    <button type="button" class="td-button td-image-toolbar__button" data-image-align="left" title="Align left" aria-label="Align left">L</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-align="center" title="Align center" aria-label="Align center">C</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-align="right" title="Align right" aria-label="Align right">R</button>
   </span>
-  <span class="e2-image-toolbar__group" role="group" aria-label="Text wrapping">
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-float="left" title="Float left" aria-label="Float left" aria-pressed="false">Float L</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-float="right" title="Float right" aria-label="Float right" aria-pressed="false">Float R</button>
+  <span class="td-image-toolbar__group" role="group" aria-label="Text wrapping">
+    <button type="button" class="td-button td-image-toolbar__button" data-image-float="left" title="Float left" aria-label="Float left" aria-pressed="false">Float L</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-float="right" title="Float right" aria-label="Float right" aria-pressed="false">Float R</button>
   </span>
-  <span class="e2-image-toolbar__group" role="group" aria-label="Image actions">
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="alt" title="Edit image details" aria-label="Edit image details">Edit</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="caption" title="Toggle caption" aria-pressed="false">Caption</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="link" title="Edit image link">Link</button>
-    <button type="button" class="e2-button e2-image-toolbar__button" data-image-action="replace" title="Replace image">Replace</button>
-    <button type="button" class="e2-button e2-image-toolbar__button e2-image-toolbar__button--danger" data-image-action="delete" title="Delete image">Delete</button>
+  <span class="td-image-toolbar__group" role="group" aria-label="Image actions">
+    <button type="button" class="td-button td-image-toolbar__button" data-image-action="alt" title="Edit image details" aria-label="Edit image details">Edit</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-action="caption" title="Toggle caption" aria-pressed="false">Caption</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-action="link" title="Edit image link">Link</button>
+    <button type="button" class="td-button td-image-toolbar__button" data-image-action="replace" title="Replace image">Replace</button>
+    <button type="button" class="td-button td-image-toolbar__button td-image-toolbar__button--danger" data-image-action="delete" title="Delete image">Delete</button>
   </span>
 `;
 
@@ -48,7 +48,7 @@ class ImageToolbarView {
     private readonly options: ImageToolbarOptions,
   ) {
     this.element = document.createElement('div');
-    this.element.className = 'e2-image-toolbar';
+    this.element.className = 'td-image-toolbar';
     this.element.setAttribute('role', 'toolbar');
     this.element.setAttribute('aria-label', 'Image actions');
     this.element.hidden = true;
@@ -120,7 +120,7 @@ class ImageToolbarView {
 
     const altButton = this.element.querySelector<HTMLButtonElement>('[data-image-action="alt"]');
     const hasAlt = typeof target.node.attrs.alt === 'string' && target.node.attrs.alt.trim() !== '';
-    altButton?.classList.toggle('e2-image-toolbar__button--warning', !hasAlt);
+    altButton?.classList.toggle('td-image-toolbar__button--warning', !hasAlt);
     altButton?.setAttribute(
       'aria-label',
       hasAlt ? 'Edit image details' : 'Edit image details (alt text is missing)',

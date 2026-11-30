@@ -89,14 +89,14 @@ describe('tables', () => {
 
   it('round-trips cell alignment, vertical alignment, background and border', () => {
     const html =
-      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-valign="middle" data-e2-cell-bg="blue" data-e2-cell-border="strong"><p>A</p></td></tr></tbody></table>';
+      '<table><tbody><tr><td data-td-cell-align="center" data-td-cell-valign="middle" data-td-cell-bg="blue" data-td-cell-border="strong"><p>A</p></td></tr></tbody></table>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
   it('drops unknown cell attribute values while parsing', () => {
     const html =
-      '<table><tbody><tr><td data-e2-cell-align="justify" data-e2-cell-bg="neon" data-e2-cell-border="dashed"><p>A</p></td></tr></tbody></table>';
+      '<table><tbody><tr><td data-td-cell-align="justify" data-td-cell-bg="neon" data-td-cell-border="dashed"><p>A</p></td></tr></tbody></table>';
 
     expect(serializeHtml(parseHtml(html))).toBe(
       '<table><tbody><tr><td><p>A</p></td></tr></tbody></table>',
@@ -109,16 +109,16 @@ describe('tables', () => {
     const aligned = applyCommand(inserted.state, commands.setTableCellAlignment('center'));
 
     expect(aligned.changed).toBe(true);
-    expect(serializeHtml(aligned.state.doc)).toContain('data-e2-cell-align="center"');
+    expect(serializeHtml(aligned.state.doc)).toContain('data-td-cell-align="center"');
 
     const middle = applyCommand(aligned.state, commands.setTableCellVerticalAlignment('middle'));
 
-    expect(serializeHtml(middle.state.doc)).toContain('data-e2-cell-valign="middle"');
+    expect(serializeHtml(middle.state.doc)).toContain('data-td-cell-valign="middle"');
   });
 
   it('clears cell attributes when passed null', () => {
     const initial = createEditorState(
-      '<table><tbody><tr><td data-e2-cell-align="center" data-e2-cell-bg="blue" data-e2-cell-border="strong"><p>A</p></td></tr></tbody></table>',
+      '<table><tbody><tr><td data-td-cell-align="center" data-td-cell-bg="blue" data-td-cell-border="strong"><p>A</p></td></tr></tbody></table>',
     );
     const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 4)));
     const result = applyCommand(selected, commands.setTableCellAlignment(null));
@@ -126,9 +126,9 @@ describe('tables', () => {
     const cleared = applyCommand(unbordered.state, commands.setTableCellBackground(null));
     const html = serializeHtml(cleared.state.doc);
 
-    expect(html).not.toContain('data-e2-cell-align');
-    expect(html).not.toContain('data-e2-cell-bg');
-    expect(html).not.toContain('data-e2-cell-border');
+    expect(html).not.toContain('data-td-cell-align');
+    expect(html).not.toContain('data-td-cell-bg');
+    expect(html).not.toContain('data-td-cell-border');
   });
 
   it('rejects invalid cell attribute values', () => {
@@ -145,18 +145,18 @@ describe('tables', () => {
     const inserted = applyCommand(initial, commands.insertTable({ rows: 2, cols: 2 }));
 
     const striped = applyCommand(inserted.state, commands.toggleTableStyle('striped'));
-    expect(serializeHtml(striped.state.doc)).toContain('data-e2-striped="true"');
+    expect(serializeHtml(striped.state.doc)).toContain('data-td-striped="true"');
 
     const unstriped = applyCommand(striped.state, commands.toggleTableStyle('striped'));
-    expect(serializeHtml(unstriped.state.doc)).not.toContain('data-e2-striped');
+    expect(serializeHtml(unstriped.state.doc)).not.toContain('data-td-striped');
 
     const compact = applyCommand(inserted.state, commands.setTableStyle({ compact: true }));
-    expect(serializeHtml(compact.state.doc)).toContain('data-e2-compact="true"');
+    expect(serializeHtml(compact.state.doc)).toContain('data-td-compact="true"');
   });
 
   it('round-trips table presentation flags', () => {
     const html =
-      '<table data-e2-bordered="true" data-e2-striped="true" data-e2-compact="true"><tbody><tr><td><p>A</p></td></tr></tbody></table>';
+      '<table data-td-bordered="true" data-td-striped="true" data-td-compact="true"><tbody><tr><td><p>A</p></td></tr></tbody></table>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
@@ -228,12 +228,12 @@ describe('block spacing', () => {
     const result = applyCommand(selected, commands.setSpacing('lg'));
 
     expect(result.changed).toBe(true);
-    expect(serializeHtml(result.state.doc)).toBe('<p data-e2-spacing="lg">Hello</p>');
+    expect(serializeHtml(result.state.doc)).toBe('<p data-td-spacing="lg">Hello</p>');
     expect(commands.getSpacing(result.state)).toBe('lg');
   });
 
   it('resets spacing to the default', () => {
-    const initial = createEditorState('<p data-e2-spacing="md">Hello</p>');
+    const initial = createEditorState('<p data-td-spacing="md">Hello</p>');
     const selected = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, 3)));
     const result = applyCommand(selected, commands.setSpacing(null));
 
@@ -250,17 +250,17 @@ describe('block spacing', () => {
     const result = applyCommand(selected, commands.setSpacing('sm'));
     const html = serializeHtml(result.state.doc);
 
-    expect(html).toBe('<p data-e2-spacing="sm">One</p><h2 data-e2-spacing="sm">Two</h2>');
+    expect(html).toBe('<p data-td-spacing="sm">One</p><h2 data-td-spacing="sm">Two</h2>');
   });
 
   it('round-trips the spacing attribute', () => {
-    const html = '<h2 data-e2-spacing="xl">Title</h2><p data-e2-spacing="none">Body</p>';
+    const html = '<h2 data-td-spacing="xl">Title</h2><p data-td-spacing="none">Body</p>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
   it('drops unknown spacing tokens while parsing', () => {
-    expect(serializeHtml(parseHtml('<p data-e2-spacing="huge">Body</p>'))).toBe('<p>Body</p>');
+    expect(serializeHtml(parseHtml('<p data-td-spacing="huge">Body</p>'))).toBe('<p>Body</p>');
   });
 
   it('rejects invalid spacing values', () => {

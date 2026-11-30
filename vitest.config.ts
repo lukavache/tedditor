@@ -6,23 +6,23 @@ const resolvePath = (path: string) => fileURLToPath(new URL(path, import.meta.ur
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^@edit2\/core$/, replacement: resolvePath('./packages/core/src/index.ts') },
-      { find: /^@edit2\/dom$/, replacement: resolvePath('./packages/dom/src/index.ts') },
+      { find: /^@tadditor\/core$/, replacement: resolvePath('./packages/core/src/index.ts') },
+      { find: /^@tadditor\/dom$/, replacement: resolvePath('./packages/dom/src/index.ts') },
       {
-        find: /^@edit2\/file-manager$/,
+        find: /^@tadditor\/file-manager$/,
         replacement: resolvePath('./packages/file-manager/src/index.ts'),
       },
       {
-        find: /^@edit2\/source-code$/,
+        find: /^@tadditor\/source-code$/,
         replacement: resolvePath('./packages/source-code/src/index.ts'),
       },
-      { find: /^@edit2\/vue$/, replacement: resolvePath('./packages/vue/src/index.ts') },
-      { find: /^@edit2\/react$/, replacement: resolvePath('./packages/react/src/index.tsx') },
+      { find: /^@tadditor\/vue$/, replacement: resolvePath('./packages/vue/src/index.ts') },
+      { find: /^@tadditor\/react$/, replacement: resolvePath('./packages/react/src/index.tsx') },
       {
-        find: /^@edit2\/angular$/,
+        find: /^@tadditor\/angular$/,
         replacement: resolvePath('./packages/angular/src/public-api.ts'),
       },
-      { find: /^edit2$/, replacement: resolvePath('./packages/edit2/src/index.ts') },
+      { find: /^tadditor$/, replacement: resolvePath('./packages/tadditor/src/index.ts') },
     ],
   },
   test: {

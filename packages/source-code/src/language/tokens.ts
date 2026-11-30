@@ -1,51 +1,51 @@
-/** Edit2 CSS custom properties exposed for theming, with short hints for completions. */
+/** Tadditor CSS custom properties exposed for theming, with short hints for completions. */
 export interface ThemeToken {
-  name: `--e2-${string}`;
+  name: `--td-${string}`;
   description: string;
 }
 
 export const THEME_TOKENS: readonly ThemeToken[] = [
-  { name: '--e2-color-primary', description: 'Primary accent color.' },
-  { name: '--e2-color-primary-soft', description: 'Soft primary background.' },
-  { name: '--e2-color-text', description: 'Default text color.' },
-  { name: '--e2-color-muted', description: 'Secondary text color.' },
-  { name: '--e2-color-surface', description: 'Toolbar and panel surface.' },
-  { name: '--e2-color-bg', description: 'Editor background.' },
-  { name: '--e2-color-border', description: 'Borders and separators.' },
-  { name: '--e2-color-danger', description: 'Destructive actions and errors.' },
-  { name: '--e2-color-warning', description: 'Warnings and unsupported markup.' },
-  { name: '--e2-color-red', description: 'Red palette color.' },
-  { name: '--e2-color-orange', description: 'Orange palette color.' },
-  { name: '--e2-color-yellow', description: 'Yellow palette color.' },
-  { name: '--e2-color-green', description: 'Green palette color.' },
-  { name: '--e2-color-blue', description: 'Blue palette color.' },
-  { name: '--e2-color-purple', description: 'Purple palette color.' },
-  { name: '--e2-color-gray', description: 'Gray palette color.' },
-  { name: '--e2-highlight-red', description: 'Red highlight background.' },
-  { name: '--e2-highlight-orange', description: 'Orange highlight background.' },
-  { name: '--e2-highlight-yellow', description: 'Yellow highlight background.' },
-  { name: '--e2-highlight-green', description: 'Green highlight background.' },
-  { name: '--e2-highlight-blue', description: 'Blue highlight background.' },
-  { name: '--e2-highlight-purple', description: 'Purple highlight background.' },
-  { name: '--e2-highlight-gray', description: 'Gray highlight background.' },
-  { name: '--e2-font-sans', description: 'UI and body font stack.' },
-  { name: '--e2-font-mono', description: 'Monospace font stack.' },
-  { name: '--e2-space-1', description: 'Smallest spacing step.' },
-  { name: '--e2-space-2', description: 'Small spacing step.' },
-  { name: '--e2-space-3', description: 'Medium spacing step.' },
-  { name: '--e2-space-4', description: 'Large spacing step.' },
-  { name: '--e2-space-5', description: 'Largest spacing step.' },
-  { name: '--e2-space-scale', description: 'Multiplier applied to spacing steps.' },
-  { name: '--e2-block-gap', description: 'Vertical gap between blocks.' },
-  { name: '--e2-radius-sm', description: 'Small corner radius.' },
-  { name: '--e2-radius-md', description: 'Medium corner radius.' },
-  { name: '--e2-shadow-md', description: 'Popover and menu shadow.' },
-  { name: '--e2-image-resize-cursor', description: 'Cursor used by image resize handles.' },
+  { name: '--td-color-primary', description: 'Primary accent color.' },
+  { name: '--td-color-primary-soft', description: 'Soft primary background.' },
+  { name: '--td-color-text', description: 'Default text color.' },
+  { name: '--td-color-muted', description: 'Secondary text color.' },
+  { name: '--td-color-surface', description: 'Toolbar and panel surface.' },
+  { name: '--td-color-bg', description: 'Editor background.' },
+  { name: '--td-color-border', description: 'Borders and separators.' },
+  { name: '--td-color-danger', description: 'Destructive actions and errors.' },
+  { name: '--td-color-warning', description: 'Warnings and unsupported markup.' },
+  { name: '--td-color-red', description: 'Red palette color.' },
+  { name: '--td-color-orange', description: 'Orange palette color.' },
+  { name: '--td-color-yellow', description: 'Yellow palette color.' },
+  { name: '--td-color-green', description: 'Green palette color.' },
+  { name: '--td-color-blue', description: 'Blue palette color.' },
+  { name: '--td-color-purple', description: 'Purple palette color.' },
+  { name: '--td-color-gray', description: 'Gray palette color.' },
+  { name: '--td-highlight-red', description: 'Red highlight background.' },
+  { name: '--td-highlight-orange', description: 'Orange highlight background.' },
+  { name: '--td-highlight-yellow', description: 'Yellow highlight background.' },
+  { name: '--td-highlight-green', description: 'Green highlight background.' },
+  { name: '--td-highlight-blue', description: 'Blue highlight background.' },
+  { name: '--td-highlight-purple', description: 'Purple highlight background.' },
+  { name: '--td-highlight-gray', description: 'Gray highlight background.' },
+  { name: '--td-font-sans', description: 'UI and body font stack.' },
+  { name: '--td-font-mono', description: 'Monospace font stack.' },
+  { name: '--td-space-1', description: 'Smallest spacing step.' },
+  { name: '--td-space-2', description: 'Small spacing step.' },
+  { name: '--td-space-3', description: 'Medium spacing step.' },
+  { name: '--td-space-4', description: 'Large spacing step.' },
+  { name: '--td-space-5', description: 'Largest spacing step.' },
+  { name: '--td-space-scale', description: 'Multiplier applied to spacing steps.' },
+  { name: '--td-block-gap', description: 'Vertical gap between blocks.' },
+  { name: '--td-radius-sm', description: 'Small corner radius.' },
+  { name: '--td-radius-md', description: 'Medium corner radius.' },
+  { name: '--td-shadow-md', description: 'Popover and menu shadow.' },
+  { name: '--td-image-resize-cursor', description: 'Cursor used by image resize handles.' },
 ];
 
 const TOKEN_BY_NAME = new Map(THEME_TOKENS.map((token) => [token.name, token]));
 
-const TOKEN_PATTERN = /--e2-[\w-]*/g;
+const TOKEN_PATTERN = /--td-[\w-]*/g;
 
 /** Finds the theme token that starts at or contains the offset, if any. */
 export function themeTokenAt(text: string, offset: number): ThemeToken | null {

@@ -17,7 +17,7 @@ describe('alignment', () => {
     const result = applyCommand(initial, commands.setAlignment('center'));
 
     expect(result.changed).toBe(true);
-    expect(serializeHtml(result.state.doc)).toBe('<p data-e2-align="center">Hello</p>');
+    expect(serializeHtml(result.state.doc)).toBe('<p data-td-align="center">Hello</p>');
     expect(commands.getAlignment(result.state)).toBe('center');
   });
 
@@ -26,12 +26,12 @@ describe('alignment', () => {
     const result = applyCommand(initial, commands.setAlignment('right'));
     const html = serializeHtml(result.state.doc);
 
-    expect(html).toContain('<p data-e2-align="right">One</p>');
-    expect(html).toContain('<h2 data-e2-align="right">Two</h2>');
+    expect(html).toContain('<p data-td-align="right">One</p>');
+    expect(html).toContain('<h2 data-td-align="right">Two</h2>');
   });
 
   it('resets alignment with null', () => {
-    const initial = cursor('<p data-e2-align="center">Hello</p>', 1);
+    const initial = cursor('<p data-td-align="center">Hello</p>', 1);
     const result = applyCommand(initial, commands.setAlignment(null));
 
     expect(serializeHtml(result.state.doc)).toBe('<p>Hello</p>');
@@ -43,7 +43,7 @@ describe('text color and highlight', () => {
     const initial = cursor('<p>Hello</p>', 1, 6);
     const result = applyCommand(initial, commands.setTextColor('red'));
 
-    expect(serializeHtml(result.state.doc)).toBe('<p><span data-e2-color="red">Hello</span></p>');
+    expect(serializeHtml(result.state.doc)).toBe('<p><span data-td-color="red">Hello</span></p>');
     expect(commands.getTextColor(result.state)).toBe('red');
   });
 
@@ -52,7 +52,7 @@ describe('text color and highlight', () => {
     const result = applyCommand(initial, commands.setHighlight('yellow'));
 
     expect(serializeHtml(result.state.doc)).toBe(
-      '<p><span data-e2-highlight="yellow">Hello</span></p>',
+      '<p><span data-td-highlight="yellow">Hello</span></p>',
     );
     expect(commands.getHighlight(result.state)).toBe('yellow');
   });
@@ -62,7 +62,7 @@ describe('text color and highlight', () => {
     const result = applyCommand(initial, commands.setTextColor('#FF5500'));
 
     expect(serializeHtml(result.state.doc)).toBe(
-      '<p><span data-e2-color="#ff5500">Hello</span></p>',
+      '<p><span data-td-color="#ff5500">Hello</span></p>',
     );
     expect(commands.getTextColor(result.state)).toBe('#ff5500');
   });
@@ -72,7 +72,7 @@ describe('text color and highlight', () => {
     const result = applyCommand(initial, commands.setHighlight('#00ff00'));
 
     expect(serializeHtml(result.state.doc)).toBe(
-      '<p><span data-e2-highlight="#00ff00">Hello</span></p>',
+      '<p><span data-td-highlight="#00ff00">Hello</span></p>',
     );
     expect(commands.getHighlight(result.state)).toBe('#00ff00');
 
@@ -82,7 +82,7 @@ describe('text color and highlight', () => {
   });
 
   it('removes color marks with null', () => {
-    const initial = cursor('<p><span data-e2-color="blue">Hello</span></p>', 1, 6);
+    const initial = cursor('<p><span data-td-color="blue">Hello</span></p>', 1, 6);
     const result = applyCommand(initial, commands.setTextColor(null));
 
     expect(serializeHtml(result.state.doc)).toBe('<p>Hello</p>');
@@ -167,13 +167,13 @@ describe('task lists', () => {
 
     expect(result.changed).toBe(true);
     expect(serializeHtml(result.state.doc)).toBe(
-      '<ul data-e2-task-list="true"><li data-e2-checked="false"><p>Buy milk</p></li></ul>',
+      '<ul data-td-task-list="true"><li data-td-checked="false"><p>Buy milk</p></li></ul>',
     );
   });
 
   it('unwraps an existing task list', () => {
     const initial = cursor(
-      '<ul data-e2-task-list="true"><li data-e2-checked="false"><p>Buy milk</p></li></ul>',
+      '<ul data-td-task-list="true"><li data-td-checked="false"><p>Buy milk</p></li></ul>',
       3,
     );
     const result = applyCommand(initial, commands.toggleTaskList);
@@ -186,19 +186,19 @@ describe('task lists', () => {
     const result = applyCommand(initial, commands.toggleTaskList);
     const html = serializeHtml(result.state.doc);
 
-    expect(html).toContain('<ul data-e2-task-list="true">');
-    expect(html).toContain('<li data-e2-checked="false"><p>One</p></li>');
-    expect(html).toContain('<li data-e2-checked="false"><p>Two</p></li>');
+    expect(html).toContain('<ul data-td-task-list="true">');
+    expect(html).toContain('<li data-td-checked="false"><p>One</p></li>');
+    expect(html).toContain('<li data-td-checked="false"><p>Two</p></li>');
   });
 
   it('toggles the checked state at the cursor', () => {
     const initial = cursor(
-      '<ul data-e2-task-list="true"><li data-e2-checked="false"><p>Buy milk</p></li></ul>',
+      '<ul data-td-task-list="true"><li data-td-checked="false"><p>Buy milk</p></li></ul>',
       3,
     );
     const result = applyCommand(initial, commands.setTaskChecked());
 
-    expect(serializeHtml(result.state.doc)).toContain('<li data-e2-checked="true">');
+    expect(serializeHtml(result.state.doc)).toContain('<li data-td-checked="true">');
     expect(commands.setTaskChecked(true)(result.state, undefined)).toBe(false);
   });
 });
@@ -206,7 +206,7 @@ describe('task lists', () => {
 describe('phase 1 sanitizer allowlist', () => {
   it('keeps color, highlight and task list markup', () => {
     const html =
-      '<p data-e2-align="center"><span data-e2-color="red"><span data-e2-highlight="yellow">Hi</span></span></p><ul data-e2-task-list="true"><li data-e2-checked="true"><p><sup>1</sup><sub>2</sub></p></li></ul>';
+      '<p data-td-align="center"><span data-td-color="red"><span data-td-highlight="yellow">Hi</span></span></p><ul data-td-task-list="true"><li data-td-checked="true"><p><sup>1</sup><sub>2</sub></p></li></ul>';
 
     expect(sanitizeHtml(html)).toBe(html);
   });

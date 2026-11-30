@@ -229,9 +229,9 @@ describe('paste fixtures', () => {
     );
   });
 
-  it('keeps Edit2 block and task attributes from stored HTML', () => {
+  it('keeps Tadditor block and task attributes from stored HTML', () => {
     const html =
-      '<p data-e2-spacing="lg" data-e2-align="center">Centered</p><ul data-e2-task-list="true"><li data-e2-checked="true"><p>Done</p></li></ul>';
+      '<p data-td-spacing="lg" data-td-align="center">Centered</p><ul data-td-task-list="true"><li data-td-checked="true"><p>Done</p></li></ul>';
 
     expect(parseClipboard(html)).toBe(html);
   });

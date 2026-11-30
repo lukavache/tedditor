@@ -11,18 +11,18 @@ export function createTaskItemNodeView(
   getPos: () => number | undefined,
 ): NodeView {
   const wrapper = document.createElement('li');
-  wrapper.className = 'e2-task-item';
+  wrapper.className = 'td-task-item';
   wrapper.dataset.checked = String(Boolean(node.attrs.checked));
 
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
-  checkbox.className = 'e2-task-item__checkbox';
+  checkbox.className = 'td-task-item__checkbox';
   checkbox.checked = Boolean(node.attrs.checked);
   checkbox.setAttribute('aria-label', 'Toggle task');
   checkbox.setAttribute('contenteditable', 'false');
 
   const content = document.createElement('div');
-  content.className = 'e2-task-item__content';
+  content.className = 'td-task-item__content';
 
   wrapper.append(checkbox, content);
 

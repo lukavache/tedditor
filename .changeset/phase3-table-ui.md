@@ -1,8 +1,8 @@
 ---
 
-"@edit2/core": minor
-"@edit2/dom": minor
-"edit2": minor
+"@tadditor/core": minor
+"@tadditor/dom": minor
+"tadditor": minor
 ---
 
 Add the table editing UI and cell styling.
@@ -13,9 +13,9 @@ split, header row toggling, even column widths, cell alignment (horizontal and v
 backgrounds, per-cell border emphasis (`none`/`strong`) and table deletion. Configure it with
 `tableToolbar: false` or `table-toolbar="false"`.
 
-New schema attributes: cells accept `data-e2-cell-align`, `data-e2-cell-valign`, `data-e2-cell-bg`
-and `data-e2-cell-border`; tables accept `data-e2-bordered`, `data-e2-striped` and
-`data-e2-compact`. New commands: `setTableCellAlignment`, `setTableCellVerticalAlignment`,
+New schema attributes: cells accept `data-td-cell-align`, `data-td-cell-valign`, `data-td-cell-bg`
+and `data-td-cell-border`; tables accept `data-td-bordered`, `data-td-striped` and
+`data-td-compact`. New commands: `setTableCellAlignment`, `setTableCellVerticalAlignment`,
 `setTableCellBackground`, `setTableCellBorder`, `setTableStyle`, `toggleTableStyle`,
 `tableDistributeColumns`, `tableToggleHeaderColumn` and `tableToggleHeaderCell`. The editor exposes
 matching `setTableCellAlignment`, `setTableCellVerticalAlignment`, `setTableCellBackground`,
@@ -36,5 +36,5 @@ Right-clicking inside a table opens a compact actions menu with the structural c
 editing. Disable it with `tableContextMenu: false` or `table-context-menu="false"`.
 
 The insert-table picker can also import CSV (plus semicolon- and tab-separated text) as a table.
-`parseCsv()` and `insertTableFromCsv()` are exported from `@edit2/core`; the editor has a matching
+`parseCsv()` and `insertTableFromCsv()` are exported from `@tadditor/core`; the editor has a matching
 `insertTableFromCsv()` method. Quoted fields, escaped quotes and embedded newlines are supported.

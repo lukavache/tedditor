@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  external: ['@edit2/core', '@edit2/dom', /^prosemirror-/],
+  external: ['@tadditor/core', '@tadditor/dom', /^prosemirror-/],
 });

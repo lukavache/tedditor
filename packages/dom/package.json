@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/dom",
+  "name": "@tadditor/dom",
   "version": "0.0.0",
-  "description": "DOM mount and toolbar for Edit2.",
+  "description": "DOM mount and toolbar for Tadditor.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -33,9 +33,9 @@
     "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"
   },
   "dependencies": {
-    "@edit2/core": "workspace:*",
-    "@edit2/file-manager": "workspace:*",
-    "@edit2/source-code": "workspace:*",
+    "@tadditor/core": "workspace:*",
+    "@tadditor/file-manager": "workspace:*",
+    "@tadditor/source-code": "workspace:*",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-tables": "^1.8.5",

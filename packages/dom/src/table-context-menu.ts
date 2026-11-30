@@ -17,11 +17,11 @@ export interface TableContextMenuOptions {
 
 const GROUPS_TEMPLATE = TABLE_MENU_GROUPS.map(
   (group) => `
-    <div class="e2-table-context-menu__group" role="group" aria-label="${group.label}">
+    <div class="td-table-context-menu__group" role="group" aria-label="${group.label}">
       ${group.items
         .map(
           (item) =>
-            `<button type="button" role="menuitem" class="e2-table-context-menu__item" data-table-command="${item.command}">${item.label}</button>`,
+            `<button type="button" role="menuitem" class="td-table-context-menu__item" data-table-command="${item.command}">${item.label}</button>`,
         )
         .join('')}
     </div>`,
@@ -29,8 +29,8 @@ const GROUPS_TEMPLATE = TABLE_MENU_GROUPS.map(
 
 const TEMPLATE = `
   ${GROUPS_TEMPLATE}
-  <div class="e2-table-context-menu__group" role="group" aria-label="Caption">
-    <button type="button" role="menuitem" class="e2-table-context-menu__item" data-table-command="caption">Edit caption</button>
+  <div class="td-table-context-menu__group" role="group" aria-label="Caption">
+    <button type="button" role="menuitem" class="td-table-context-menu__item" data-table-command="caption">Edit caption</button>
   </div>
 `;
 
@@ -42,7 +42,7 @@ class TableContextMenu {
     private readonly options: TableContextMenuOptions,
   ) {
     this.element = document.createElement('div');
-    this.element.className = 'e2-table-context-menu';
+    this.element.className = 'td-table-context-menu';
     this.element.setAttribute('role', 'menu');
     this.element.setAttribute('aria-label', 'Table actions');
     this.element.hidden = true;

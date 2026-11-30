@@ -1,10 +1,10 @@
-# Edit2
+# Tadditor
 
 Open-source, framework-agnostic rich text editor for CMS and admin panels.
 
 > **Status:** Phase 1 — core MVP in progress. The API is not stable yet.
 
-Edit2 is built on ProseMirror and aims to make the hard parts of a production editor
+Tadditor is built on ProseMirror and aims to make the hard parts of a production editor
 first-class:
 
 - Clean, stable HTML output
@@ -39,17 +39,17 @@ The current skeleton supports:
   drag-to-move, corner-handle resizing, a selection toolbar (align, alt text, link, replace,
   delete) and a missing-alt warning
 - File-manager adapters for any storage backend, plus a default XHR upload adapter
-- Token-based block spacing (`none`-`xl`) via `data-e2-spacing`, scaled with container queries
+- Token-based block spacing (`none`-`xl`) via `data-td-spacing`, scaled with container queries
 - Logical box margin/padding, per-breakpoint overrides and named block widths from a generated,
   CSP-nonceable stylesheet
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
-- Form-associated `<edit2-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
+- Form-associated `<tadditor-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
 
 ```ts
-import { createEditor } from 'edit2';
-import 'edit2/style.css';
+import { createEditor } from 'tadditor';
+import 'tadditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
@@ -94,7 +94,7 @@ editor.runCommand('insertBang'); // commands contributed by plugins
 ### Images and file managers
 
 ```ts
-import { createEditor, createUploadAdapter } from 'edit2';
+import { createEditor, createUploadAdapter } from 'tadditor';
 
 const editor = createEditor({
   target: '#editor',
@@ -119,7 +119,7 @@ const editor = createEditor({
   for 1 px steps. The aspect ratio is preserved and `editor.resizeImageBy(delta)` exposes the same
   behaviour to host UI.
 - A `blob:` preview appears immediately. While the upload runs, the image shows an overlay with its
-  progress and a Cancel button; `edit2:upload-progress` also reports `{ loaded, total, percent }`.
+  progress and a Cancel button; `tadditor:upload-progress` also reports `{ loaded, total, percent }`.
 - `editor.cancelUpload(uploadId)` aborts an in-flight upload and removes its preview (or restores the
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
@@ -134,7 +134,7 @@ const editor = createEditor({
 - Click an image to open its floating toolbar: align left/center/right, float left/right so text
   wraps around it, edit the image, insert or edit a link, toggle a caption, replace the file, or
   delete the image. Replacing keeps the size, alignment and alt text. Floats are stored as
-  `data-e2-float` and cannot be combined with a caption.
+  `data-td-float` and cannot be combined with a caption.
 - The Edit action opens a full image dialog with a live URL preview, alt text, title, caption,
   alignment, text wrapping and width controls. Applying a URL swaps the rendered `<img src>`;
   clearing the width restores the natural size. The width field is in pixels and cannot go below
@@ -148,9 +148,9 @@ const editor = createEditor({
 - `imageToolbar: false` (or `image-toolbar="false"` on the element) disables the floating toolbar.
 - Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
   production HTML.
-- If your media library has its own modal, implement `browse()`; Edit2 calls it and skips the
+- If your media library has its own modal, implement `browse()`; Tadditor calls it and skips the
   built-in browser. Return one item or an array.
-- Without `browse()`, implement `list()` and Edit2 opens its built-in media browser with search,
+- Without `browse()`, implement `list()` and Tadditor opens its built-in media browser with search,
   thumbnails, upload, drag-drop and cursor pagination. `list()` may return `FileItem[]` or
   `{ items, nextCursor }`.
 - `resolveUrl(item, 'thumbnail')` can serve transformed variants in the browser and
@@ -171,9 +171,9 @@ const fileManager = {
 };
 ```
 
-Media-browser events are dispatched on `editor.root` and bubble through `<edit2-editor>`:
-`edit2:file-browse`, `edit2:upload-start`, `edit2:upload-progress`, `edit2:upload-success` and
-`edit2:upload-error`.
+Media-browser events are dispatched on `editor.root` and bubble through `<tadditor-editor>`:
+`tadditor:file-browse`, `tadditor:upload-start`, `tadditor:upload-progress`, `tadditor:upload-success` and
+`tadditor:upload-error`.
 
 Copy-paste recipes for Express, S3 presigned PUT, Cloudinary, a custom `browse()` modal and cursor
 pagination live in [`docs/file-manager-recipes.md`](docs/file-manager-recipes.md).
@@ -181,25 +181,25 @@ pagination live in [`docs/file-manager-recipes.md`](docs/file-manager-recipes.md
 ### Custom element
 
 ```ts
-import { defineEdit2Element } from '@edit2/dom';
-import '@edit2/dom/style.css';
+import { defineTadditorElement } from '@tadditor/dom';
+import '@tadditor/dom/style.css';
 
-defineEdit2Element();
+defineTadditorElement();
 ```
 
 ```html
 <form>
-  <edit2-editor name="content" toolbar="full" aria-label="Article body">
+  <tadditor-editor name="content" toolbar="full" aria-label="Article body">
     <h1>Hello</h1>
     <p>Initial content comes from the light DOM or the <code>value</code> attribute.</p>
-  </edit2-editor>
+  </tadditor-editor>
   <button type="submit">Save</button>
 </form>
 
 <script type="module">
-  const element = document.querySelector('edit2-editor');
+  const element = document.querySelector('tadditor-editor');
 
-  element.addEventListener('edit2:change', (event) => {
+  element.addEventListener('tadditor:change', (event) => {
     console.log(event.detail.html, event.detail.json);
   });
 
@@ -217,14 +217,14 @@ select tokens (`bold,italic,|,link,align,color,highlight`).
 
 ```tsx
 import { useRef } from 'react';
-import { Edit2Editor, type Edit2EditorHandle } from '@edit2/react';
-import '@edit2/dom/style.css';
+import { TadditorEditor, type TadditorEditorHandle } from '@tadditor/react';
+import '@tadditor/dom/style.css';
 
 export function ArticleBody() {
-  const ref = useRef<Edit2EditorHandle>(null);
+  const ref = useRef<TadditorEditorHandle>(null);
 
   return (
-    <Edit2Editor
+    <TadditorEditor
       ref={ref}
       name="content"
       defaultValue="<p>Hello</p>"
@@ -241,14 +241,14 @@ export function ArticleBody() {
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Edit2Editor } from '@edit2/vue';
-import '@edit2/dom/style.css';
+import { TadditorEditor } from '@tadditor/vue';
+import '@tadditor/dom/style.css';
 
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <Edit2Editor v-model="html" toolbar="full" aria-label="Article body" />
+  <TadditorEditor v-model="html" toolbar="full" aria-label="Article body" />
 </template>
 ```
 
@@ -257,15 +257,15 @@ const html = ref('<p>Hello</p>');
 ```ts
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Edit2AngularEditor } from '@edit2/angular';
-import '@edit2/dom/style.css';
+import { TadditorAngularEditor } from '@tadditor/angular';
+import '@tadditor/dom/style.css';
 
 @Component({
   selector: 'app-article-body',
   standalone: true,
-  imports: [FormsModule, Edit2AngularEditor],
+  imports: [FormsModule, TadditorAngularEditor],
   template: `
-    <edit2-angular-editor
+    <tadditor-angular-editor
       name="content"
       [(ngModel)]="html"
       toolbar="full"
@@ -278,22 +278,22 @@ export class ArticleBodyComponent {
 }
 ```
 
-`@edit2/angular` is a standalone component that wraps `<edit2-editor>` and implements
+`@tadditor/angular` is a standalone component that wraps `<tadditor-editor>` and implements
 `ControlValueAccessor` and `Validator`, so `ngModel` and reactive forms work without adapters.
-`provideEdit2({ config, fileManager })` supplies app-wide defaults.
+`provideTadditor({ config, fileManager })` supplies app-wide defaults.
 
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
-<script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tadditor/dist/style.css" />
+<script src="https://unpkg.com/tadditor/dist/tadditor.global.js"></script>
 
-<edit2-editor name="content" toolbar="full">
+<tadditor-editor name="content" toolbar="full">
   <p>Initial content</p>
-</edit2-editor>
+</tadditor-editor>
 ```
 
-The IIFE bundle exposes the same API on `window.Edit2` and registers the custom element on load. It
+The IIFE bundle exposes the same API on `window.Tadditor` and registers the custom element on load. It
 cannot code-split, so it bundles source mode too; use the ESM package if the lazy source chunk matters.
 
 ## Packages
@@ -304,10 +304,10 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 | `packages/dom`          | DOM mount, toolbar, images and editor lifecycle             |
 | `packages/file-manager` | Adapter contract, file picker and default upload adapter    |
 | `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
-| `packages/react`        | React wrapper over `<edit2-editor>`                         |
-| `packages/vue`          | Vue 3 wrapper over `<edit2-editor>`                         |
+| `packages/react`        | React wrapper over `<tadditor-editor>`                      |
+| `packages/vue`          | Vue 3 wrapper over `<tadditor-editor>`                      |
 | `packages/angular`      | Angular standalone component with forms integration         |
-| `packages/edit2`        | Public meta package with ESM/CJS and the CDN IIFE bundle    |
+| `packages/tadditor`     | Public meta package with ESM/CJS and the CDN IIFE bundle    |
 
 ## Scripts
 
@@ -336,7 +336,7 @@ packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/vue         Vue 3 wrapper over the custom element
 packages/angular     Angular standalone component and forms integration
-packages/edit2       Public package and CDN bundle
+packages/tadditor       Public package and CDN bundle
 apps/playground      Vite demo and manual test surface
 examples/cdn         Script-tag example
 examples/react       Vite + React CMS example

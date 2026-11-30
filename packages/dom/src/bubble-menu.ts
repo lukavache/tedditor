@@ -1,4 +1,4 @@
-import { schema } from '@edit2/core';
+import { schema } from '@tadditor/core';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 
@@ -60,7 +60,7 @@ class BubbleMenuView {
     private readonly options: BubbleMenuOptions,
   ) {
     this.element = document.createElement('div');
-    this.element.className = 'e2-bubble-menu';
+    this.element.className = 'td-bubble-menu';
     this.element.setAttribute('role', 'toolbar');
     this.element.setAttribute('aria-label', 'Text formatting');
     this.element.hidden = true;
@@ -68,7 +68,7 @@ class BubbleMenuView {
     for (const item of ITEMS) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'e2-button e2-bubble-button';
+      button.className = 'td-button td-bubble-button';
       button.dataset.bubbleCommand = item.command;
       button.title = item.title;
       button.setAttribute('aria-label', item.title);

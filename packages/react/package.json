@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/react",
+  "name": "@tadditor/react",
   "version": "0.0.0",
-  "description": "React wrapper for the Edit2 custom element.",
+  "description": "React wrapper for the Tadditor custom element.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -34,9 +34,9 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@edit2/core": "workspace:*",
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*"
+    "@tadditor/core": "workspace:*",
+    "@tadditor/dom": "workspace:*",
+    "@tadditor/file-manager": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.1",

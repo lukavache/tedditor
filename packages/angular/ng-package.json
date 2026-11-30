@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "dist",
-  "allowedNonPeerDependencies": ["@edit2/dom", "@edit2/file-manager", "tslib"],
+  "allowedNonPeerDependencies": ["@tadditor/dom", "@tadditor/file-manager", "tslib"],
   "lib": {
     "entryFile": "src/public-api.ts"
   }

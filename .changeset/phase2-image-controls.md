@@ -1,13 +1,13 @@
 ---
 
-"@edit2/core": minor
-"@edit2/dom": minor
-"edit2": minor
+"@tadditor/core": minor
+"@tadditor/dom": minor
+"tadditor": minor
 ---
 
 Add image alignment, alt-text editing and a selection toolbar.
 
-Images gain an `alignment` attribute (`left`, `center`, `right`) serialized as `data-e2-align` on the
+Images gain an `alignment` attribute (`left`, `center`, `right`) serialized as `data-td-align` on the
 `<img>`, with matching `setImageAlignment()`, `setImageAlt()`, `removeImage()` and
 `replaceImageFile()` APIs. Replacing a file keeps the previous width, alignment, alt text and title.
 
