@@ -3,65 +3,200 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6f1" />
     <meta
       name="description"
-      content="Tadditor form-associated custom element demo — submit editor HTML with a native form."
+      content="Tadditor form-associated custom element demo — drop the editor into any HTML form and submit its HTML as a normal field."
     />
     <title>Tadditor · Custom element</title>
+
+    <link rel="icon" href="/brand/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/icon-16.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tadditor" />
+    <meta property="og:title" content="Tadditor · Custom element" />
+    <meta
+      property="og:description"
+      content="A form-associated rich text editor custom element with native form submission, reset and typed events."
+    />
+    <meta property="og:image" content="/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/brand/og-image.png" />
+
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('tadditor-theme');
+          const dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
-    <main class="page">
-      <header class="hero">
-        <p class="eyebrow">Tadditor · Custom element</p>
-        <h1>&lt;tadditor-editor&gt;<br />Form-associated.</h1>
-        <p class="lede">
-          Drop the element into any HTML form. Its HTML value is submitted as a normal form field,
-          reset restores the initial content, and changes emit <code>tadditor:change</code>.
-        </p>
-      </header>
+    <a class="skip-link" href="#element-form">Skip to the form</a>
 
-      <section class="card" aria-labelledby="element-title">
-        <div class="card-header">
-          <div>
-            <h2 id="element-title">Form demo</h2>
-            <p>Native form submission, reset and change events.</p>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Tadditor home">
+          <img
+            class="brand-logo brand-logo--light"
+            src="/brand/logo.png"
+            alt="Tadditor"
+            width="140"
+            height="38"
+          />
+          <img
+            class="brand-logo brand-logo--dark"
+            src="/brand/logo-dark.png"
+            alt=""
+            width="140"
+            height="38"
+            aria-hidden="true"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/#features">Features</a>
+          <a class="nav-link" href="/#playground">Playground</a>
+          <a class="nav-link" href="/element.html" aria-current="page">Custom element</a>
+          <a
+            class="nav-cta"
+            href="https://github.com/lukavache/tadditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+            <svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12">
+              <path
+                d="M4 12 12 4M6 4h6v6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <path
+                d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero hero--compact shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>Tadditor · Custom element
+          </p>
+          <h1 id="hero-title">One tag.<br />Native forms.</h1>
+          <p class="lede">
+            Drop <code>&lt;tadditor-editor&gt;</code> into any HTML form. Its HTML value is submitted
+            as a normal field, reset restores the initial content, and changes emit
+            <code>tadditor:change</code>.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--ghost" href="/">← Back to the playground</a>
           </div>
-          <a class="link" href="/">← Back to playground</a>
         </div>
-        <form id="element-form" class="element-form">
-          <tadditor-editor name="content" toolbar="full" aria-label="Article body">
-            <h1>Custom element</h1>
-            <p>Edit this, then save the form.</p>
-          </tadditor-editor>
-          <div class="actions element-actions">
-            <button id="save" type="submit">Save form</button>
-            <button id="reset" type="reset">Reset</button>
+      </section>
+
+      <section class="playground shell" aria-labelledby="element-title">
+        <section class="card" aria-labelledby="element-title">
+          <div class="card-header">
+            <div>
+              <h2 id="element-title">Form demo</h2>
+              <p>Native form submission, reset and change events.</p>
+            </div>
           </div>
-        </form>
-      </section>
+          <form id="element-form" class="element-form">
+            <tadditor-editor name="content" toolbar="full" aria-label="Article body">
+              <h1>Custom element</h1>
+              <p>Edit this, then save the form.</p>
+            </tadditor-editor>
+            <div class="actions element-actions">
+              <button id="save" type="submit">Save form</button>
+              <button id="reset" type="reset">Reset</button>
+            </div>
+          </form>
+        </section>
 
-      <section class="output-card" aria-labelledby="submitted-title">
-        <div class="output-header">
-          <h2 id="submitted-title">FormData</h2>
-          <span class="badge">submit</span>
-        </div>
-        <pre id="submitted" aria-live="polite"></pre>
-      </section>
+        <section class="output-card" aria-labelledby="submitted-title">
+          <div class="output-header">
+            <div>
+              <h2 id="submitted-title">FormData</h2>
+              <p>The submitted <code>content</code> field.</p>
+            </div>
+            <span class="badge">submit</span>
+          </div>
+          <pre id="submitted" aria-live="polite"></pre>
+        </section>
 
-      <section class="output-card" aria-labelledby="events-title">
-        <div class="output-header">
-          <h2 id="events-title">tadditor:change</h2>
-          <span class="badge">event</span>
-        </div>
-        <pre id="events" aria-live="polite"></pre>
+        <section class="output-card" aria-labelledby="events-title">
+          <div class="output-header">
+            <div>
+              <h2 id="events-title">tadditor:change</h2>
+              <p>Every edit, delivered as a typed event.</p>
+            </div>
+            <span class="badge">event</span>
+          </div>
+          <pre id="events" aria-live="polite"></pre>
+        </section>
       </section>
-
-      <footer class="footer">
-        <span>MIT licensed</span>
-        <span>·</span>
-        <span>No telemetry</span>
-      </footer>
     </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-brand">
+          <img src="/brand/symbol.png" alt="" width="36" height="25" />
+          <p>Made with warm brown, a small bear and ProseMirror.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/">Playground</a>
+          <a href="/#features">Features</a>
+          <a href="https://github.com/lukavache/tadditor" target="_blank" rel="noreferrer">GitHub</a>
+          <span>MIT licensed</span>
+        </nav>
+      </div>
+    </footer>
 
     <script type="module" src="/src/element-demo.ts"></script>
   </body>

@@ -1,6 +1,14 @@
-# Tadditor
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="tadditor-assets/logo-dark.png" />
+    <img src="tadditor-assets/logo.png" alt="Tadditor" width="320" />
+  </picture>
+</p>
 
-Open-source, framework-agnostic rich text editor for CMS and admin panels.
+<p align="center">
+  <strong>Rich text that feels at home.</strong><br />
+  Open-source, framework-agnostic rich text editor for CMS and admin panels.
+</p>
 
 > **Status:** Phase 1 — core MVP in progress. The API is not stable yet.
 
@@ -336,7 +344,7 @@ packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/vue         Vue 3 wrapper over the custom element
 packages/angular     Angular standalone component and forms integration
-packages/tadditor       Public package and CDN bundle
+packages/tadditor    Public package and CDN bundle
 apps/playground      Vite demo and manual test surface
 examples/cdn         Script-tag example
 examples/react       Vite + React CMS example
@@ -344,7 +352,23 @@ examples/vue         Vite + Vue CMS example
 examples/angular     Angular CLI CMS example
 docs/                Architecture notes and ADRs
 e2e/                 Playwright tests
+tadditor-assets/     Logo, icons and the Warm Brown brand kit
 ```
+
+## Brand
+
+Tadditor's visual identity is the **Warm Brown** palette: a small bear with a pencil, espresso
+linework and cream paper. The full kit (logo, symbol, favicons and app icons) lives in
+[`tadditor-assets/`](tadditor-assets/), with copies served by the playground from
+`apps/playground/public/brand/`.
+
+| Token      | Hex       | Role                  |
+| ---------- | --------- | --------------------- |
+| Espresso   | `#4A2C1E` | Primary ink and CTA   |
+| Cocoa      | `#6D3F2A` | Secondary ink         |
+| Teddy      | `#A97852` | Accent and highlights |
+| Cream      | `#EEDCC9` | Surfaces and chips    |
+| Background | `#FAF6F1` | Page and paper        |
 
 ## Contributing
 

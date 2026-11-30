@@ -7,6 +7,9 @@ import {
 } from 'tadditor';
 import 'tadditor/style.css';
 import './demo.css';
+import { initTheme } from './theme';
+
+initTheme();
 
 const output = document.querySelector<HTMLElement>('#output');
 const uploadStatus = document.querySelector<HTMLElement>('#upload-status');
@@ -182,3 +185,19 @@ document
     button.textContent = next ? 'Enable editing' : 'Enable read-only';
     editor.setReadOnly(next);
   });
+
+const copyButton = document.querySelector<HTMLButtonElement>('#copy-output');
+
+copyButton?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(editor.getHTML());
+    copyButton.dataset.state = 'copied';
+    copyButton.textContent = 'Copied!';
+    window.setTimeout(() => {
+      delete copyButton.dataset.state;
+      copyButton.textContent = 'Copy HTML';
+    }, 1600);
+  } catch {
+    copyButton.textContent = 'Copy failed';
+  }
+});

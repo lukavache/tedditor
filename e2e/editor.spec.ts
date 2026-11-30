@@ -30,6 +30,8 @@ test('inserts a table from the grid picker and edits it with the floating toolba
   await page.goto('/');
 
   await page.locator('.td-prosemirror').click();
+  // The sample document already contains a table; insert after it instead of relying on click geometry.
+  await page.keyboard.press('Control+End');
   await page.locator('.td-toolbar-row button[data-command="table"]').click();
   await expect(page.locator('.td-table-picker')).toBeVisible();
 
@@ -55,6 +57,8 @@ test('opens a table actions menu on right-click', async ({ page }) => {
   await page.goto('/');
 
   await page.locator('.td-prosemirror').click();
+  // The sample document already contains a table; insert after it instead of relying on click geometry.
+  await page.keyboard.press('Control+End');
   await page.locator('.td-toolbar-row button[data-command="table"]').click();
   await page.locator('.td-table-picker__cell[data-row="2"][data-column="2"]').click();
 
@@ -73,6 +77,8 @@ test('imports a table from a CSV file', async ({ page }) => {
   await page.goto('/');
 
   await page.locator('.td-prosemirror').click();
+  // The sample document already contains a table; import after it instead of relying on click geometry.
+  await page.keyboard.press('Control+End');
   const chooserPromise = page.waitForEvent('filechooser');
   await page.locator('.td-toolbar-row button[data-command="table"]').click();
   await page.locator('.td-table-picker__import').click();
