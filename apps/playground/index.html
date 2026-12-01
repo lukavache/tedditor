@@ -45,6 +45,19 @@
         }
       })();
     </script>
+    <style>
+      /* Paint the right canvas before the stylesheet arrives so neither theme flashes. */
+      html {
+        color-scheme: light;
+        background-color: #faf6f1;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        background-color: #140e09;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/demo.css" />
   </head>
   <body>
     <a class="skip-link" href="#playground">Skip to the playground</a>

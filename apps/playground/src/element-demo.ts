@@ -1,6 +1,4 @@
 import { defineTadditorElement } from '@tadditor/dom';
-import 'tadditor/style.css';
-import './demo.css';
 import { initTheme } from './theme';
 
 initTheme();

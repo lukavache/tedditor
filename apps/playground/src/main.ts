@@ -5,8 +5,6 @@ import {
   readFileAsDataUrl,
   type SpacingValue,
 } from 'tadditor';
-import 'tadditor/style.css';
-import './demo.css';
 import { initTheme } from './theme';
 
 initTheme();
