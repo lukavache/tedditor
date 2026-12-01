@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('tadditor-editor custom element', () => {
+test.describe('tedditor-editor custom element', () => {
   test('submits editor HTML through a native form', async ({ page }) => {
     await page.goto('/element.html');
 
-    const element = page.locator('tadditor-editor');
+    const element = page.locator('tedditor-editor');
     await expect(element.locator('h1')).toHaveText('Custom element');
 
     await element.locator('.td-prosemirror').click();
@@ -20,7 +20,7 @@ test.describe('tadditor-editor custom element', () => {
   test('restores initial HTML on form reset', async ({ page }) => {
     await page.goto('/element.html');
 
-    const element = page.locator('tadditor-editor');
+    const element = page.locator('tedditor-editor');
     await element.locator('.td-prosemirror').click();
     await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type('Changed');

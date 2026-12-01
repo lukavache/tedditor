@@ -214,9 +214,9 @@ importers:
 
   apps/playground:
     dependencies:
-      tadditor:
+      tedditor:
         specifier: workspace:*
-        version: link:../../packages/tadditor
+        version: link:../../packages/tedditor
     devDependencies:
       typescript:
         specifier: ^5.9.3
@@ -239,13 +239,13 @@ importers:
       '@angular/platform-browser':
         specifier: ^21.2.26
         version: 21.2.26(@angular/common@21.2.26(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))
-      '@tadditor/angular':
+      '@tedditor/angular':
         specifier: workspace:*
         version: link:../../packages/angular
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
       rxjs:
@@ -273,13 +273,13 @@ importers:
 
   examples/react:
     dependencies:
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
-      '@tadditor/react':
+      '@tedditor/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -307,13 +307,13 @@ importers:
 
   examples/vue:
     dependencies:
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
-      '@tadditor/vue':
+      '@tedditor/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       vue:
@@ -335,10 +335,10 @@ importers:
 
   packages/angular:
     dependencies:
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
       tslib:
@@ -421,13 +421,13 @@ importers:
 
   packages/dom:
     dependencies:
-      '@tadditor/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
-      '@tadditor/source-code':
+      '@tedditor/source-code':
         specifier: workspace:*
         version: link:../source-code
       prosemirror-model:
@@ -458,7 +458,7 @@ importers:
 
   packages/file-manager:
     dependencies:
-      '@tadditor/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -471,13 +471,13 @@ importers:
 
   packages/react:
     dependencies:
-      '@tadditor/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
     devDependencies:
@@ -555,15 +555,15 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/tadditor:
+  packages/tedditor:
     dependencies:
-      '@tadditor/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
     devDependencies:
@@ -576,10 +576,10 @@ importers:
 
   packages/vue:
     dependencies:
-      '@tadditor/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@tadditor/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
     devDependencies:

@@ -15,7 +15,7 @@ export function isSafeUrl(url: string): boolean {
   if (!url) return false;
 
   try {
-    const parsed = new URL(url, 'https://tadditor.invalid');
+    const parsed = new URL(url, 'https://tedditor.invalid');
     return SAFE_URL_PROTOCOLS.has(parsed.protocol);
   } catch {
     return false;
@@ -33,7 +33,7 @@ export function isSafeImageUrl(url: string | null | undefined): boolean {
   if (IMAGE_DATA_URL.test(url)) return true;
 
   try {
-    const parsed = new URL(url, 'https://tadditor.invalid');
+    const parsed = new URL(url, 'https://tedditor.invalid');
     return (
       parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'blob:'
     );

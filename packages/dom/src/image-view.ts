@@ -1,4 +1,4 @@
-import { isImageAlignment, isImageFloat, isImageLoading } from '@tadditor/core';
+import { isImageAlignment, isImageFloat, isImageLoading } from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView, NodeView } from 'prosemirror-view';
 
@@ -60,7 +60,7 @@ export interface ImageNodeViewOptions {
   onDragEnd?: () => void;
   /** Called when the alt-text warning is activated. */
   onRequestAlt?: (pos: number) => void;
-  /** Target that receives the editor's `tadditor:upload-*` events. */
+  /** Target that receives the editor's `tedditor:upload-*` events. */
   uploadEvents?: EventTarget;
   /** Called when the upload overlay's cancel action is pressed. */
   onCancelUpload?: (uploadId: string) => void;
@@ -446,18 +446,18 @@ export function createImageNodeView(
     const detail = (event as CustomEvent<{ uploadId?: string; percent?: number | null }>).detail;
     if (!detail?.uploadId || detail.uploadId !== currentUploadId()) return;
 
-    if (event.type === 'tadditor:upload-progress') {
+    if (event.type === 'tedditor:upload-progress') {
       uploadPercent = typeof detail.percent === 'number' ? detail.percent : null;
       renderUpload();
     }
   };
 
   const UPLOAD_EVENTS = [
-    'tadditor:upload-start',
-    'tadditor:upload-progress',
-    'tadditor:upload-success',
-    'tadditor:upload-error',
-    'tadditor:upload-cancel',
+    'tedditor:upload-start',
+    'tedditor:upload-progress',
+    'tedditor:upload-success',
+    'tedditor:upload-error',
+    'tedditor:upload-cancel',
   ] as const;
 
   wrapper.addEventListener('dragstart', handleDragStart);

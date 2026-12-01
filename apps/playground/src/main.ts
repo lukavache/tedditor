@@ -4,7 +4,7 @@ import {
   type FileManagerAdapter,
   readFileAsDataUrl,
   type SpacingValue,
-} from 'tadditor';
+} from 'tedditor';
 import { initTheme } from './theme';
 
 initTheme();
@@ -41,7 +41,7 @@ const mockFileManager: FileManagerAdapter = {
 const editor = createEditor({
   target: '#editor',
   content: `
-    <h1>Tadditor</h1>
+    <h1>Tedditor</h1>
     <p>An open-source, framework-agnostic editor for <strong>CMS and admin panels</strong>.</p>
     <p>Try <em>formatting</em>, <a href="https://example.com">links</a>, headings, lists, quotes, images and undo/redo, then inspect the HTML output below.</p>
     <p data-td-align="center"><span data-td-color="blue">Centered, colored text</span> with <span data-td-highlight="yellow">a highlight</span> and H<sub>2</sub>O / E = mc<sup>2</sup>.</p>
@@ -75,7 +75,7 @@ const editor = createEditor({
   `,
   toolbar: 'full',
   placeholder: 'Start writing…',
-  ariaLabel: 'Tadditor playground editor',
+  ariaLabel: 'Tedditor playground editor',
   autofocus: true,
   sourcePreview: true,
   fileManager: mockFileManager,
@@ -91,22 +91,22 @@ function setUploadStatus(text: string) {
   if (uploadStatus) uploadStatus.textContent = text;
 }
 
-editor.root.addEventListener('tadditor:upload-start', (event) => {
+editor.root.addEventListener('tedditor:upload-start', (event) => {
   const { file } = (event as CustomEvent<{ file: File }>).detail;
   setUploadStatus(`Uploading ${file.name}…`);
 });
 
-editor.root.addEventListener('tadditor:upload-progress', (event) => {
+editor.root.addEventListener('tedditor:upload-progress', (event) => {
   const { file, percent } = (event as CustomEvent<{ file: File; percent: number | null }>).detail;
   setUploadStatus(`Uploading ${file.name} — ${percent ?? '…'}%`);
 });
 
-editor.root.addEventListener('tadditor:upload-success', (event) => {
+editor.root.addEventListener('tedditor:upload-success', (event) => {
   const { file } = (event as CustomEvent<{ file: File }>).detail;
   setUploadStatus(`Uploaded ${file.name}`);
 });
 
-editor.root.addEventListener('tadditor:upload-error', (event) => {
+editor.root.addEventListener('tedditor:upload-error', (event) => {
   const { error } = (event as CustomEvent<{ error: unknown }>).detail;
   setUploadStatus(`Upload failed: ${error instanceof Error ? error.message : 'unknown error'}`);
 });

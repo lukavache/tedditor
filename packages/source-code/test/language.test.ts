@@ -165,7 +165,7 @@ describe('css language helpers', () => {
     expect(cssCompletions('<p>Hello</p>', 4)).toBeNull();
   });
 
-  it('completes Tadditor theme tokens inside var()', () => {
+  it('completes Tedditor theme tokens inside var()', () => {
     const text = '<style>p{color:var(--td-col</style>';
     const offset = text.indexOf('--td-col') + '--td-col'.length;
     const items = cssCompletions(text, offset)?.items ?? [];

@@ -25,33 +25,33 @@ import {
   type ValidationErrors,
   type Validator,
 } from '@angular/forms';
-import type { TadditorConfig } from '@tadditor/dom';
+import type { TedditorConfig } from '@tedditor/dom';
 import {
-  defineTadditorElement,
-  type TadditorEditor,
-  type TadditorSelectionInfo,
-} from '@tadditor/dom';
-import type { FileManagerAdapter } from '@tadditor/file-manager';
+  defineTedditorElement,
+  type TedditorEditor,
+  type TedditorSelectionInfo,
+} from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 
-/** Global options supplied through `provideTadditor()`. */
-export interface TadditorAngularGlobalConfig {
+/** Global options supplied through `provideTedditor()`. */
+export interface TedditorAngularGlobalConfig {
   /** Options merged into every editor created by the wrapper. */
-  config?: Partial<TadditorConfig>;
+  config?: Partial<TedditorConfig>;
   /** Default upload/browse adapter. Can be overridden per editor. */
   fileManager?: FileManagerAdapter;
 }
 
-export const TADDITOR_GLOBAL_CONFIG = new InjectionToken<TadditorAngularGlobalConfig>(
-  'TADDITOR_GLOBAL_CONFIG',
+export const TEDDITOR_GLOBAL_CONFIG = new InjectionToken<TedditorAngularGlobalConfig>(
+  'TEDDITOR_GLOBAL_CONFIG',
 );
 
-interface TadditorElementLike extends HTMLElement {
+interface TedditorElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
   disabled: boolean;
   required: boolean;
-  config: Partial<TadditorConfig> | null;
-  getEditor(): TadditorEditor | null;
+  config: Partial<TedditorConfig> | null;
+  getEditor(): TedditorEditor | null;
   setFileManager?(adapter: FileManagerAdapter | null | false): void;
 }
 
@@ -72,32 +72,32 @@ function setOptionalAttribute(element: HTMLElement, name: string, value: unknown
 }
 
 /**
- * Standalone Angular component around `<tadditor-editor>`.
+ * Standalone Angular component around `<tedditor-editor>`.
  *
  * Implements `ControlValueAccessor` for `ngModel`/reactive forms and a required validator. The
  * editor is created and updated outside Angular's zone so typing does not trigger change detection;
  * form and output notifications re-enter the zone.
  */
 @Component({
-  selector: 'tadditor-angular-editor',
+  selector: 'tedditor-angular-editor',
   standalone: true,
   template: '',
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => TadditorAngularEditor),
+      useExisting: forwardRef(() => TedditorAngularEditor),
       multi: true,
     },
     {
       provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => TadditorAngularEditor),
+      useExisting: forwardRef(() => TedditorAngularEditor),
       multi: true,
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class TadditorAngularEditor
+export class TedditorAngularEditor
   implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor, Validator
 {
   /** Controlled HTML value. Prefer `ngModel` or a form control for two-way binding. */
@@ -114,23 +114,23 @@ export class TadditorAngularEditor
   @Input() name?: string;
   @Input() required = false;
   /** Extra options applied through the element's `config` property. */
-  @Input() config?: Partial<TadditorConfig>;
+  @Input() config?: Partial<TedditorConfig>;
   /** Upload/browse adapter applied through the element property. */
   @Input() fileManager?: FileManagerAdapter;
 
   @Output() readonly valueChange = new EventEmitter<string>();
   @Output() readonly change = new EventEmitter<string>();
-  @Output() readonly ready = new EventEmitter<TadditorEditor>();
-  @Output() readonly selection = new EventEmitter<TadditorSelectionInfo>();
+  @Output() readonly ready = new EventEmitter<TedditorEditor>();
+  @Output() readonly selection = new EventEmitter<TedditorSelectionInfo>();
   @Output() readonly editorFocus = new EventEmitter<void>();
   @Output() readonly editorBlur = new EventEmitter<void>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly global = inject(TADDITOR_GLOBAL_CONFIG, { optional: true }) ?? {};
+  private readonly global = inject(TEDDITOR_GLOBAL_CONFIG, { optional: true }) ?? {};
 
-  private element: TadditorElementLike | null = null;
+  private element: TedditorElementLike | null = null;
   private disabled = false;
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
@@ -139,15 +139,15 @@ export class TadditorAngularEditor
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId) || this.element) return;
 
-    defineTadditorElement();
-    const element = document.createElement('tadditor-editor') as TadditorElementLike;
+    defineTedditorElement();
+    const element = document.createElement('tedditor-editor') as TedditorElementLike;
     this.element = element;
 
-    element.addEventListener('tadditor:change', this.handleChange);
-    element.addEventListener('tadditor:ready', this.handleReady);
-    element.addEventListener('tadditor:selection', this.handleSelection);
-    element.addEventListener('tadditor:focus', this.handleFocus);
-    element.addEventListener('tadditor:blur', this.handleBlur);
+    element.addEventListener('tedditor:change', this.handleChange);
+    element.addEventListener('tedditor:ready', this.handleReady);
+    element.addEventListener('tedditor:selection', this.handleSelection);
+    element.addEventListener('tedditor:focus', this.handleFocus);
+    element.addEventListener('tedditor:blur', this.handleBlur);
 
     // ProseMirror creates its own DOM listeners; keeping them outside the Angular zone avoids a
     // change-detection pass on every keystroke.
@@ -168,22 +168,22 @@ export class TadditorAngularEditor
     const element = this.element;
     if (!element) return;
 
-    element.removeEventListener('tadditor:change', this.handleChange);
-    element.removeEventListener('tadditor:ready', this.handleReady);
-    element.removeEventListener('tadditor:selection', this.handleSelection);
-    element.removeEventListener('tadditor:focus', this.handleFocus);
-    element.removeEventListener('tadditor:blur', this.handleBlur);
+    element.removeEventListener('tedditor:change', this.handleChange);
+    element.removeEventListener('tedditor:ready', this.handleReady);
+    element.removeEventListener('tedditor:selection', this.handleSelection);
+    element.removeEventListener('tedditor:focus', this.handleFocus);
+    element.removeEventListener('tedditor:blur', this.handleBlur);
     element.remove();
     this.element = null;
   }
 
-  /** The underlying `TadditorEditor` instance, or `null` before mount. */
-  getEditor(): TadditorEditor | null {
+  /** The underlying `TedditorEditor` instance, or `null` before mount. */
+  getEditor(): TedditorEditor | null {
     return this.element?.getEditor() ?? null;
   }
 
   /** The host custom element, or `null` before mount. */
-  get elementRef(): TadditorElementLike | null {
+  get elementRef(): TedditorElementLike | null {
     return this.element;
   }
 
@@ -259,12 +259,12 @@ export class TadditorAngularEditor
   };
 
   private readonly handleReady = (event: Event): void => {
-    const editor = (event as CustomEvent<{ editor: TadditorEditor }>).detail.editor;
+    const editor = (event as CustomEvent<{ editor: TedditorEditor }>).detail.editor;
     this.zone.run(() => this.ready.emit(editor));
   };
 
   private readonly handleSelection = (event: Event): void => {
-    const detail = (event as CustomEvent<TadditorSelectionInfo>).detail;
+    const detail = (event as CustomEvent<TedditorSelectionInfo>).detail;
     this.zone.run(() => this.selection.emit(detail));
   };
 

@@ -29,5 +29,5 @@ export {
   themeTokenAt,
 } from './language/tokens';
 export { createSourceEditor } from './source-editor';
-export { tadditorSourceTheme } from './theme';
+export { tedditorSourceTheme } from './theme';
 export type { SourceEditor, SourceEditorOptions, SourceModeOptions } from './types';

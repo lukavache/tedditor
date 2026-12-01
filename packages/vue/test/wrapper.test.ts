@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { TadditorEditor } from '../src';
+import { TedditorEditor } from '../src';
 
 const mounted: Array<{ unmount(): void }> = [];
 
@@ -10,11 +10,11 @@ function mount(props: Record<string, unknown> = {}) {
   document.body.append(root);
 
   const app = createApp({
-    render: () => h(TadditorEditor, props),
+    render: () => h(TedditorEditor, props),
   });
   app.mount(root);
   mounted.push(app);
-  return { app, root, element: root.querySelector('tadditor-editor') as HTMLElement };
+  return { app, root, element: root.querySelector('tedditor-editor') as HTMLElement };
 }
 
 afterEach(() => {
@@ -22,7 +22,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('@tadditor/vue', () => {
+describe('@tedditor/vue', () => {
   it('renders the custom element and mounts an editor', async () => {
     const { element } = mount({ defaultValue: '<p>Hello</p>', ariaLabel: 'Article body' });
 
@@ -31,7 +31,7 @@ describe('@tadditor/vue', () => {
     expect((element as HTMLElement & { value: string }).value).toBe('<p>Hello</p>');
   });
 
-  it('emits update:modelValue and change from tadditor:change', async () => {
+  it('emits update:modelValue and change from tedditor:change', async () => {
     const onUpdate = vi.fn();
     const onChange = vi.fn();
     const { element } = mount({
@@ -42,7 +42,7 @@ describe('@tadditor/vue', () => {
 
     await vi.waitFor(() => expect(element.querySelector('.td-prosemirror')).not.toBeNull());
     element.dispatchEvent(
-      new CustomEvent('tadditor:change', {
+      new CustomEvent('tedditor:change', {
         detail: { html: '<p>Two</p>', json: {} },
         bubbles: true,
         composed: true,
@@ -78,7 +78,7 @@ describe('@tadditor/vue', () => {
 
   it('exposes the editor instance and cleans up on unmount', async () => {
     const app = createApp({
-      render: () => h(TadditorEditor, { ref: 'editor', defaultValue: '<p>Hi</p>' }),
+      render: () => h(TedditorEditor, { ref: 'editor', defaultValue: '<p>Hi</p>' }),
     });
     const root = document.createElement('div');
     document.body.append(root);
@@ -89,12 +89,12 @@ describe('@tadditor/vue', () => {
     expect(instance?.getEditor?.()).not.toBeNull();
 
     app.unmount();
-    expect(root.querySelector('tadditor-editor')).toBeNull();
+    expect(root.querySelector('tedditor-editor')).toBeNull();
   });
 
   it('renders on the server without touching the DOM', async () => {
     const html = await renderToString(
-      h(TadditorEditor, {
+      h(TedditorEditor, {
         defaultValue: '<p>SSR</p>',
         toolbar: 'minimal',
         theme: 'dark',
@@ -102,7 +102,7 @@ describe('@tadditor/vue', () => {
       }),
     );
 
-    expect(html).toContain('<tadditor-editor');
+    expect(html).toContain('<tedditor-editor');
     expect(html).toContain('toolbar="minimal"');
     expect(html).toContain('theme="dark"');
     expect(html).toContain('aria-label="Body"');

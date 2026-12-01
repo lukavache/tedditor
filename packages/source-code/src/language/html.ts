@@ -9,7 +9,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import type { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
 import { unknownAttribute } from './attributes';
 
-const DOCUMENT_URI = 'file:///tadditor-source.html';
+const DOCUMENT_URI = 'file:///tedditor-source.html';
 
 const VOID_ELEMENTS = new Set([
   'area',

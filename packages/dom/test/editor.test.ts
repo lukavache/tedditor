@@ -1,10 +1,10 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type TadditorEditor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 
 let container: HTMLElement;
 
-function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TadditorEditor {
+function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TedditorEditor {
   return createEditor({
     target: container,
     content: '<p>Hello</p>',
@@ -12,7 +12,7 @@ function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Taddit
   });
 }
 
-function selectAll(editor: TadditorEditor) {
+function selectAll(editor: TedditorEditor) {
   const { state } = editor.view;
   editor.view.dispatch(
     state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),

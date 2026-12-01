@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Tadditor is pre-1.0. Security fixes are applied to the latest published minor.
+Tedditor is pre-1.0. Security fixes are applied to the latest published minor.
 
 ## Reporting a vulnerability
 
@@ -29,5 +29,5 @@ Security-sensitive areas include:
 - File upload adapters
 - Generated CSS and CSP compatibility
 
-Tadditor sanitizes content by default. Host applications are still responsible for
+Tedditor sanitizes content by default. Host applications are still responsible for
 server-side validation and storage security.

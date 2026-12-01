@@ -229,7 +229,7 @@ describe('paste fixtures', () => {
     );
   });
 
-  it('keeps Tadditor block and task attributes from stored HTML', () => {
+  it('keeps Tedditor block and task attributes from stored HTML', () => {
     const html =
       '<p data-td-spacing="lg" data-td-align="center">Centered</p><ul data-td-task-list="true"><li data-td-checked="true"><p>Done</p></li></ul>';
 

@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { TadditorEditor } from '../src';
+import { TedditorEditor } from '../src';
 
-describe('@tadditor/react SSR', () => {
+describe('@tedditor/react SSR', () => {
   it('imports and renders without a DOM', () => {
     const html = renderToStaticMarkup(
-      <TadditorEditor
+      <TedditorEditor
         defaultValue="<p>Server</p>"
         toolbar="minimal"
         sourcePreview
@@ -14,7 +14,7 @@ describe('@tadditor/react SSR', () => {
       />,
     );
 
-    expect(html).toContain('<tadditor-editor');
+    expect(html).toContain('<tedditor-editor');
     expect(html).toContain('value="&lt;p&gt;Server&lt;/p&gt;"');
     expect(html).toContain('source-preview="true"');
     expect(html).toContain('aria-label="Server body"');

@@ -1,8 +1,8 @@
 ---
 
-'@tadditor/core': minor
-'@tadditor/dom': minor
-'tadditor': minor
+'@tedditor/core': minor
+'@tedditor/dom': minor
+'tedditor': minor
 ---
 
 Add logical box margin and padding for paragraphs and headings. Values use `px`, `rem`, `em`, `%` or

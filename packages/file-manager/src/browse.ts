@@ -45,7 +45,7 @@ function normalizeList(result: FileListResult): ListPage {
   if (!result || typeof result !== 'object' || !Array.isArray(result.items)) {
     throw new FileManagerError(
       'invalid-response',
-      'Tadditor: list() must resolve with an array or { items, nextCursor }.',
+      'Tedditor: list() must resolve with an array or { items, nextCursor }.',
     );
   }
 
@@ -138,7 +138,7 @@ function unlockScroll(): void {
 
 /**
  * An accessible media browser built on the `list()` and `upload()` adapter methods. Hosts with an
- * existing media library should implement `browse()` instead; Tadditor then skips this modal.
+ * existing media library should implement `browse()` instead; Tedditor then skips this modal.
  */
 export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandle {
   const { adapter } = options;
@@ -376,7 +376,7 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
             ? error
             : new FileManagerError(
                 'upload-failed',
-                `Tadditor: could not upload "${file.name}".`,
+                `Tedditor: could not upload "${file.name}".`,
                 error,
               ),
         );

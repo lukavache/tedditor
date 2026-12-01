@@ -1,7 +1,7 @@
 ---
 
-"@tadditor/dom": minor
-"@tadditor/source-code": minor
+"@tedditor/dom": minor
+"@tedditor/source-code": minor
 ---
 
 Add an Apply/Cancel topbar and safety checks to source mode.
@@ -21,7 +21,7 @@ tag balance. Optional end tags are ignored.
 The source editor also gains:
 
 - Emmet expansion with Tab, backed by `@emmetio/codemirror6-plugin`.
-- Class-name completion from the current document, Tadditor `--td-*` theme-token completion and hover,
+- Class-name completion from the current document, Tedditor `--td-*` theme-token completion and hover,
   and custom-property completion.
 - `@media` completion for the configured breakpoints plus a **Breakpoint** button / `Shift-Alt-b`
   that inserts a block.
@@ -29,7 +29,7 @@ The source editor also gains:
   blocks typing in browsers.
 - `sourcePreview: true` / `source-preview` for a split, sandboxed live preview that cannot execute
   scripts.
-- A `@tadditor/source-code` size-limit entry for the lazy chunk.
+- A `@tedditor/source-code` size-limit entry for the lazy chunk.
 
 `createSourceEditor()` gains a `checkLossy` option, and `SourceEditorOptions.onApply`/`onExit` are
 documented as commit/discard actions. `SourceEditorOptions.onChange` is unchanged, so hosts that

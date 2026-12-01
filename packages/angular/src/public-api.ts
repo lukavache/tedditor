@@ -1,6 +1,6 @@
-export { provideTadditor } from './provide-tadditor';
+export { provideTedditor } from './provide-tedditor';
 export {
-  TADDITOR_GLOBAL_CONFIG,
-  TadditorAngularEditor,
-  type TadditorAngularGlobalConfig,
-} from './tadditor-angular-editor.component';
+  TEDDITOR_GLOBAL_CONFIG,
+  TedditorAngularEditor,
+  type TedditorAngularGlobalConfig,
+} from './tedditor-angular-editor.component';

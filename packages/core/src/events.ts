@@ -1,4 +1,4 @@
-import type { ChangePayload, TadditorError } from './types';
+import type { ChangePayload, TedditorError } from './types';
 
 export interface SelectionInfo {
   from: number;
@@ -7,13 +7,13 @@ export interface SelectionInfo {
 }
 
 /** Payloads for the editor's public events. */
-export interface TadditorEventMap {
+export interface TedditorEventMap {
   ready: undefined;
   change: ChangePayload;
   selection: SelectionInfo;
   focus: undefined;
   blur: undefined;
-  error: TadditorError;
+  error: TedditorError;
 }
 
 export type Unsubscribe = () => void;
@@ -22,7 +22,7 @@ export type Unsubscribe = () => void;
  * Small typed event emitter. The editor forwards its events here as well as to the matching
  * `on*` config callbacks, so hosts can choose either style.
  */
-export class TadditorEmitter<Events extends object> {
+export class TedditorEmitter<Events extends object> {
   private readonly listeners = new Map<keyof Events, Set<(payload: never) => void>>();
 
   on<K extends keyof Events>(type: K, listener: (payload: Events[K]) => void): Unsubscribe {

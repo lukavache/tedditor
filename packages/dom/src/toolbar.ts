@@ -4,9 +4,9 @@ import {
   commands,
   normalizeTextColor,
   schema,
-} from '@tadditor/core';
+} from '@tedditor/core';
 import type { EditorState } from 'prosemirror-state';
-import type { TadditorEditor } from './editor';
+import type { TedditorEditor } from './editor';
 import { createSpacingPopover, type SpacingPopoverHandle } from './spacing-popover';
 import { createTablePicker, type TablePickerHandle } from './table-picker';
 
@@ -318,7 +318,7 @@ export function isCommandActive(state: EditorState, command: ToolbarCommand): bo
   }
 }
 
-function applySelect(editor: TadditorEditor, name: ToolbarSelectName, value: string): void {
+function applySelect(editor: TedditorEditor, name: ToolbarSelectName, value: string): void {
   switch (name) {
     case 'align':
       editor.setAlignment(value ? (value as AlignmentValue) : null);
@@ -337,7 +337,7 @@ function applySelect(editor: TadditorEditor, name: ToolbarSelectName, value: str
  * dismiss the native color dialog before the user finishes picking.
  */
 function applyCustomColor(
-  editor: TadditorEditor,
+  editor: TedditorEditor,
   name: 'color' | 'highlight',
   value: string,
 ): void {
@@ -346,7 +346,7 @@ function applyCustomColor(
   command(editor.state, editor.view.dispatch, editor.view);
 }
 
-function selectValue(editor: TadditorEditor, name: ToolbarSelectName): string {
+function selectValue(editor: TedditorEditor, name: ToolbarSelectName): string {
   switch (name) {
     case 'align':
       return editor.getAlignment() ?? '';
@@ -370,7 +370,7 @@ function inputHex(value: string): string | null {
 }
 
 function colorInputValue(
-  editor: TadditorEditor,
+  editor: TedditorEditor,
   name: 'color' | 'highlight',
   value: string,
 ): string {
@@ -414,7 +414,7 @@ const COLLAPSE_WIDTH = 560;
 
 const FOCUSABLE = 'button, select, input';
 
-export function createToolbar(editor: TadditorEditor, items: ToolbarItem[]): Toolbar {
+export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Toolbar {
   const element = document.createElement('div');
   element.className = 'td-toolbar';
   element.setAttribute('role', 'toolbar');

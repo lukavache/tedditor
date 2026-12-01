@@ -1,14 +1,14 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Add figure captions for images.
 
 Images can now be wrapped in `<figure>` with an editable `<figcaption>`. The image toolbar gains a
-Caption toggle, and `TadditorEditor` exposes `setImageCaption()`, `toggleImageCaption()` and
+Caption toggle, and `TedditorEditor` exposes `setImageCaption()`, `toggleImageCaption()` and
 `getImageCaption()`. Captions stay in the document as real block content, so authors edit them
 inline; removing a caption keeps its text as a paragraph after the image.
 

@@ -29,12 +29,12 @@ import {
   serializeHtml,
   type TableStyleFlag,
   type TableStyleOptions,
-  TadditorEmitter,
-  type TadditorError,
-  type TadditorEventMap,
+  TedditorEmitter,
+  type TedditorError,
+  type TedditorEventMap,
   type TextColorValue,
   type Unsubscribe,
-} from '@tadditor/core';
+} from '@tedditor/core';
 import {
   assertFileManagerAdapter,
   type BrowseContext,
@@ -46,8 +46,8 @@ import {
   type FilePicker,
   readFileAsDataUrl,
   stripFileExtension,
-} from '@tadditor/file-manager';
-import type { SourceEditor } from '@tadditor/source-code';
+} from '@tedditor/file-manager';
+import type { SourceEditor } from '@tedditor/source-code';
 import { Fragment, Slice } from 'prosemirror-model';
 import {
   type Command,
@@ -60,7 +60,7 @@ import {
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
-import { type NormalizedTadditorConfig, normalizeConfig, type TadditorConfig } from './config';
+import { type NormalizedTedditorConfig, normalizeConfig, type TedditorConfig } from './config';
 import { ContentStyleSheet } from './content-stylesheet';
 import { createImageDialog, type ImageDialogHandle } from './image-dialog';
 import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
@@ -74,15 +74,15 @@ import { createTableToolbarPlugin } from './table-toolbar';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
 
-export type TadditorSelectionInfo = SelectionInfo;
-export type { NormalizedTadditorConfig, TadditorConfig, TadditorDomPlugin } from './config';
+export type TedditorSelectionInfo = SelectionInfo;
+export type { NormalizedTedditorConfig, TedditorConfig, TedditorDomPlugin } from './config';
 
 function resolveTarget(target: Element | string): Element {
   if (typeof target !== 'string') return target;
 
   const element = document.querySelector(target);
   if (!element) {
-    throw new Error(`Tadditor: target "${target}" was not found.`);
+    throw new Error(`Tedditor: target "${target}" was not found.`);
   }
 
   return element;
@@ -107,10 +107,10 @@ function isCopyDrag(event: DragEvent): boolean {
   return isMac ? event.altKey : event.ctrlKey;
 }
 
-function toTadditorError(error: unknown): TadditorError {
-  if (error instanceof Error) return error as TadditorError;
+function toTedditorError(error: unknown): TedditorError {
+  if (error instanceof Error) return error as TedditorError;
 
-  const wrapped = new Error(String(error)) as TadditorError;
+  const wrapped = new Error(String(error)) as TedditorError;
   wrapped.code = 'image-upload-failed';
   return wrapped;
 }
@@ -128,13 +128,13 @@ interface FailedUpload {
   replaceAt?: number;
 }
 
-export class TadditorEditor {
+export class TedditorEditor {
   readonly view: EditorView;
   readonly root: HTMLElement;
   readonly toolbar: Toolbar | null;
-  readonly events = new TadditorEmitter<TadditorEventMap>();
+  readonly events = new TedditorEmitter<TedditorEventMap>();
 
-  private readonly options: NormalizedTadditorConfig;
+  private readonly options: NormalizedTedditorConfig;
   private readonly registry: ReturnType<typeof createPluginRegistry>;
   private readonly content: HTMLElement;
   private readonly imagePicker: FilePicker;
@@ -154,7 +154,7 @@ export class TadditorEditor {
   private shiftPressed = false;
   private destroyed = false;
 
-  constructor(rawConfig: TadditorConfig) {
+  constructor(rawConfig: TedditorConfig) {
     const config = normalizeConfig(rawConfig);
     const target = resolveTarget(config.target);
     const initialHtml = config.content ?? target.innerHTML;
@@ -321,16 +321,16 @@ export class TadditorEditor {
   }
 
   /** Subscribes to a typed editor event. Returns an unsubscribe function. */
-  on<K extends keyof TadditorEventMap>(
+  on<K extends keyof TedditorEventMap>(
     type: K,
-    listener: (payload: TadditorEventMap[K]) => void,
+    listener: (payload: TedditorEventMap[K]) => void,
   ): Unsubscribe {
     return this.events.on(type, listener);
   }
 
-  off<K extends keyof TadditorEventMap>(
+  off<K extends keyof TedditorEventMap>(
     type: K,
-    listener: (payload: TadditorEventMap[K]) => void,
+    listener: (payload: TedditorEventMap[K]) => void,
   ): void {
     this.events.off(type, listener);
   }
@@ -764,7 +764,7 @@ export class TadditorEditor {
     };
 
     this.root.dispatchEvent(
-      new CustomEvent<BrowseContext>('tadditor:file-browse', {
+      new CustomEvent<BrowseContext>('tedditor:file-browse', {
         detail: request,
         bubbles: true,
         composed: true,
@@ -780,14 +780,14 @@ export class TadditorEditor {
         if (!result) return [];
         return Array.isArray(result) ? result : [result];
       } catch (error) {
-        this.reportError(toTadditorError(error));
+        this.reportError(toTedditorError(error));
         return [];
       }
     }
 
     if (!adapter.list) return [];
 
-    const { createBrowseModal } = await import('@tadditor/file-manager');
+    const { createBrowseModal } = await import('@tedditor/file-manager');
     if (this.destroyed) return [];
 
     this.browseModal?.destroy();
@@ -795,7 +795,7 @@ export class TadditorEditor {
       ...request,
       adapter,
       root: this.root,
-      onError: (error) => this.reportError(toTadditorError(error)),
+      onError: (error) => this.reportError(toTedditorError(error)),
     });
     this.browseModal = modal;
 
@@ -808,7 +808,7 @@ export class TadditorEditor {
   }
 
   /** Returns the current selection as serializable offsets. */
-  getSelection(): TadditorSelectionInfo {
+  getSelection(): TedditorSelectionInfo {
     const { from, to, empty } = this.view.state.selection;
     return { from, to, empty };
   }
@@ -933,7 +933,7 @@ export class TadditorEditor {
     const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
     if (!src) {
       this.reportError(
-        new FileManagerError('unsafe-url', `Tadditor: "${item.name}" has an unsafe image URL.`),
+        new FileManagerError('unsafe-url', `Tedditor: "${item.name}" has an unsafe image URL.`),
       );
       return false;
     }
@@ -973,7 +973,7 @@ export class TadditorEditor {
 
     if (!file.type.startsWith('image/')) {
       this.reportError(
-        new FileManagerError('upload-failed', `Tadditor: "${file.name}" is not an image.`),
+        new FileManagerError('upload-failed', `Tedditor: "${file.name}" is not an image.`),
       );
       return false;
     }
@@ -1005,7 +1005,7 @@ export class TadditorEditor {
       );
     }
 
-    this.emitUpload('tadditor:upload-start', { file, uploadId });
+    this.emitUpload('tedditor:upload-start', { file, uploadId });
 
     try {
       const attrs = await this.uploadImage(file, uploadId, controller.signal);
@@ -1031,7 +1031,7 @@ export class TadditorEditor {
         );
       }
 
-      this.emitUpload('tadditor:upload-success', { file, uploadId });
+      this.emitUpload('tedditor:upload-success', { file, uploadId });
       return true;
     } catch (error) {
       if (this.destroyed) return false;
@@ -1048,13 +1048,13 @@ export class TadditorEditor {
       }
 
       if (isAbortError(error)) {
-        this.emitUpload('tadditor:upload-cancel', { file, uploadId });
+        this.emitUpload('tedditor:upload-cancel', { file, uploadId });
         return false;
       }
 
       this.failedUploads.set(uploadId, { file });
-      this.reportError(toTadditorError(error));
-      this.emitUpload('tadditor:upload-error', { file, uploadId, error });
+      this.reportError(toTedditorError(error));
+      this.emitUpload('tedditor:upload-error', { file, uploadId, error });
       return false;
     } finally {
       this.uploads.delete(uploadId);
@@ -1071,7 +1071,7 @@ export class TadditorEditor {
     return true;
   }
 
-  /** Retries the upload that produced `tadditor:upload-error`, or returns false for unknown ids. */
+  /** Retries the upload that produced `tedditor:upload-error`, or returns false for unknown ids. */
   async retryUpload(uploadId: string): Promise<boolean> {
     const failed = this.failedUploads.get(uploadId);
     if (!failed || this.destroyed) return false;
@@ -1099,7 +1099,7 @@ export class TadditorEditor {
 
     if (!file.type.startsWith('image/')) {
       this.reportError(
-        new FileManagerError('upload-failed', `Tadditor: "${file.name}" is not an image.`),
+        new FileManagerError('upload-failed', `Tedditor: "${file.name}" is not an image.`),
       );
       return false;
     }
@@ -1125,7 +1125,7 @@ export class TadditorEditor {
 
     this.uploads.set(uploadId, { file, controller });
     this.failedUploads.delete(uploadId);
-    this.emitUpload('tadditor:upload-start', { file, uploadId });
+    this.emitUpload('tedditor:upload-start', { file, uploadId });
 
     try {
       const attrs = await this.uploadImage(file, uploadId, controller.signal);
@@ -1146,7 +1146,7 @@ export class TadditorEditor {
         this.updateImageAt(pos, merged);
       }
 
-      this.emitUpload('tadditor:upload-success', { file, uploadId });
+      this.emitUpload('tedditor:upload-success', { file, uploadId });
       return true;
     } catch (error) {
       if (this.destroyed) return false;
@@ -1163,13 +1163,13 @@ export class TadditorEditor {
       }
 
       if (isAbortError(error)) {
-        this.emitUpload('tadditor:upload-cancel', { file, uploadId });
+        this.emitUpload('tedditor:upload-cancel', { file, uploadId });
         return false;
       }
 
       this.failedUploads.set(uploadId, { file, replaceAt: pos });
-      this.reportError(toTadditorError(error));
-      this.emitUpload('tadditor:upload-error', { file, uploadId, error });
+      this.reportError(toTedditorError(error));
+      this.emitUpload('tedditor:upload-error', { file, uploadId, error });
       return false;
     } finally {
       this.uploads.delete(uploadId);
@@ -1273,7 +1273,7 @@ export class TadditorEditor {
     const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
     if (!src) {
       this.reportError(
-        new FileManagerError('unsafe-url', `Tadditor: "${item.name}" has an unsafe image URL.`),
+        new FileManagerError('unsafe-url', `Tedditor: "${item.name}" has an unsafe image URL.`),
       );
       return false;
     }
@@ -1329,7 +1329,7 @@ export class TadditorEditor {
     this.toolbar?.update(this.isSourceMode);
 
     try {
-      const { createSourceEditor, formatHtmlAsync } = await import('@tadditor/source-code');
+      const { createSourceEditor, formatHtmlAsync } = await import('@tedditor/source-code');
       if (this.destroyed) return false;
 
       const container = document.createElement('div');
@@ -1443,8 +1443,8 @@ export class TadditorEditor {
   }
 
   /** Starts a command chain that dispatches all successful commands as one batch. */
-  chain(): TadditorCommandChain {
-    return new TadditorCommandChain(this);
+  chain(): TedditorCommandChain {
+    return new TedditorCommandChain(this);
   }
 
   destroy(): void {
@@ -1488,7 +1488,7 @@ export class TadditorEditor {
     const item = await adapter.upload(file, {
       signal,
       onProgress: (progress) => {
-        this.emitUpload('tadditor:upload-progress', {
+        this.emitUpload('tedditor:upload-progress', {
           file,
           uploadId,
           loaded: progress.loaded,
@@ -1521,7 +1521,7 @@ export class TadditorEditor {
     this.root.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
-  private reportError(error: TadditorError): void {
+  private reportError(error: TedditorError): void {
     this.events.emit('error', error);
     this.options.onError?.(error);
   }
@@ -1733,21 +1733,21 @@ export class TadditorEditor {
   }
 }
 
-export function createEditor(config: TadditorConfig): TadditorEditor {
-  return new TadditorEditor(config);
+export function createEditor(config: TedditorConfig): TedditorEditor {
+  return new TedditorEditor(config);
 }
 
 /**
  * Accumulates commands and dispatches them together when `run()` is called. If any command fails,
  * the whole chain is discarded, matching the behaviour of other editor command APIs.
  */
-export class TadditorCommandChain {
+export class TedditorCommandChain {
   private state: EditorState;
   private readonly transactions: Transaction[] = [];
   private failed = false;
   private focusRequested = false;
 
-  constructor(private readonly editor: TadditorEditor) {
+  constructor(private readonly editor: TedditorEditor) {
     this.state = editor.state;
   }
 

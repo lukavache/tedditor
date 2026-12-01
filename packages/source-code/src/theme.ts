@@ -1,10 +1,10 @@
 import { EditorView } from '@codemirror/view';
 
 /**
- * CodeMirror theme driven entirely by Tadditor CSS custom properties, so light, dark and host
+ * CodeMirror theme driven entirely by Tedditor CSS custom properties, so light, dark and host
  * themes all apply without a second theme toggle.
  */
-export const tadditorSourceTheme = EditorView.theme({
+export const tedditorSourceTheme = EditorView.theme({
   '&': {
     height: '100%',
     color: 'var(--td-color-text)',

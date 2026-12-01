@@ -1,23 +1,23 @@
 [
   {
-    "name": "@tadditor/core (ESM)",
+    "name": "@tedditor/core (ESM)",
     "path": "packages/core/dist/index.js",
     "limit": "90 kB"
   },
   {
-    "name": "@tadditor/dom (ESM, lazy source mode excluded)",
+    "name": "@tedditor/dom (ESM, lazy source mode excluded)",
     "path": "packages/dom/dist/index.js",
-    "ignore": ["@tadditor/source-code"],
+    "ignore": ["@tedditor/source-code"],
     "limit": "111 kB"
   },
   {
-    "name": "tadditor (meta, ESM, lazy source mode excluded)",
-    "path": "packages/tadditor/dist/index.js",
-    "ignore": ["@tadditor/source-code"],
+    "name": "tedditor (meta, ESM, lazy source mode excluded)",
+    "path": "packages/tedditor/dist/index.js",
+    "ignore": ["@tedditor/source-code"],
     "limit": "112 kB"
   },
   {
-    "name": "@tadditor/source-code (lazy chunk)",
+    "name": "@tedditor/source-code (lazy chunk)",
     "path": "packages/source-code/dist/index.js",
     "limit": "420 kB"
   }

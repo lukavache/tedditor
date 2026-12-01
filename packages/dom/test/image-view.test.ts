@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type TadditorEditor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 import { resizedImageSize } from '../src/image-view';
 
 let container: HTMLElement;
 
-function mount(content: string): TadditorEditor {
+function mount(content: string): TedditorEditor {
   return createEditor({ target: container, content });
 }
 

@@ -6,7 +6,7 @@ import {
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { provideTadditor, TadditorAngularEditor } from '../src/public-api';
+import { provideTedditor, TedditorAngularEditor } from '../src/public-api';
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
@@ -20,11 +20,11 @@ afterEach(() => {
 });
 
 function mount() {
-  const fixture = TestBed.createComponent(TadditorAngularEditor);
+  const fixture = TestBed.createComponent(TedditorAngularEditor);
   fixture.detectChanges();
 
   const host = fixture.nativeElement as HTMLElement;
-  const element = host.querySelector('tadditor-editor') as HTMLElement & {
+  const element = host.querySelector('tedditor-editor') as HTMLElement & {
     value: string;
     getEditor(): unknown;
   };
@@ -32,7 +32,7 @@ function mount() {
   return { fixture, host, element, component: fixture.componentInstance };
 }
 
-describe('@tadditor/angular', () => {
+describe('@tedditor/angular', () => {
   it('mounts the custom element and exposes the editor', async () => {
     const { element, component } = mount();
 
@@ -52,7 +52,7 @@ describe('@tadditor/angular', () => {
     await vi.waitFor(() => expect(element.textContent).toContain('Form value'));
 
     element.dispatchEvent(
-      new CustomEvent('tadditor:change', {
+      new CustomEvent('tedditor:change', {
         detail: { html: '<p>Typed</p>', json: {} },
         bubbles: true,
         composed: true,
@@ -62,7 +62,7 @@ describe('@tadditor/angular', () => {
     expect(onChange).toHaveBeenCalledWith('<p>Typed</p>');
     expect(component.value).toBe('<p>Typed</p>');
 
-    element.dispatchEvent(new CustomEvent('tadditor:blur', { bubbles: true, composed: true }));
+    element.dispatchEvent(new CustomEvent('tedditor:blur', { bubbles: true, composed: true }));
     expect(onTouched).toHaveBeenCalled();
   });
 
@@ -77,10 +77,10 @@ describe('@tadditor/angular', () => {
     expect(component.validate(new FormControl('<p>Text</p>'))).toBeNull();
   });
 
-  it('applies global config from provideTadditor()', async () => {
+  it('applies global config from provideTedditor()', async () => {
     TestBed.configureTestingModule({
-      imports: [TadditorAngularEditor],
-      providers: [provideTadditor({ config: { theme: 'dark', toolbar: 'minimal' } })],
+      imports: [TedditorAngularEditor],
+      providers: [provideTedditor({ config: { theme: 'dark', toolbar: 'minimal' } })],
     });
 
     const { host } = mount();

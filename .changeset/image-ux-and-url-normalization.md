@@ -1,8 +1,8 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Improve the image editing and upload experience.
@@ -18,4 +18,4 @@ Improve the image editing and upload experience.
 - Group an upload's preview and final image into one undo/redo step, so a single undo removes the
   uploaded image instead of leaving the temporary preview behind.
 
-The `@tadditor/dom` and `tadditor` bundle-size budgets grow by 2 kB to cover the image UX additions.
+The `@tedditor/dom` and `tedditor` bundle-size budgets grow by 2 kB to cover the image UX additions.

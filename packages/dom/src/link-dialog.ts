@@ -1,4 +1,4 @@
-import type { LinkAttrs } from '@tadditor/core';
+import type { LinkAttrs } from '@tedditor/core';
 
 export interface LinkDialogValues {
   href: string;

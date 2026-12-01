@@ -1,9 +1,9 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"@tadditor/file-manager": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"@tedditor/file-manager": minor
+"tedditor": minor
 ---
 
 Add responsive images and native lazy loading.

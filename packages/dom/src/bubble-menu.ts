@@ -1,4 +1,4 @@
-import { schema } from '@tadditor/core';
+import { schema } from '@tedditor/core';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 

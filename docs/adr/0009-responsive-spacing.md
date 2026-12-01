@@ -33,7 +33,7 @@ sanitizable and free of inline styles.
 ## Consequences
 
 - Stored HTML stays declarative and safe; rendering depends on the editor stylesheet, which host
-  pages must include (`tadditor/style.css`).
+  pages must include (`tedditor/style.css`).
 - Breakpoints respond to editor width, not window width, so the same content works in sidebars and
   full-page layouts.
 - Logical properties mean RTL mirrors without extra rules.

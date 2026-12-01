@@ -1,7 +1,7 @@
-import type { TadditorEditor as TadditorEditorInstance } from '@tadditor/dom';
+import type { TedditorEditor as TedditorEditorInstance } from '@tedditor/dom';
 import { createApp, h, nextTick, reactive } from 'vue';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { TadditorEditor } from '../src';
+import { TedditorEditor } from '../src';
 
 runWrapperConformanceSuite({
   name: 'vue',
@@ -18,13 +18,13 @@ runWrapperConformanceSuite({
     });
 
     const app = createApp({
-      render: () => h(TadditorEditor, props),
+      render: () => h(TedditorEditor, props),
     });
     app.mount(root);
 
-    const element = root.querySelector('tadditor-editor') as HTMLElement & {
+    const element = root.querySelector('tedditor-editor') as HTMLElement & {
       value: string;
-      getEditor(): TadditorEditorInstance | null;
+      getEditor(): TedditorEditorInstance | null;
     };
 
     return {

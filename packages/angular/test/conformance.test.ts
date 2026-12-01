@@ -4,10 +4,10 @@ import {
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
-import type { TadditorEditor as TadditorEditorInstance } from '@tadditor/dom';
+import type { TedditorEditor as TedditorEditorInstance } from '@tedditor/dom';
 import { afterEach, beforeAll } from 'vitest';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { TadditorAngularEditor } from '../src/public-api';
+import { TedditorAngularEditor } from '../src/public-api';
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
@@ -22,7 +22,7 @@ afterEach(() => {
 runWrapperConformanceSuite({
   name: 'angular',
   mount({ html, readOnly, config, ariaLabel, onChange }) {
-    const fixture = TestBed.createComponent(TadditorAngularEditor);
+    const fixture = TestBed.createComponent(TedditorAngularEditor);
     const component = fixture.componentInstance;
 
     if (html != null) component.value = html;
@@ -36,7 +36,7 @@ runWrapperConformanceSuite({
     const element = component.elementRef as
       | (HTMLElement & {
           value: string;
-          getEditor(): TadditorEditorInstance | null;
+          getEditor(): TedditorEditorInstance | null;
         })
       | null;
 

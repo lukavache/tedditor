@@ -1,31 +1,31 @@
-import type { TadditorConfig } from '@tadditor/dom';
+import type { TedditorConfig } from '@tedditor/dom';
 import {
-  defineTadditorElement,
-  type TadditorEditor as TadditorEditorInstance,
-} from '@tadditor/dom';
-import type { FileManagerAdapter } from '@tadditor/file-manager';
+  defineTedditorElement,
+  type TedditorEditor as TedditorEditorInstance,
+} from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 import { defineComponent, h, onBeforeUnmount, onMounted, type PropType, ref, watch } from 'vue';
 
-defineTadditorElement();
+defineTedditorElement();
 
-interface TadditorElementLike extends HTMLElement {
+interface TedditorElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
-  config: Partial<TadditorConfig> | null;
-  getEditor(): TadditorEditorInstance | null;
+  config: Partial<TedditorConfig> | null;
+  getEditor(): TedditorEditorInstance | null;
   setFileManager?(adapter: FileManagerAdapter | null): void;
 }
 
-export interface TadditorEditorExposed {
-  /** The underlying `TadditorEditor` instance, or `null` before mount. */
-  getEditor(): TadditorEditorInstance | null;
+export interface TedditorEditorExposed {
+  /** The underlying `TedditorEditor` instance, or `null` before mount. */
+  getEditor(): TedditorEditorInstance | null;
   focus(): void;
   /** The host custom element. */
   element: HTMLElement | null;
 }
 
-export const TadditorEditor = defineComponent({
-  name: 'TadditorEditor',
+export const TedditorEditor = defineComponent({
+  name: 'TedditorEditor',
   props: {
     /** Controlled HTML value; use with `v-model`. */
     modelValue: { type: String, default: undefined },
@@ -43,17 +43,17 @@ export const TadditorEditor = defineComponent({
     ariaLabel: { type: String, default: undefined },
     name: { type: String, default: undefined },
     /** Extra options merged into the element config. */
-    config: { type: Object as PropType<Partial<TadditorConfig>>, default: undefined },
+    config: { type: Object as PropType<Partial<TedditorConfig>>, default: undefined },
     /** Upload/browse adapter. Applied through the element property, not an attribute. */
     fileManager: { type: Object as PropType<FileManagerAdapter>, default: undefined },
   },
   emits: {
     'update:modelValue': (_html: string) => true,
     change: (_html: string) => true,
-    ready: (_editor: TadditorEditorInstance) => true,
+    ready: (_editor: TedditorEditorInstance) => true,
   },
   setup(props, { emit, expose }) {
-    const host = ref<TadditorElementLike | null>(null);
+    const host = ref<TedditorElementLike | null>(null);
     let cleanup: Array<() => void> = [];
 
     const syncValue = (): void => {
@@ -74,14 +74,14 @@ export const TadditorEditor = defineComponent({
         emit('change', html);
       };
       const onReady = (event: Event): void => {
-        emit('ready', (event as CustomEvent<{ editor: TadditorEditorInstance }>).detail.editor);
+        emit('ready', (event as CustomEvent<{ editor: TedditorEditorInstance }>).detail.editor);
       };
 
-      element.addEventListener('tadditor:change', onChange);
-      element.addEventListener('tadditor:ready', onReady);
+      element.addEventListener('tedditor:change', onChange);
+      element.addEventListener('tedditor:ready', onReady);
       cleanup = [
-        () => element.removeEventListener('tadditor:change', onChange),
-        () => element.removeEventListener('tadditor:ready', onReady),
+        () => element.removeEventListener('tedditor:change', onChange),
+        () => element.removeEventListener('tedditor:ready', onReady),
       ];
 
       syncValue();
@@ -118,10 +118,10 @@ export const TadditorEditor = defineComponent({
       get element() {
         return host.value;
       },
-    } satisfies TadditorEditorExposed);
+    } satisfies TedditorEditorExposed);
 
     return () =>
-      h('tadditor-editor', {
+      h('tedditor-editor', {
         ref: host,
         name: props.name,
         value: props.modelValue ?? props.defaultValue,
@@ -136,4 +136,4 @@ export const TadditorEditor = defineComponent({
   },
 });
 
-export default TadditorEditor;
+export default TedditorEditor;

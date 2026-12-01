@@ -1,4 +1,4 @@
-import type { ImageAlignment, ImageFloat } from '@tadditor/core';
+import type { ImageAlignment, ImageFloat } from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

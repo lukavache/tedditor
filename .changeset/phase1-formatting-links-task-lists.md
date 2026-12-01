@@ -1,8 +1,8 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Add Phase 1 formatting, link and form features.
@@ -43,10 +43,10 @@ with the `bubbleMenu` and `sourceMode` config options or the matching element at
 Paste: Word and Google Docs inline `font-weight`, `font-style` and `text-decoration` styles now map
 to strong, em, underline and strikethrough marks, numeric weights such as `700` are recognised, and
 the Google Docs `font-weight: normal` wrapper no longer boldens whole pasted documents. A fixture
-suite covers Word, Google Docs, unsafe HTML, tables, lists and Tadditor attributes.
+suite covers Word, Google Docs, unsafe HTML, tables, lists and Tedditor attributes.
 
-Forms and events: `<tadditor-editor>` gains `required` constraint validation through `ElementInternals`
-and re-emits `tadditor:selection`, `tadditor:focus` and `tadditor:blur`. `createEditor()` gains `onSelection`,
+Forms and events: `<tedditor-editor>` gains `required` constraint validation through `ElementInternals`
+and re-emits `tedditor:selection`, `tedditor:focus` and `tedditor:blur`. `createEditor()` gains `onSelection`,
 `onFocus` and `onBlur` callbacks.
 
 Sanitizer: the allowlist now covers `span`, `sup`, `sub`, `data-td-align`, `data-td-color`,

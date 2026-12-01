@@ -13,16 +13,16 @@ export { type CsvParseOptions, parseCsv } from './csv';
 export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
 export {
   type SelectionInfo,
-  TadditorEmitter,
-  type TadditorEventMap,
+  TedditorEmitter,
+  type TedditorEventMap,
   type Unsubscribe,
 } from './events';
 export {
   assertPlugin,
   createPluginRegistry,
   definePlugin,
-  type TadditorCommand,
-  type TadditorPlugin,
+  type TedditorCommand,
+  type TedditorPlugin,
 } from './plugin';
 export { buildPlugins } from './plugins';
 export { sanitizeHtml } from './sanitize';
@@ -98,4 +98,4 @@ export {
   resolveBreakpoints,
 } from './spacing-box';
 export { createEditorState } from './state';
-export type { ChangePayload, TadditorError } from './types';
+export type { ChangePayload, TedditorError } from './types';

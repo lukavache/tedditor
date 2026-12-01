@@ -1,23 +1,23 @@
-import type { TadditorConfig, TadditorEditor } from '@tadditor/dom';
+import type { TedditorConfig, TedditorEditor } from '@tedditor/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /** Common mount options accepted by every wrapper conformance adapter. */
 export interface ConformanceMountOptions {
   html?: string;
   readOnly?: boolean;
-  config?: Partial<TadditorConfig>;
+  config?: Partial<TedditorConfig>;
   ariaLabel?: string;
   onChange?: (html: string) => void;
-  onReady?: (editor: TadditorEditor) => void;
+  onReady?: (editor: TedditorEditor) => void;
 }
 
 export interface ConformanceHandle {
   /** Container the wrapper renders into. */
   root: HTMLElement;
-  /** The underlying `<tadditor-editor>` host. */
+  /** The underlying `<tedditor-editor>` host. */
   element: HTMLElement & {
     value: string;
-    getEditor(): TadditorEditor | null;
+    getEditor(): TedditorEditor | null;
   };
   setValue(html: string): Promise<void> | void;
   setReadOnly(readOnly: boolean): Promise<void> | void;
@@ -76,13 +76,13 @@ export function runWrapperConformanceSuite(adapter: ConformanceAdapter): void {
       expect(handle.element.textContent).toContain('Second');
     });
 
-    it('forwards tadditor:change through the wrapper API', async () => {
+    it('forwards tedditor:change through the wrapper API', async () => {
       const onChange = vi.fn();
       const handle = await mount({ html: '<p>Before</p>', onChange });
       await waitForEditor(handle.element);
 
       handle.element.dispatchEvent(
-        new CustomEvent('tadditor:change', {
+        new CustomEvent('tedditor:change', {
           detail: { html: '<p>After</p>', json: {} },
           bubbles: true,
           composed: true,

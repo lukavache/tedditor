@@ -18,31 +18,31 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: 'tadditor/style.css',
-        replacement: resolvePath('../../packages/tadditor/src/style.css'),
+        find: 'tedditor/style.css',
+        replacement: resolvePath('../../packages/tedditor/src/style.css'),
       },
       {
-        find: /^tadditor$/,
-        replacement: resolvePath('../../packages/tadditor/src/index.ts'),
+        find: /^tedditor$/,
+        replacement: resolvePath('../../packages/tedditor/src/index.ts'),
       },
       {
-        find: '@tadditor/dom/style.css',
+        find: '@tedditor/dom/style.css',
         replacement: resolvePath('../../packages/dom/src/style.css'),
       },
       {
-        find: /^@tadditor\/dom$/,
+        find: /^@tedditor\/dom$/,
         replacement: resolvePath('../../packages/dom/src/index.ts'),
       },
       {
-        find: /^@tadditor\/core$/,
+        find: /^@tedditor\/core$/,
         replacement: resolvePath('../../packages/core/src/index.ts'),
       },
       {
-        find: /^@tadditor\/file-manager$/,
+        find: /^@tedditor\/file-manager$/,
         replacement: resolvePath('../../packages/file-manager/src/index.ts'),
       },
       {
-        find: /^@tadditor\/source-code$/,
+        find: /^@tedditor\/source-code$/,
         replacement: resolvePath('../../packages/source-code/src/index.ts'),
       },
     ],

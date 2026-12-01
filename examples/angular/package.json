@@ -1,5 +1,5 @@
 {
-  "name": "@tadditor/example-angular",
+  "name": "@tedditor/example-angular",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -12,9 +12,9 @@
     "@angular/core": "^21.2.26",
     "@angular/forms": "^21.2.26",
     "@angular/platform-browser": "^21.2.26",
-    "@tadditor/angular": "workspace:*",
-    "@tadditor/dom": "workspace:*",
-    "@tadditor/file-manager": "workspace:*",
+    "@tedditor/angular": "workspace:*",
+    "@tedditor/dom": "workspace:*",
+    "@tedditor/file-manager": "workspace:*",
     "rxjs": "^7.8.2",
     "tslib": "^2.9.1",
     "zone.js": "^0.16.3"

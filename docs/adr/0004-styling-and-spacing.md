@@ -5,7 +5,7 @@
 
 ## Context
 
-Tadditor must be themeable, avoid leaking styles into host apps, support RTL, and offer responsive
+Tedditor must be themeable, avoid leaking styles into host apps, support RTL, and offer responsive
 spacing per block. A fixed utility framework would couple hosts to our build; inline styles
 alone would break under strict CSP.
 
@@ -13,7 +13,7 @@ alone would break under strict CSP.
 
 - Prefix runtime classes with `td-`.
 - Use CSS custom properties as design tokens.
-- Use `@layer` so host styles can override Tadditor predictably.
+- Use `@layer` so host styles can override Tedditor predictably.
 - Use logical properties for RTL.
 - Use container queries for editor-width breakpoints.
 - Generate a scoped stylesheet per editor for responsive spacing, with a nonce-based CSP mode.

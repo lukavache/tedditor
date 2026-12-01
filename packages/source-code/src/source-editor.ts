@@ -46,7 +46,7 @@ import {
 } from './language/html';
 import { rangeToOffsets, severityFromDiagnostic } from './language/offsets';
 import { themeTokenAt } from './language/tokens';
-import { tadditorSourceTheme } from './theme';
+import { tedditorSourceTheme } from './theme';
 import type { SourceEditor, SourceEditorOptions } from './types';
 
 function documentation(item: CompletionItem): string | undefined {
@@ -324,7 +324,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     search({ top: true }),
     html({ autoCloseTags: true, matchClosingTags: true }),
     syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-    tadditorSourceTheme,
+    tedditorSourceTheme,
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({
       'aria-label': options.ariaLabel ?? 'HTML source',

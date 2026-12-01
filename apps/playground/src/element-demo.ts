@@ -1,17 +1,17 @@
-import { defineTadditorElement } from '@tadditor/dom';
+import { defineTedditorElement } from '@tedditor/dom';
 import { initTheme } from './theme';
 
 initTheme();
-defineTadditorElement();
+defineTedditorElement();
 
 const form = document.querySelector<HTMLFormElement>('#element-form');
-const element = document.querySelector<HTMLElement>('tadditor-editor');
+const element = document.querySelector<HTMLElement>('tedditor-editor');
 const submitted = document.querySelector<HTMLElement>('#submitted');
 const events = document.querySelector<HTMLElement>('#events');
 
 let changeCount = 0;
 
-element?.addEventListener('tadditor:change', (event) => {
+element?.addEventListener('tedditor:change', (event) => {
   changeCount += 1;
   const { html } = (event as CustomEvent<{ html: string }>).detail;
 

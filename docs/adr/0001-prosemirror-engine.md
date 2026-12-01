@@ -5,7 +5,7 @@
 
 ## Context
 
-Tadditor needs a production-grade editing engine for CMS and admin panels. The hard parts are
+Tedditor needs a production-grade editing engine for CMS and admin panels. The hard parts are
 not the toolbar: they are browser contenteditable behavior, IME/composition, selection,
 clipboard, undo, input rules, tables and clean HTML output.
 
@@ -18,7 +18,7 @@ The alternatives are:
 
 ## Decision
 
-Use **ProseMirror** as an internal engine. Expose Tadditor's own stable command/config API and
+Use **ProseMirror** as an internal engine. Expose Tedditor's own stable command/config API and
 keep ProseMirror available as an escape hatch (`editor.engine`) for advanced users.
 
 ## Why
@@ -43,4 +43,4 @@ keep ProseMirror available as an escape hatch (`editor.engine`) for advanced use
 
 Revisit only if a required CMS feature cannot be implemented as a schema extension or custom
 node/view after a time-boxed spike. Do not switch engines because of a single missing UI
-feature; UI is Tadditor's responsibility.
+feature; UI is Tedditor's responsibility.

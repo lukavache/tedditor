@@ -178,7 +178,7 @@ Image data URLs are limited to `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` and `
 
 ## Forms
 
-`<tadditor-editor>` is form-associated. It submits its HTML under `name`, restores the initial value on
+`<tedditor-editor>` is form-associated. It submits its HTML under `name`, restores the initial value on
 form reset, and becomes read-only when the field or form is disabled. With `required`, an empty value
 reports `valueMissing` through `ElementInternals` so native constraint validation blocks submission.
 
@@ -188,26 +188,26 @@ Callbacks passed to `createEditor()` and custom events use the same payloads.
 
 | Event / callback                   | Where                   | `detail` / argument                                        |
 | ---------------------------------- | ----------------------- | ---------------------------------------------------------- |
-| `onReady(editor)`                  | `createEditor()` option | The `TadditorEditor` instance                              |
-| `tadditor:ready`                   | `<tadditor-editor>`     | `{ editor }`                                               |
+| `onReady(editor)`                  | `createEditor()` option | The `TedditorEditor` instance                              |
+| `tedditor:ready`                   | `<tedditor-editor>`     | `{ editor }`                                               |
 | `onChange({ html, json })`         | `createEditor()` option | Serialized HTML and the ProseMirror JSON document          |
-| `tadditor:change`                  | `<tadditor-editor>`     | `{ html, json }`                                           |
+| `tedditor:change`                  | `<tedditor-editor>`     | `{ html, json }`                                           |
 | `onSelection({ from, to, empty })` | `createEditor()` option | Current selection offsets                                  |
-| `tadditor:selection`               | `<tadditor-editor>`     | `{ from, to, empty }`                                      |
+| `tedditor:selection`               | `<tedditor-editor>`     | `{ from, to, empty }`                                      |
 | `onFocus()` / `onBlur()`           | `createEditor()` option | Called when the editable surface gains or loses focus      |
-| `tadditor:focus` / `tadditor:blur` | `<tadditor-editor>`     | No detail                                                  |
-| `onError(error)`                   | `createEditor()` option | `TadditorError` with a `code` and a human-readable message |
-| `tadditor:file-browse`             | `editor.root`, bubbles  | `{ kind, accept, multiple }`                               |
-| `tadditor:upload-start`            | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
-| `tadditor:upload-progress`         | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`               |
-| `tadditor:upload-cancel`           | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
-| `tadditor:upload-success`          | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
-| `tadditor:upload-error`            | `editor.root`, bubbles  | `{ file, uploadId, error }`                                |
+| `tedditor:focus` / `tedditor:blur` | `<tedditor-editor>`     | No detail                                                  |
+| `onError(error)`                   | `createEditor()` option | `TedditorError` with a `code` and a human-readable message |
+| `tedditor:file-browse`             | `editor.root`, bubbles  | `{ kind, accept, multiple }`                               |
+| `tedditor:upload-start`            | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tedditor:upload-progress`         | `editor.root`, bubbles  | `{ file, uploadId, loaded, total, percent }`               |
+| `tedditor:upload-cancel`           | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tedditor:upload-success`          | `editor.root`, bubbles  | `{ file, uploadId }`                                       |
+| `tedditor:upload-error`            | `editor.root`, bubbles  | `{ file, uploadId, error }`                                |
 
-- DOM events use the `tadditor:` prefix, bubble and are `composed: true`, so they cross shadow roots.
+- DOM events use the `tedditor:` prefix, bubble and are `composed: true`, so they cross shadow roots.
 - `uploadId` is stable for one file from start to success or error. Use it to correlate concurrent
   uploads; it never appears in serialized HTML.
-- Upload events are emitted on `editor.root`, which is inside `@tadditor/dom`'s editor markup. The
+- Upload events are emitted on `editor.root`, which is inside `@tedditor/dom`'s editor markup. The
   custom element re-emits them by bubbling.
 - Events are additive: new events may be added in a minor release.
 
@@ -217,6 +217,6 @@ Callbacks passed to `createEditor()` and custom events use the same payloads.
   change** and needs a major release once 1.0 is out.
 - Adding new allowed HTML, new optional attributes or new events is **additive** and ships in a minor
   release.
-- `data-td-*` is reserved for Tadditor. Do not use it for host application data.
+- `data-td-*` is reserved for Tedditor. Do not use it for host application data.
 - The JSON document shape mirrors the ProseMirror schema. Schema changes that alter JSON are called
   out in the changelog and the relevant ADR.

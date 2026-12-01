@@ -1,8 +1,8 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Add image alignment, alt-text editing and a selection toolbar.

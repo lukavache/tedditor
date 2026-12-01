@@ -1,12 +1,12 @@
-import type { FileManagerAdapter } from '@tadditor/file-manager';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 import { redoNoScroll, undoNoScroll } from 'prosemirror-history';
 import { NodeSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type TadditorEditor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 
 let container: HTMLElement;
 
-function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TadditorEditor {
+function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TedditorEditor {
   return createEditor({
     target: container,
     content: '<p>Hello</p>',
@@ -19,7 +19,7 @@ function createPngFile(name = 'pixel.png'): File {
   return new File([png], name, { type: 'image/png' });
 }
 
-function selectImage(editor: TadditorEditor): number {
+function selectImage(editor: TedditorEditor): number {
   let pos: number | null = null;
 
   editor.state.doc.descendants((node, nodePos) => {
@@ -175,9 +175,9 @@ describe('image uploads', () => {
     const events: string[] = [];
     const uploadIds: string[] = [];
     for (const name of [
-      'tadditor:upload-start',
-      'tadditor:upload-progress',
-      'tadditor:upload-success',
+      'tedditor:upload-start',
+      'tedditor:upload-progress',
+      'tedditor:upload-success',
     ]) {
       editor.root.addEventListener(name, (event) => {
         events.push(name);
@@ -193,9 +193,9 @@ describe('image uploads', () => {
       '<img src="https://cdn.example.test/final.png" alt="A pixel" width="640" height="480" loading="lazy">',
     );
     expect(events).toEqual([
-      'tadditor:upload-start',
-      'tadditor:upload-progress',
-      'tadditor:upload-success',
+      'tedditor:upload-start',
+      'tedditor:upload-progress',
+      'tedditor:upload-success',
     ]);
     expect(new Set(uploadIds).size).toBe(1);
     expect(uploadIds[0]).toBeTruthy();
@@ -665,7 +665,7 @@ describe('media browser', () => {
       fileManager: { list: vi.fn(async () => [ITEM]) },
     });
     const onBrowse = vi.fn();
-    editor.root.addEventListener('tadditor:file-browse', onBrowse);
+    editor.root.addEventListener('tedditor:file-browse', onBrowse);
 
     const promise = editor.pickImage();
 
@@ -740,7 +740,7 @@ describe('upload lifecycle', () => {
     );
     const editor = mount({ fileManager: { upload } });
     const cancelled = vi.fn();
-    editor.root.addEventListener('tadditor:upload-cancel', cancelled);
+    editor.root.addEventListener('tedditor:upload-cancel', cancelled);
 
     const promise = editor.insertImageFile(createPngFile());
     await vi.waitFor(() => expect(editor.getActiveUploads()).toHaveLength(1));
@@ -772,7 +772,7 @@ describe('upload lifecycle', () => {
     });
     const editor = mount({ fileManager: { upload } });
     const uploadIds: string[] = [];
-    editor.root.addEventListener('tadditor:upload-error', (event) => {
+    editor.root.addEventListener('tedditor:upload-error', (event) => {
       uploadIds.push((event as CustomEvent<{ uploadId: string }>).detail.uploadId);
     });
 
@@ -812,7 +812,7 @@ describe('upload lifecycle', () => {
 
     const [{ uploadId }] = editor.getActiveUploads();
     editor.root.dispatchEvent(
-      new CustomEvent('tadditor:upload-progress', {
+      new CustomEvent('tedditor:upload-progress', {
         detail: { uploadId, loaded: 40, total: 100, percent: 40 },
       }),
     );

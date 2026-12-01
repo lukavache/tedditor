@@ -1,8 +1,8 @@
 import { TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { createEditor, type TadditorEditor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 
-function mount(html = '<p>Intro</p>'): TadditorEditor {
+function mount(html = '<p>Intro</p>'): TedditorEditor {
   const container = document.createElement('div');
   container.innerHTML = '<div id="editor"></div>';
   document.body.append(container);
@@ -10,7 +10,7 @@ function mount(html = '<p>Intro</p>'): TadditorEditor {
   return createEditor({ target: container, content: html });
 }
 
-function tableButton(editor: TadditorEditor): HTMLButtonElement {
+function tableButton(editor: TedditorEditor): HTMLButtonElement {
   const button = editor.root.querySelector<HTMLButtonElement>(
     '.td-toolbar-row button[data-command="table"]',
   );

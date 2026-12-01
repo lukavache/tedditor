@@ -1,17 +1,17 @@
-import type { TadditorConfig } from '@tadditor/dom';
+import type { TedditorConfig } from '@tedditor/dom';
 import {
-  defineTadditorElement,
-  type TadditorEditor as TadditorEditorInstance,
-} from '@tadditor/dom';
-import type { FileManagerAdapter } from '@tadditor/file-manager';
+  defineTedditorElement,
+  type TedditorEditor as TedditorEditorInstance,
+} from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 import { type CSSProperties, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-defineTadditorElement();
+defineTedditorElement();
 
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'tadditor-editor': {
+      'tedditor-editor': {
         ref?: import('react').Ref<HTMLElement>;
         className?: string;
         style?: import('react').CSSProperties;
@@ -29,20 +29,20 @@ declare module 'react' {
   }
 }
 
-interface TadditorElementLike extends HTMLElement {
+interface TedditorElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
-  config: Partial<TadditorConfig> | null;
-  getEditor(): TadditorEditorInstance | null;
+  config: Partial<TedditorConfig> | null;
+  getEditor(): TedditorEditorInstance | null;
   setFileManager?(adapter: FileManagerAdapter | null): void;
 }
 
-export interface TadditorEditorHandle {
-  getEditor(): TadditorEditorInstance | null;
+export interface TedditorEditorHandle {
+  getEditor(): TedditorEditorInstance | null;
   focus(): void;
 }
 
-export interface TadditorEditorProps {
+export interface TedditorEditorProps {
   /** Controlled HTML value. Updates the editor when it changes. */
   value?: string;
   /** Initial HTML when the editor is uncontrolled. */
@@ -56,21 +56,21 @@ export interface TadditorEditorProps {
   ariaLabel?: string;
   name?: string;
   /** Extra options applied through the element's `config` property. */
-  config?: Partial<TadditorConfig>;
+  config?: Partial<TedditorConfig>;
   /** Upload/browse adapter. Applied through the element property, not an attribute. */
   fileManager?: FileManagerAdapter;
   className?: string;
   style?: CSSProperties;
   onChange?: (html: string) => void;
-  onReady?: (editor: TadditorEditorInstance) => void;
+  onReady?: (editor: TedditorEditorInstance) => void;
 }
 
 /**
- * Thin React wrapper around `<tadditor-editor>`. It renders the custom element, forwards
- * `tadditor:change`/`tadditor:ready` events as props and keeps `value`/`readOnly` in sync.
+ * Thin React wrapper around `<tedditor-editor>`. It renders the custom element, forwards
+ * `tedditor:change`/`tedditor:ready` events as props and keeps `value`/`readOnly` in sync.
  */
-export const TadditorEditor = forwardRef<TadditorEditorHandle, TadditorEditorProps>(
-  function TadditorEditor(
+export const TedditorEditor = forwardRef<TedditorEditorHandle, TedditorEditorProps>(
+  function TedditorEditor(
     {
       value,
       defaultValue,
@@ -101,49 +101,49 @@ export const TadditorEditor = forwardRef<TadditorEditorHandle, TadditorEditorPro
         onChange?.((event as CustomEvent<{ html: string }>).detail.html);
       };
       const handleReady = (event: Event) => {
-        onReady?.((event as CustomEvent<{ editor: TadditorEditorInstance }>).detail.editor);
+        onReady?.((event as CustomEvent<{ editor: TedditorEditorInstance }>).detail.editor);
       };
 
-      host.addEventListener('tadditor:change', handleChange);
-      host.addEventListener('tadditor:ready', handleReady);
+      host.addEventListener('tedditor:change', handleChange);
+      host.addEventListener('tedditor:ready', handleReady);
 
       return () => {
-        host.removeEventListener('tadditor:change', handleChange);
-        host.removeEventListener('tadditor:ready', handleReady);
+        host.removeEventListener('tedditor:change', handleChange);
+        host.removeEventListener('tedditor:ready', handleReady);
       };
     }, [onChange, onReady]);
 
     useEffect(() => {
-      const host = hostRef.current as TadditorElementLike | null;
+      const host = hostRef.current as TedditorElementLike | null;
       if (host && value !== undefined && host.value !== value) host.value = value;
     }, [value]);
 
     useEffect(() => {
-      const host = hostRef.current as TadditorElementLike | null;
+      const host = hostRef.current as TedditorElementLike | null;
       if (host) host.readOnly = readOnly;
     }, [readOnly]);
 
     useEffect(() => {
-      const host = hostRef.current as TadditorElementLike | null;
+      const host = hostRef.current as TedditorElementLike | null;
       host?.setFileManager?.(fileManager ?? null);
     }, [fileManager]);
 
     useEffect(() => {
-      const host = hostRef.current as TadditorElementLike | null;
+      const host = hostRef.current as TedditorElementLike | null;
       if (host) host.config = config ?? null;
     }, [config]);
 
     useImperativeHandle(
       ref,
       () => ({
-        getEditor: () => (hostRef.current as TadditorElementLike | null)?.getEditor() ?? null,
+        getEditor: () => (hostRef.current as TedditorElementLike | null)?.getEditor() ?? null,
         focus: () => hostRef.current?.focus(),
       }),
       [],
     );
 
     return (
-      <tadditor-editor
+      <tedditor-editor
         ref={hostRef}
         className={className}
         style={style}

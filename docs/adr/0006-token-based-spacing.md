@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR-0004 commits Tadditor to responsive spacing per block without inline styles. The full model in
+ADR-0004 commits Tedditor to responsive spacing per block without inline styles. The full model in
 `PLAN.md` (4.5) allows arbitrary units, per-side box spacing and per-breakpoint overrides. That
 model needs a per-editor generated stylesheet, validation of untrusted numbers and a box-model UI.
 

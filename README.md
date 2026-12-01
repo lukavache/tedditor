@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="tadditor-assets/logo-dark.png" />
-    <img src="tadditor-assets/logo.png" alt="Tadditor" width="320" />
+    <source media="(prefers-color-scheme: dark)" srcset="apps/playground/public/brand/logo-dark.png" />
+    <img src="apps/playground/public/brand/logo.png" alt="Tedditor" width="320" />
   </picture>
 </p>
 
@@ -12,7 +12,7 @@
 
 > **Status:** Phase 1 — core MVP in progress. The API is not stable yet.
 
-Tadditor is built on ProseMirror and aims to make the hard parts of a production editor
+Tedditor is built on ProseMirror and aims to make the hard parts of a production editor
 first-class:
 
 - Clean, stable HTML output
@@ -53,11 +53,11 @@ The current skeleton supports:
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
-- Form-associated `<tadditor-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
+- Form-associated `<tedditor-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
 
 ```ts
-import { createEditor } from 'tadditor';
-import 'tadditor/style.css';
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
@@ -102,7 +102,7 @@ editor.runCommand('insertBang'); // commands contributed by plugins
 ### Images and file managers
 
 ```ts
-import { createEditor, createUploadAdapter } from 'tadditor';
+import { createEditor, createUploadAdapter } from 'tedditor';
 
 const editor = createEditor({
   target: '#editor',
@@ -127,7 +127,7 @@ const editor = createEditor({
   for 1 px steps. The aspect ratio is preserved and `editor.resizeImageBy(delta)` exposes the same
   behaviour to host UI.
 - A `blob:` preview appears immediately. While the upload runs, the image shows an overlay with its
-  progress and a Cancel button; `tadditor:upload-progress` also reports `{ loaded, total, percent }`.
+  progress and a Cancel button; `tedditor:upload-progress` also reports `{ loaded, total, percent }`.
 - `editor.cancelUpload(uploadId)` aborts an in-flight upload and removes its preview (or restores the
   previous image when replacing). `editor.retryUpload(uploadId)` retries a failed upload, and
   `editor.getActiveUploads()` lists uploads that have not finished. Upload ids come from the upload
@@ -156,9 +156,9 @@ const editor = createEditor({
 - `imageToolbar: false` (or `image-toolbar="false"` on the element) disables the floating toolbar.
 - Without an adapter, images are inlined as data URLs. That is fine for a prototype, not for
   production HTML.
-- If your media library has its own modal, implement `browse()`; Tadditor calls it and skips the
+- If your media library has its own modal, implement `browse()`; Tedditor calls it and skips the
   built-in browser. Return one item or an array.
-- Without `browse()`, implement `list()` and Tadditor opens its built-in media browser with search,
+- Without `browse()`, implement `list()` and Tedditor opens its built-in media browser with search,
   thumbnails, upload, drag-drop and cursor pagination. `list()` may return `FileItem[]` or
   `{ items, nextCursor }`.
 - `resolveUrl(item, 'thumbnail')` can serve transformed variants in the browser and
@@ -179,9 +179,9 @@ const fileManager = {
 };
 ```
 
-Media-browser events are dispatched on `editor.root` and bubble through `<tadditor-editor>`:
-`tadditor:file-browse`, `tadditor:upload-start`, `tadditor:upload-progress`, `tadditor:upload-success` and
-`tadditor:upload-error`.
+Media-browser events are dispatched on `editor.root` and bubble through `<tedditor-editor>`:
+`tedditor:file-browse`, `tedditor:upload-start`, `tedditor:upload-progress`, `tedditor:upload-success` and
+`tedditor:upload-error`.
 
 Copy-paste recipes for Express, S3 presigned PUT, Cloudinary, a custom `browse()` modal and cursor
 pagination live in [`docs/file-manager-recipes.md`](docs/file-manager-recipes.md).
@@ -189,25 +189,25 @@ pagination live in [`docs/file-manager-recipes.md`](docs/file-manager-recipes.md
 ### Custom element
 
 ```ts
-import { defineTadditorElement } from '@tadditor/dom';
-import '@tadditor/dom/style.css';
+import { defineTedditorElement } from '@tedditor/dom';
+import '@tedditor/dom/style.css';
 
-defineTadditorElement();
+defineTedditorElement();
 ```
 
 ```html
 <form>
-  <tadditor-editor name="content" toolbar="full" aria-label="Article body">
+  <tedditor-editor name="content" toolbar="full" aria-label="Article body">
     <h1>Hello</h1>
     <p>Initial content comes from the light DOM or the <code>value</code> attribute.</p>
-  </tadditor-editor>
+  </tedditor-editor>
   <button type="submit">Save</button>
 </form>
 
 <script type="module">
-  const element = document.querySelector('tadditor-editor');
+  const element = document.querySelector('tedditor-editor');
 
-  element.addEventListener('tadditor:change', (event) => {
+  element.addEventListener('tedditor:change', (event) => {
     console.log(event.detail.html, event.detail.json);
   });
 
@@ -225,14 +225,14 @@ select tokens (`bold,italic,|,link,align,color,highlight`).
 
 ```tsx
 import { useRef } from 'react';
-import { TadditorEditor, type TadditorEditorHandle } from '@tadditor/react';
-import '@tadditor/dom/style.css';
+import { TedditorEditor, type TedditorEditorHandle } from '@tedditor/react';
+import '@tedditor/dom/style.css';
 
 export function ArticleBody() {
-  const ref = useRef<TadditorEditorHandle>(null);
+  const ref = useRef<TedditorEditorHandle>(null);
 
   return (
-    <TadditorEditor
+    <TedditorEditor
       ref={ref}
       name="content"
       defaultValue="<p>Hello</p>"
@@ -249,14 +249,14 @@ export function ArticleBody() {
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { TadditorEditor } from '@tadditor/vue';
-import '@tadditor/dom/style.css';
+import { TedditorEditor } from '@tedditor/vue';
+import '@tedditor/dom/style.css';
 
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <TadditorEditor v-model="html" toolbar="full" aria-label="Article body" />
+  <TedditorEditor v-model="html" toolbar="full" aria-label="Article body" />
 </template>
 ```
 
@@ -265,15 +265,15 @@ const html = ref('<p>Hello</p>');
 ```ts
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TadditorAngularEditor } from '@tadditor/angular';
-import '@tadditor/dom/style.css';
+import { TedditorAngularEditor } from '@tedditor/angular';
+import '@tedditor/dom/style.css';
 
 @Component({
   selector: 'app-article-body',
   standalone: true,
-  imports: [FormsModule, TadditorAngularEditor],
+  imports: [FormsModule, TedditorAngularEditor],
   template: `
-    <tadditor-angular-editor
+    <tedditor-angular-editor
       name="content"
       [(ngModel)]="html"
       toolbar="full"
@@ -286,22 +286,22 @@ export class ArticleBodyComponent {
 }
 ```
 
-`@tadditor/angular` is a standalone component that wraps `<tadditor-editor>` and implements
+`@tedditor/angular` is a standalone component that wraps `<tedditor-editor>` and implements
 `ControlValueAccessor` and `Validator`, so `ngModel` and reactive forms work without adapters.
-`provideTadditor({ config, fileManager })` supplies app-wide defaults.
+`provideTedditor({ config, fileManager })` supplies app-wide defaults.
 
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tadditor/dist/style.css" />
-<script src="https://unpkg.com/tadditor/dist/tadditor.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
+<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
 
-<tadditor-editor name="content" toolbar="full">
+<tedditor-editor name="content" toolbar="full">
   <p>Initial content</p>
-</tadditor-editor>
+</tedditor-editor>
 ```
 
-The IIFE bundle exposes the same API on `window.Tadditor` and registers the custom element on load. It
+The IIFE bundle exposes the same API on `window.Tedditor` and registers the custom element on load. It
 cannot code-split, so it bundles source mode too; use the ESM package if the lazy source chunk matters.
 
 ## Packages
@@ -312,10 +312,10 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 | `packages/dom`          | DOM mount, toolbar, images and editor lifecycle             |
 | `packages/file-manager` | Adapter contract, file picker and default upload adapter    |
 | `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
-| `packages/react`        | React wrapper over `<tadditor-editor>`                      |
-| `packages/vue`          | Vue 3 wrapper over `<tadditor-editor>`                      |
+| `packages/react`        | React wrapper over `<tedditor-editor>`                      |
+| `packages/vue`          | Vue 3 wrapper over `<tedditor-editor>`                      |
 | `packages/angular`      | Angular standalone component with forms integration         |
-| `packages/tadditor`     | Public meta package with ESM/CJS and the CDN IIFE bundle    |
+| `packages/tedditor`     | Public meta package with ESM/CJS and the CDN IIFE bundle    |
 
 ## Scripts
 
@@ -344,7 +344,7 @@ packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/vue         Vue 3 wrapper over the custom element
 packages/angular     Angular standalone component and forms integration
-packages/tadditor    Public package and CDN bundle
+packages/tedditor    Public package and CDN bundle
 apps/playground      Vite demo and manual test surface
 examples/cdn         Script-tag example
 examples/react       Vite + React CMS example
@@ -352,15 +352,15 @@ examples/vue         Vite + Vue CMS example
 examples/angular     Angular CLI CMS example
 docs/                Architecture notes and ADRs
 e2e/                 Playwright tests
-tadditor-assets/     Logo, icons and the Warm Brown brand kit
+public/brand/        Logo, icons and the Warm Brown brand kit (playground)
 ```
 
 ## Brand
 
-Tadditor's visual identity is the **Warm Brown** palette: a small bear with a pencil, espresso
+Tedditor's visual identity is the **Warm Brown** palette: a small bear with a pencil, espresso
 linework and cream paper. The full kit (logo, symbol, favicons and app icons) lives in
-[`tadditor-assets/`](tadditor-assets/), with copies served by the playground from
-`apps/playground/public/brand/`.
+[`apps/playground/public/brand/`](apps/playground/public/brand/), which the playground serves
+directly.
 
 | Token      | Hex       | Role                  |
 | ---------- | --------- | --------------------- |

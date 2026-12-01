@@ -1,9 +1,9 @@
 import { type ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideTadditor } from '@tadditor/angular';
+import { provideTedditor } from '@tedditor/angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideTadditor({ config: { sourcePreview: true } }),
+    provideTedditor({ config: { sourcePreview: true } }),
   ],
 };

@@ -4,8 +4,8 @@ import {
   type BreakpointKey,
   formatBoxSpacing,
   parseBoxSpacing,
-} from '@tadditor/core';
-import type { TadditorEditor } from './editor';
+} from '@tedditor/core';
+import type { TedditorEditor } from './editor';
 
 export interface SpacingPopoverHandle {
   element: HTMLElement;
@@ -33,7 +33,7 @@ let panelCounter = 0;
  * per-editor-width overrides; untouched sides inherit the base value.
  */
 export function createSpacingPopover(
-  editor: TadditorEditor,
+  editor: TedditorEditor,
   root: HTMLElement,
 ): SpacingPopoverHandle {
   const element = document.createElement('div');

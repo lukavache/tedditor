@@ -1,12 +1,12 @@
-import type { TadditorConfig } from '@tadditor/dom';
-import type { FileManagerAdapter } from '@tadditor/file-manager';
-import { readFileAsDataUrl } from '@tadditor/file-manager';
-import { TadditorEditor, type TadditorEditorHandle } from '@tadditor/react';
+import type { TedditorConfig } from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
+import { readFileAsDataUrl } from '@tedditor/file-manager';
+import { TedditorEditor, type TedditorEditorHandle } from '@tedditor/react';
 import { useMemo, useRef, useState } from 'react';
 
 const initialHtml = `
   <h1>Launch notes</h1>
-  <p>Tadditor keeps the HTML clean while giving editors the controls they expect. Try the toolbar, insert a table, or upload an image.</p>
+  <p>Tedditor keeps the HTML clean while giving editors the controls they expect. Try the toolbar, insert a table, or upload an image.</p>
   <p><span data-td-highlight="yellow">Custom colors</span> and <span data-td-color="blue">named palette tokens</span> both round-trip through the document.</p>
   <ul data-td-task-list="true">
     <li data-td-checked="true"><p>React wrapper</p></li>
@@ -36,14 +36,14 @@ const fileManager: FileManagerAdapter = {
 };
 
 export function App() {
-  const editorRef = useRef<TadditorEditorHandle>(null);
+  const editorRef = useRef<TedditorEditorHandle>(null);
   const [html, setHtml] = useState(initialHtml);
   const [title, setTitle] = useState('Launch notes');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [readOnly, setReadOnly] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
-  const config = useMemo<Partial<TadditorConfig>>(
+  const config = useMemo<Partial<TedditorConfig>>(
     () => ({
       sourcePreview: true,
       theme,
@@ -58,10 +58,10 @@ export function App() {
   return (
     <main className="page">
       <header className="hero">
-        <p className="eyebrow">Tadditor · React</p>
+        <p className="eyebrow">Tedditor · React</p>
         <h1>Article editor</h1>
         <p className="lede">
-          A controlled <code>@tadditor/react</code> editor inside a typical CMS form, including
+          A controlled <code>@tedditor/react</code> editor inside a typical CMS form, including
           StrictMode, a custom upload adapter and live HTML output.
         </p>
       </header>
@@ -86,7 +86,7 @@ export function App() {
           </div>
         </div>
 
-        <TadditorEditor
+        <TedditorEditor
           ref={editorRef}
           value={html}
           config={config}

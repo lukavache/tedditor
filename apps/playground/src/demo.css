@@ -1,9 +1,9 @@
-@import "tadditor/style.css";
+@import "tedditor/style.css";
 
 :root {
   color-scheme: light;
 
-  /* Tadditor Warm Brown palette */
+  /* Tedditor Warm Brown palette */
   --espresso: #4a2c1e;
   --cocoa: #6d3f2a;
   --teddy: #a97852;

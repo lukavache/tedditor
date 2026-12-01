@@ -1,34 +1,34 @@
-import type { FileManagerAdapter } from '@tadditor/file-manager';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 import {
   createEditor,
-  type TadditorConfig,
-  type TadditorEditor,
-  type TadditorSelectionInfo,
+  type TedditorConfig,
+  type TedditorEditor,
+  type TedditorSelectionInfo,
 } from './editor';
 import type { ToolbarItem } from './toolbar';
 
-type Theme = NonNullable<TadditorConfig['theme']>;
+type Theme = NonNullable<TedditorConfig['theme']>;
 
-export interface TadditorElementChangeDetail {
+export interface TedditorElementChangeDetail {
   html: string;
   json: Record<string, unknown>;
 }
 
-export interface TadditorElementReadyDetail {
-  editor: TadditorEditor;
+export interface TedditorElementReadyDetail {
+  editor: TedditorEditor;
 }
 
-export type TadditorElementSelectionDetail = TadditorSelectionInfo;
+export type TedditorElementSelectionDetail = TedditorSelectionInfo;
 
-export interface TadditorElementEventMap {
-  'tadditor:change': TadditorElementChangeDetail;
-  'tadditor:ready': TadditorElementReadyDetail;
-  'tadditor:selection': TadditorElementSelectionDetail;
-  'tadditor:focus': undefined;
-  'tadditor:blur': undefined;
+export interface TedditorElementEventMap {
+  'tedditor:change': TedditorElementChangeDetail;
+  'tedditor:ready': TedditorElementReadyDetail;
+  'tedditor:selection': TedditorElementSelectionDetail;
+  'tedditor:focus': undefined;
+  'tedditor:blur': undefined;
 }
 
-export type TadditorElementEventName = keyof TadditorElementEventMap;
+export type TedditorElementEventName = keyof TedditorElementEventMap;
 
 const OBSERVED_ATTRIBUTES = [
   'value',
@@ -52,7 +52,7 @@ const OBSERVED_ATTRIBUTES = [
   'name',
 ];
 
-function parseToolbar(value: string | null): TadditorConfig['toolbar'] | undefined {
+function parseToolbar(value: string | null): TedditorConfig['toolbar'] | undefined {
   if (value == null) return undefined;
   if (value === '' || value === 'full') return 'full';
   if (value === 'minimal') return 'minimal';
@@ -79,33 +79,33 @@ function parseTheme(value: string | null): Theme | undefined {
   return value === 'dark' || value === 'auto' ? value : 'light';
 }
 
-function parseImageLoading(value: string | null): TadditorConfig['imageLoading'] {
+function parseImageLoading(value: string | null): TedditorConfig['imageLoading'] {
   if (value === 'false' || value === 'none') return false;
   if (value === 'eager') return 'eager';
   if (value === 'lazy') return 'lazy';
   return undefined;
 }
 
-function parseBreakpoints(value: string | null): TadditorConfig['breakpoints'] {
+function parseBreakpoints(value: string | null): TedditorConfig['breakpoints'] {
   if (!value) return undefined;
 
   try {
     const parsed: unknown = JSON.parse(value);
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as TadditorConfig['breakpoints'])
+      ? (parsed as TedditorConfig['breakpoints'])
       : undefined;
   } catch {
     return undefined;
   }
 }
 
-function parseConfig(value: string | null): Partial<TadditorConfig> | null {
+function parseConfig(value: string | null): Partial<TedditorConfig> | null {
   if (!value) return null;
 
   try {
     const parsed: unknown = JSON.parse(value);
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Partial<TadditorConfig>)
+      ? (parsed as Partial<TedditorConfig>)
       : null;
   } catch {
     return null;
@@ -129,25 +129,25 @@ const HTMLElementBase: typeof HTMLElement =
   typeof HTMLElement === 'undefined' ? (class {} as unknown as typeof HTMLElement) : HTMLElement;
 
 /**
- * Form-associated custom element that mounts an Tadditor editor in its light DOM.
+ * Form-associated custom element that mounts an Tedditor editor in its light DOM.
  *
  * - `value` attribute sets the initial HTML; the `value` property is always current.
- * - Dispatches `tadditor:change` (`detail: { html, json }`) and `tadditor:ready`
+ * - Dispatches `tedditor:change` (`detail: { html, json }`) and `tedditor:ready`
  *   (`detail: { editor }`), both bubbling and composed.
  * - Participates in forms through `ElementInternals` when the browser supports it.
  */
-export class TadditorEditorElement extends HTMLElementBase {
+export class TedditorEditorElement extends HTMLElementBase {
   static formAssociated = true;
   static readonly observedAttributes = OBSERVED_ATTRIBUTES;
 
   private internals: ElementInternals | null = null;
-  private editor: TadditorEditor | null = null;
+  private editor: TedditorEditor | null = null;
   private initialHtml = '';
   private lastValue = '';
   private mountContent: string | null = null;
   private mounting = false;
   private fileManager: FileManagerAdapter | null = null;
-  private configValue: Partial<TadditorConfig> | null = null;
+  private configValue: Partial<TedditorConfig> | null = null;
 
   constructor() {
     super();
@@ -159,11 +159,11 @@ export class TadditorEditorElement extends HTMLElementBase {
     }
   }
 
-  get config(): Partial<TadditorConfig> | null {
+  get config(): Partial<TedditorConfig> | null {
     return this.configValue;
   }
 
-  set config(next: Partial<TadditorConfig> | null) {
+  set config(next: Partial<TedditorConfig> | null) {
     this.configValue = next;
     if (this.isConnected && this.editor) this.remount();
   }
@@ -214,7 +214,7 @@ export class TadditorEditorElement extends HTMLElementBase {
     this.toggleAttribute('required', value);
   }
 
-  getEditor(): TadditorEditor | null {
+  getEditor(): TedditorEditor | null {
     return this.editor;
   }
 
@@ -332,15 +332,15 @@ export class TadditorEditorElement extends HTMLElementBase {
         breakpoints: parseBreakpoints(this.getAttribute('breakpoints')) ?? base?.breakpoints,
         fileManager: this.fileManager ?? base?.fileManager,
         onChange: ({ html }) => this.handleChange(html),
-        onSelection: (selection) => this.emit('tadditor:selection', selection),
-        onFocus: () => this.emit('tadditor:focus', undefined),
-        onBlur: () => this.emit('tadditor:blur', undefined),
+        onSelection: (selection) => this.emit('tedditor:selection', selection),
+        onFocus: () => this.emit('tedditor:focus', undefined),
+        onBlur: () => this.emit('tedditor:blur', undefined),
         onReady: (editor) => {
           this.syncFormValue(editor.getHTML());
-          // Deferred so framework wrappers can attach `tadditor:ready` listeners after mount.
+          // Deferred so framework wrappers can attach `tedditor:ready` listeners after mount.
           setTimeout(() => {
             if (this.editor !== editor) return;
-            this.emit('tadditor:ready', { editor });
+            this.emit('tedditor:ready', { editor });
           }, 0);
         },
       });
@@ -371,12 +371,12 @@ export class TadditorEditorElement extends HTMLElementBase {
   private handleChange(html: string): void {
     this.lastValue = html;
     this.syncFormValue(html);
-    this.emit('tadditor:change', { html, json: this.editor?.getJSON() ?? {} });
+    this.emit('tedditor:change', { html, json: this.editor?.getJSON() ?? {} });
   }
 
-  private emit<K extends TadditorElementEventName>(
+  private emit<K extends TedditorElementEventName>(
     name: K,
-    detail: TadditorElementEventMap[K],
+    detail: TedditorElementEventMap[K],
   ): void {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
@@ -402,15 +402,15 @@ export class TadditorEditorElement extends HTMLElementBase {
  * Defines the custom element. Safe to call more than once, with custom tag names, and in SSR.
  * Returns the registered constructor, or `null` when the environment has no custom elements.
  */
-export function defineTadditorElement(
-  tagName = 'tadditor-editor',
-): typeof TadditorEditorElement | null {
+export function defineTedditorElement(
+  tagName = 'tedditor-editor',
+): typeof TedditorEditorElement | null {
   if (typeof customElements === 'undefined') return null;
 
   const existing = customElements.get(tagName);
-  if (existing) return existing as typeof TadditorEditorElement;
+  if (existing) return existing as typeof TedditorEditorElement;
 
-  const ElementConstructor = class extends TadditorEditorElement {};
+  const ElementConstructor = class extends TedditorEditorElement {};
   customElements.define(tagName, ElementConstructor);
 
   return ElementConstructor;

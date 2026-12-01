@@ -1,6 +1,6 @@
 type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'tadditor-theme-v2';
+const STORAGE_KEY = 'tedditor-theme-v2';
 const LIGHT_CHROME = '#faf6f1';
 const DARK_CHROME = '#140e09';
 

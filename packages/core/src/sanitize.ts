@@ -92,7 +92,7 @@ let purifier: DOMPurifyInstance | undefined;
 function getPurifier(): DOMPurifyInstance {
   if (typeof window === 'undefined') {
     throw new Error(
-      '@tadditor/core requires a DOM. Run it in the browser or provide a DOM implementation such as jsdom.',
+      '@tedditor/core requires a DOM. Run it in the browser or provide a DOM implementation such as jsdom.',
     );
   }
 

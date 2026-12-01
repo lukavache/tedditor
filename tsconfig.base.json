@@ -19,14 +19,14 @@
     "verbatimModuleSyntax": true,
     "baseUrl": ".",
     "paths": {
-      "@tadditor/core": ["packages/core/src/index.ts"],
-      "@tadditor/dom": ["packages/dom/src/index.ts"],
-      "@tadditor/file-manager": ["packages/file-manager/src/index.ts"],
-      "@tadditor/source-code": ["packages/source-code/src/index.ts"],
-      "@tadditor/react": ["packages/react/src/index.tsx"],
-      "@tadditor/vue": ["packages/vue/src/index.ts"],
-      "@tadditor/angular": ["packages/angular/src/public-api.ts"],
-      "tadditor": ["packages/tadditor/src/index.ts"]
+      "@tedditor/core": ["packages/core/src/index.ts"],
+      "@tedditor/dom": ["packages/dom/src/index.ts"],
+      "@tedditor/file-manager": ["packages/file-manager/src/index.ts"],
+      "@tedditor/source-code": ["packages/source-code/src/index.ts"],
+      "@tedditor/react": ["packages/react/src/index.tsx"],
+      "@tedditor/vue": ["packages/vue/src/index.ts"],
+      "@tedditor/angular": ["packages/angular/src/public-api.ts"],
+      "tedditor": ["packages/tedditor/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "dist"]

@@ -1,8 +1,8 @@
-import type { TadditorEditor as TadditorEditorInstance } from '@tadditor/dom';
+import type { TedditorEditor as TedditorEditorInstance } from '@tedditor/dom';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { TadditorEditor } from '../src';
+import { TedditorEditor } from '../src';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -19,7 +19,7 @@ runWrapperConformanceSuite({
     const render = (): void => {
       act(() => {
         root.render(
-          <TadditorEditor
+          <TedditorEditor
             value={value}
             readOnly={isReadOnly}
             config={config}
@@ -32,9 +32,9 @@ runWrapperConformanceSuite({
 
     render();
 
-    const element = container.querySelector('tadditor-editor') as HTMLElement & {
+    const element = container.querySelector('tedditor-editor') as HTMLElement & {
       value: string;
-      getEditor(): TadditorEditorInstance | null;
+      getEditor(): TedditorEditorInstance | null;
     };
 
     return {

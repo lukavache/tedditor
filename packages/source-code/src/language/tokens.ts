@@ -1,4 +1,4 @@
-/** Tadditor CSS custom properties exposed for theming, with short hints for completions. */
+/** Tedditor CSS custom properties exposed for theming, with short hints for completions. */
 export interface ThemeToken {
   name: `--td-${string}`;
   description: string;

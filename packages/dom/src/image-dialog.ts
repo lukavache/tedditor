@@ -4,7 +4,7 @@ import {
   isImageAlignment,
   isImageFloat,
   normalizeImageUrl,
-} from '@tadditor/core';
+} from '@tedditor/core';
 
 export interface ImageDialogInitial {
   src: string;

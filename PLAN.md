@@ -1,4 +1,4 @@
-# Tadditor — Step-by-Step Build Plan
+# Tedditor — Step-by-Step Build Plan
 
 **Status:** Phase 0 in progress · **Date:** 2026-11-25 · **Owner:** Luka
 
@@ -8,15 +8,15 @@
 
 ## 0. One-Page Summary
 
-- **Engine:** ProseMirror (MIT) as the internal editing engine, wrapped by Tadditor's own stable API.
+- **Engine:** ProseMirror (MIT) as the internal editing engine, wrapped by Tedditor's own stable API.
 - **UI:** Vanilla TypeScript + Web Components. No React/Vue dependency in the host app.
 - **Source mode:** CodeMirror 6 + VS Code HTML/CSS language services for Monaco-like completion, linting and formatting. Monaco is an optional adapter.
 - **Audience:** CMS/admin panels first (P0), then docs/wiki, LMS and general-purpose (P1), with email builder as a dedicated preset after v1.0 (P2).
-- **Packages:** Headless core, DOM/UI layer, feature packages, framework wrappers, presets. Published as `tadditor` and `@tadditor/*`.
+- **Packages:** Headless core, DOM/UI layer, feature packages, framework wrappers, presets. Published as `tedditor` and `@tedditor/*`.
 - **License:** MIT. No open-core paywall.
 - **Timeline:** at ~40 h/week, MVP/alpha in ~6–9 weeks and `1.0.0` in ~20 weeks. At 20 h/week, roughly 9–10 months; at 10 h/week, roughly 18–20 months.
 - **Main differentiators:** first-class file-manager adapters, IDE-grade source mode, responsive spacing/breakpoints, clean stable HTML, typed plugin API, framework-native wrappers without lock-in.
-- **Name availability:** `tadditor`, `tadditor-editor`, `@tadditor/core` were unclaimed on npm when checked on 2026-11-19. Reserve early.
+- **Name availability:** `tedditor`, `tedditor-editor`, `@tedditor/core` were unclaimed on npm when checked on 2026-11-19. Reserve early.
 
 ---
 
@@ -73,7 +73,7 @@
 
 ### 1.5 Success Criteria For v1.0
 
-- `npm i tadditor` → working editor in under 10 lines of code.
+- `npm i tedditor` → working editor in under 10 lines of code.
 - React, Vue, Angular and vanilla examples pass CI.
 - Core bundle ≤ 100 KB gzip; full preset ≤ 200 KB gzip; source mode lazy-loaded.
 - WCAG 2.2 AA target, zero critical `axe` violations.
@@ -89,11 +89,11 @@ One core, several presets:
 
 | Audience                    | Preset                          | Additional needs                                                                        |
 | --------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
-| CMS/admin (P0)              | Default (`tadditor`)            | Forms, validation, RBAC/audit docs, file manager, tables, sanitization, SSR             |
+| CMS/admin (P0)              | Default (`tedditor`)            | Forms, validation, RBAC/audit docs, file manager, tables, sanitization, SSR             |
 | General-purpose (P1)        | Default                         | —                                                                                       |
-| Docs/wiki (P1)              | `@tadditor/preset-docs` (v1.1)  | TOC, anchors, code highlighting, Markdown, slash menu, footnotes                        |
+| Docs/wiki (P1)              | `@tedditor/preset-docs` (v1.1)  | TOC, anchors, code highlighting, Markdown, slash menu, footnotes                        |
 | LMS (P2)                    | Default + custom nodes          | Quiz/callout/video nodes, accessibility, mobile                                         |
-| Email builder (specialized) | `@tadditor/preset-email` (v1.2) | Table layout blocks, inline CSS, constrained schema, client-compat lint, export/preview |
+| Email builder (specialized) | `@tedditor/preset-email` (v1.2) | Table layout blocks, inline CSS, constrained schema, client-compat lint, export/preview |
 
 **Why email is separate:** email clients (Outlook, Gmail, Apple Mail) do not support the full web feature set. A normal rich-text document with flexbox, `<style>` blocks or JavaScript will break in many clients. An email preset needs:
 
@@ -103,7 +103,7 @@ One core, several presets:
 - An exporter that produces client-safe HTML and plain text.
 - Preview/testing integrations and a link/UTM helper.
 
-That is a different product surface, so it should not block the core editor's v1.0. It can share `@tadditor/core` and the serializer, but it needs its own schema, UI blocks and export pipeline.
+That is a different product surface, so it should not block the core editor's v1.0. It can share `@tedditor/core` and the serializer, but it needs its own schema, UI blocks and export pipeline.
 
 ---
 
@@ -127,7 +127,7 @@ That is a different product surface, so it should not block the core editor's v1
 | Area          | Recommendation                                                                  | Alternatives Considered                 | Why                                                                     |
 | ------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
 | Editor engine | **ProseMirror**                                                                 | Lexical, Tiptap, custom contenteditable | Mature schema, transactions, IME, tables, undo, collaboration path; MIT |
-| UI layer      | **Vanilla TS + Web Components**                                                 | React/Preact internally, Svelte         | No framework in host apps; small; `<tadditor-editor>` for CDN/vanilla   |
+| UI layer      | **Vanilla TS + Web Components**                                                 | React/Preact internally, Svelte         | No framework in host apps; small; `<tedditor-editor>` for CDN/vanilla   |
 | Source mode   | **CodeMirror 6 + `vscode-html-languageservice` / `vscode-css-languageservice`** | Monaco only, Ace, custom                | Monaco-like completion/lint at a fraction of the size; lazy-loaded      |
 | Styling       | **CSS custom properties + `@layer` + container queries**                        | Tailwind, CSS-in-JS                     | Easy overrides, no build coupling, responsive layout                    |
 | Public API    | **Typed command bus + plugin registry**                                         | Raw ProseMirror API, event-only API     | Stable surface; escape hatch to engine internals                        |
@@ -135,17 +135,17 @@ That is a different product surface, so it should not block the core editor's v1
 | Docs          | **Astro Starlight + TypeDoc**                                                   | VitePress, Docusaurus                   | Strong OSS docs, search, versioning                                     |
 | Tests         | **Vitest + Playwright + axe + size-limit**                                      | Jest, Cypress                           | Real-browser coverage plus fast unit tests                              |
 | License       | **MIT**                                                                         | Apache-2.0, MPL-2.0                     | Maximum adoption; simple                                                |
-| Package names | **`tadditor` + `@tadditor/*`**                                                  | `tadditor-editor`                       | Checked available 2026-11-19; reserve early                             |
+| Package names | **`tedditor` + `@tedditor/*`**                                                  | `tedditor-editor`                       | Checked available 2026-11-19; reserve early                             |
 
 ### 3.1 Why ProseMirror
 
-**ProseMirror is not a ready-made editor like Jodit, TinyMCE or CKEditor.** It is an editor _toolkit/engine_: a document model and schema, state and transactions, a contenteditable view, undo, input rules, and building blocks for tables and collaboration. It deliberately does not ship a toolbar, dialogs, file manager, themes or source mode. Tiptap is a product built on top of ProseMirror; Tadditor would be another, with its own UI, API and feature set.
+**ProseMirror is not a ready-made editor like Jodit, TinyMCE or CKEditor.** It is an editor _toolkit/engine_: a document model and schema, state and transactions, a contenteditable view, undo, input rules, and building blocks for tables and collaboration. It deliberately does not ship a toolbar, dialogs, file manager, themes or source mode. Tiptap is a product built on top of ProseMirror; Tedditor would be another, with its own UI, API and feature set.
 
 - Handles the hard contenteditable problems: composition/IME, selection, clipboard, undo, input rules.
 - A schema guarantees clean, valid HTML rather than browser-generated markup.
 - `prosemirror-tables` is mature; `y-prosemirror` gives a future collaboration path.
 - Framework-agnostic by design; MIT licensed.
-- **Trade-off:** steep learning curve. We keep ProseMirror internal and expose Tadditor's own API; advanced users get `editor.engine` as an escape hatch.
+- **Trade-off:** steep learning curve. We keep ProseMirror internal and expose Tedditor's own API; advanced users get `editor.engine` as an escape hatch.
 
 #### Does ProseMirror limit us?
 
@@ -154,11 +154,11 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 | Concern                                   | Impact                                                                         | Mitigation                                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | Schema-based model rejects arbitrary HTML | Cannot store any wild markup in the WYSIWYG document                           | Extend the schema; add a sanitized raw-HTML block; use source mode for edge cases |
-| No built-in UI                            | Toolbar, dialogs, menus and file manager must be built                         | That is Tadditor's product layer, not an engine gap                               |
+| No built-in UI                            | Toolbar, dialogs, menus and file manager must be built                         | That is Tedditor's product layer, not an engine gap                               |
 | Tables                                    | `prosemirror-tables` covers standard tables; complex layouts need custom nodes | Use it, add custom table UI; email layout is a separate preset                    |
 | Pagination/page breaks                    | Not built in                                                                   | Add a custom node/plugin if a CMS needs print pagination                          |
 | Arbitrary inline styles                   | Schema constrains them                                                         | Allowlisted style attributes only; this improves security and output quality      |
-| Email HTML                                | Not a good fit for full email-client compatibility                             | Dedicated `@tadditor/preset-email` with table layout and inline-CSS exporter      |
+| Email HTML                                | Not a good fit for full email-client compatibility                             | Dedicated `@tedditor/preset-email` with table layout and inline-CSS exporter      |
 | Very large documents                      | Needs measurement                                                              | Benchmark, lazy-load features, optimize; ProseMirror powers large editors         |
 | Collaboration                             | Not built in                                                                   | `y-prosemirror` plugin path                                                       |
 | Bundle size                               | Engine has a cost                                                              | Tree-shake, lazy-load features, enforce budgets                                   |
@@ -184,7 +184,7 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 - `vscode-html-languageservice` and `vscode-css-languageservice` provide real completion, hover, diagnostics and document symbols — the same engines Monaco uses.
 - Emmet support is available via `@emmetio/codemirror-plugin`.
 - Formatting runs in a Web Worker to avoid blocking typing.
-- Monaco remains available through `@tadditor/monaco` for teams that want the full IDE.
+- Monaco remains available through `@tedditor/monaco` for teams that want the full IDE.
 
 ### 3.4 Styling Strategy
 
@@ -219,7 +219,7 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 - **Code:** MIT. Use DCO sign-off, not a CLA, to keep contributions frictionless.
 - **Dependencies:** ProseMirror (MIT), CodeMirror (MIT), Floating UI (MIT), DOMPurify (Apache-2.0/MPL-2.0), VS Code language services (MIT). Add a license audit in CI.
 - **Avoid:** GPL/commercial-only editor dependencies.
-- **Name:** check trademark before launch; reserve `tadditor` on npm, the `@tadditor` scope, a GitHub org and a domain.
+- **Name:** check trademark before launch; reserve `tedditor` on npm, the `@tedditor` scope, a GitHub org and a domain.
 - **Third-party notices:** generate `THIRD_PARTY_NOTICES.md` and an SBOM per release.
 
 ## 4. Architecture
@@ -229,22 +229,22 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 ```
 Host app (React / Vue / Angular / vanilla / CDN)
         │
-        ├── @tadditor/react / @tadditor/vue / @tadditor/angular   (thin wrappers)
+        ├── @tedditor/react / @tedditor/vue / @tedditor/angular   (thin wrappers)
         │                     │
-        └──────────────► <tadditor-editor>  (custom element)
+        └──────────────► <tedditor-editor>  (custom element)
                               │
-                        @tadditor/dom  (UI shell, toolbar, dialogs, theming)
+                        @tedditor/dom  (UI shell, toolbar, dialogs, theming)
                               │
         ┌───────────────┬─────┴─────────┬────────────────┐
-   @tadditor/table    @tadditor/image   @tadditor/source-code  @tadditor/i18n
+   @tedditor/table    @tedditor/image   @tedditor/source-code  @tedditor/i18n
         └───────────────┴─────┬─────────┴────────────────┘
                               │
-                        @tadditor/core
+                        @tedditor/core
            (schema, state, commands, plugins, serializer)
                               │
                         ProseMirror (MIT)
 
-  @tadditor/preset-full = dom + table + image + file-manager + source-code + i18n
+  @tedditor/preset-full = dom + table + image + file-manager + source-code + i18n
 ```
 
 ### 4.2 Data Flow
@@ -266,24 +266,24 @@ file manager ──► browse/upload ──► insert image or link
 
 | Package                  | Purpose                                                                                                               | Depends on        |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `@tadditor/core`         | Headless engine: schema builder, commands, history, input/paste rules, serializer, sanitizer, plugin registry, events | ProseMirror       |
-| `@tadditor/dom`          | Mounting, contenteditable view, toolbar, menus, dialogs, tooltips, theming runtime, `<tadditor-editor>`               | core              |
-| `@tadditor/table`        | Table schema, commands, toolbar and context menu UI                                                                   | core, dom         |
-| `@tadditor/image`        | Image node, upload pipeline, resize handles, caption, file-manager picker                                             | core, dom         |
-| `@tadditor/file-manager` | Adapter types, default upload adapter, browse modal, URL helpers                                                      | core, dom         |
-| `@tadditor/source-code`  | Source mode with CodeMirror 6, HTML/CSS services, formatting, lint                                                    | core, dom         |
-| `@tadditor/monaco`       | Optional Monaco adapter for source mode                                                                               | core, source-code |
-| `@tadditor/themes`       | Light/dark/high-contrast themes, tokens, print styles                                                                 | none              |
-| `@tadditor/i18n`         | Message catalogs, locale registration, RTL helpers                                                                    | core              |
-| `@tadditor/preset-full`  | Bundles core + dom + table + image + file-manager + source-code + i18n                                                | all               |
-| `@tadditor/react`        | React wrapper                                                                                                         | dom               |
-| `@tadditor/vue`          | Vue 3 wrapper                                                                                                         | dom               |
-| `@tadditor/angular`      | Angular standalone component + ControlValueAccessor                                                                   | dom               |
-| `tadditor`               | Meta package: full preset + styles + `define` entry                                                                   | preset-full       |
+| `@tedditor/core`         | Headless engine: schema builder, commands, history, input/paste rules, serializer, sanitizer, plugin registry, events | ProseMirror       |
+| `@tedditor/dom`          | Mounting, contenteditable view, toolbar, menus, dialogs, tooltips, theming runtime, `<tedditor-editor>`               | core              |
+| `@tedditor/table`        | Table schema, commands, toolbar and context menu UI                                                                   | core, dom         |
+| `@tedditor/image`        | Image node, upload pipeline, resize handles, caption, file-manager picker                                             | core, dom         |
+| `@tedditor/file-manager` | Adapter types, default upload adapter, browse modal, URL helpers                                                      | core, dom         |
+| `@tedditor/source-code`  | Source mode with CodeMirror 6, HTML/CSS services, formatting, lint                                                    | core, dom         |
+| `@tedditor/monaco`       | Optional Monaco adapter for source mode                                                                               | core, source-code |
+| `@tedditor/themes`       | Light/dark/high-contrast themes, tokens, print styles                                                                 | none              |
+| `@tedditor/i18n`         | Message catalogs, locale registration, RTL helpers                                                                    | core              |
+| `@tedditor/preset-full`  | Bundles core + dom + table + image + file-manager + source-code + i18n                                                | all               |
+| `@tedditor/react`        | React wrapper                                                                                                         | dom               |
+| `@tedditor/vue`          | Vue 3 wrapper                                                                                                         | dom               |
+| `@tedditor/angular`      | Angular standalone component + ControlValueAccessor                                                                   | dom               |
+| `tedditor`               | Meta package: full preset + styles + `define` entry                                                                   | preset-full       |
 
-Internal, unpublished: `@tadditor/shared` (utils), `@tadditor/test-utils`, config packages.
+Internal, unpublished: `@tedditor/shared` (utils), `@tedditor/test-utils`, config packages.
 
-**Planned presets:** `@tadditor/preset-docs` (v1.1) and `@tadditor/preset-email` (v1.2). The default `tadditor` preset is optimized for CMS/admin and general-purpose use. See 1.6.
+**Planned presets:** `@tedditor/preset-docs` (v1.1) and `@tedditor/preset-email` (v1.2). The default `tedditor` preset is optimized for CMS/admin and general-purpose use. See 1.6.
 
 ### 4.4 HTML Output Contract
 
@@ -387,8 +387,8 @@ export interface FileManagerAdapter {
 
 See `docs/adr/0003-source-mode-codemirror.md` for results and measurements.
 
-- `@tadditor/source-code` wraps CodeMirror 6 behind a `SourceEditor` interface.
-- `@tadditor/dom` lazy-loads it with `import()`; the initial editor bundle grows by ~1 KB gzip.
+- `@tedditor/source-code` wraps CodeMirror 6 behind a `SourceEditor` interface.
+- `@tedditor/dom` lazy-loads it with `import()`; the initial editor bundle grows by ~1 KB gzip.
 - Toggle from the toolbar (`HTML` button) or `editor.toggleSourceMode()`.
 - HTML is formatted on entry; `Mod-Enter` applies, `Escape` exits.
 - Completion/hover for HTML and for CSS inside `<style>`; CSS validation mapped to the document.
@@ -411,7 +411,7 @@ See `docs/adr/0003-source-mode-codemirror.md` for results and measurements.
 ### 4.8 Plugin Model
 
 ```ts
-export interface TadditorPlugin<O = unknown> {
+export interface TedditorPlugin<O = unknown> {
   name: string;
   nodes?: Record<string, NodeSpec>;
   marks?: Record<string, MarkSpec>;
@@ -437,8 +437,8 @@ export interface TadditorPlugin<O = unknown> {
 **Vanilla**
 
 ```ts
-import { createEditor } from 'tadditor';
-import 'tadditor/style.css';
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
@@ -466,23 +466,23 @@ editor.destroy();
 **Custom element**
 
 ```html
-<tadditor-editor name="body" placeholder="Start writing…"></tadditor-editor>
+<tedditor-editor name="body" placeholder="Start writing…"></tedditor-editor>
 <script type="module">
-  import 'tadditor/define';
-  import 'tadditor/style.css';
-  const el = document.querySelector('tadditor-editor');
+  import 'tedditor/define';
+  import 'tedditor/style.css';
+  const el = document.querySelector('tedditor-editor');
   el.config = { toolbar: 'full' };
-  el.addEventListener('tadditor:change', (e) => console.log(e.detail.html));
+  el.addEventListener('tedditor:change', (e) => console.log(e.detail.html));
 </script>
 ```
 
 **React**
 
 ```tsx
-import { Tadditor } from '@tadditor/react';
-import '@tadditor/themes/light.css';
+import { Tedditor } from '@tedditor/react';
+import '@tedditor/themes/light.css';
 
-<Tadditor value={html} onChange={setHtml} config={{ toolbar: 'full' }} />;
+<Tedditor value={html} onChange={setHtml} config={{ toolbar: 'full' }} />;
 ```
 
 **Vue**
@@ -490,12 +490,12 @@ import '@tadditor/themes/light.css';
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Tadditor } from '@tadditor/vue';
+import { Tedditor } from '@tedditor/vue';
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <Tadditor v-model="html" :config="{ toolbar: 'full' }" />
+  <Tedditor v-model="html" :config="{ toolbar: 'full' }" />
 </template>
 ```
 
@@ -504,8 +504,8 @@ const html = ref('<p>Hello</p>');
 ```ts
 @Component({
   standalone: true,
-  imports: [TadditorComponent],
-  template: `<tadditor-editor formControlName="body" [config]="config" />`,
+  imports: [TedditorComponent],
+  template: `<tedditor-editor formControlName="body" [config]="config" />`,
 })
 export class ArticleForm {}
 ```
@@ -513,13 +513,13 @@ export class ArticleForm {}
 **Config shape (abridged)**
 
 ```ts
-interface TadditorConfig {
+interface TedditorConfig {
   content?: string | JSONContent;
   target?: Element | string;
   toolbar?: ToolbarItem[] | 'full' | 'minimal' | false;
   bubbleMenu?: boolean | ToolbarItem[];
   slashMenu?: boolean;
-  plugins?: TadditorPlugin[];
+  plugins?: TedditorPlugin[];
   fileManager?: FileManagerAdapter | FileManagerConfig;
   image?: ImageConfig;
   table?: TableConfig;
@@ -537,15 +537,15 @@ interface TadditorConfig {
   shortcuts?: Record<string, string | false>;
   classNames?: Partial<Record<SlotName, string>>;
   onChange?: (payload: ChangePayload) => void;
-  onReady?: (editor: TadditorEditor) => void;
-  onError?: (error: TadditorError) => void;
+  onReady?: (editor: TedditorEditor) => void;
+  onError?: (error: TedditorError) => void;
 }
 ```
 
 ### 4.10 Repository Layout
 
 ```
-tadditor/
+tedditor/
 ├─ package.json                 # private root
 ├─ pnpm-workspace.yaml
 ├─ turbo.json
@@ -582,7 +582,7 @@ tadditor/
 
 ## 5. Roadmap
 
-Estimates assume **one full-time developer** — about 40 hours per week dedicated to Tadditor. "Part-time" means whatever hours you can consistently give alongside other work; calendar time scales roughly inversely with weekly hours:
+Estimates assume **one full-time developer** — about 40 hours per week dedicated to Tedditor. "Part-time" means whatever hours you can consistently give alongside other work; calendar time scales roughly inversely with weekly hours:
 
 | Hours/week | Approx. time to v1.0 |
 | ---------: | -------------------: |
@@ -619,8 +619,8 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 **Tasks**
 
 - [x] Finalize the product brief, personas, non-goals and success criteria in this document.
-- [ ] Check the `Tadditor` name/trademark; reserve npm `tadditor`, the `@tadditor` scope, a GitHub org and a domain.
-  - npm availability was checked on 2026-11-19: `tadditor`, `tadditor-editor` and `@tadditor/core` were unclaimed. Registering them is still pending.
+- [ ] Check the `Tedditor` name/trademark; reserve npm `tedditor`, the `@tedditor` scope, a GitHub org and a domain.
+  - npm availability was checked on 2026-11-19: `tedditor`, `tedditor-editor` and `@tedditor/core` were unclaimed. Registering them is still pending.
 - [x] Add `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`. `SUPPORT.md` is still missing.
 - [x] Scaffold the monorepo: pnpm workspaces, Turborepo, TypeScript strict, Biome (lint + format), Vitest, Playwright, Changesets.
   - `size-limit` budgets and `publint`/`attw` package checks are wired into `pnpm size`,
@@ -632,23 +632,23 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - [x] Run the feasibility spikes:
   1. ProseMirror + `prosemirror-tables` + spacing attrs + container-query stylesheet.
   2. CodeMirror 6 + `vscode-html-languageservice` completion/lint + formatter worker.
-  3. `<tadditor-editor>` custom element with form association + React/Vue wrappers.
+  3. `<tedditor-editor>` custom element with form association + React/Vue wrappers.
   4. HTML round-trip corpus + sanitizer allowlist.
   5. Images + file-manager adapter (added after the first four proved the foundations).
   - Spike 1 is done: tables, row/column/merge/delete commands, contextual toolbar buttons, token
     spacing with `data-td-spacing` and a container query (ADR-0006). Spike demo lives in the
     playground.
-  - Spike 2 is done: `@tadditor/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
+  - Spike 2 is done: `@tedditor/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
     hover, CSS validation, local HTML tag diagnostics, formatter on entry, `Mod-Enter` apply and
     `Escape` exit. Measured at ~481 KB gzip in its own chunk; trimming is a follow-up.
-  - Spike 3 is done for vanilla + React: form-associated `<tadditor-editor>` in `@tadditor/dom`
-    (`defineTadditorElement()`, `value`/`readOnly`/`getEditor()`, `tadditor:change`/`tadditor:ready`,
-    form reset/disabled/state-restore) and the `@tadditor/react` wrapper. Vue/Angular wrappers and a
+  - Spike 3 is done for vanilla + React: form-associated `<tedditor-editor>` in `@tedditor/dom`
+    (`defineTedditorElement()`, `value`/`readOnly`/`getEditor()`, `tedditor:change`/`tedditor:ready`,
+    form reset/disabled/state-restore) and the `@tedditor/react` wrapper. Vue/Angular wrappers and a
     shared conformance suite are still open.
   - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
     `packages/core/test/document.test.ts`, plus table and spacing cases.
   - Spike 5 is done: inline `image` node with safe URL parsing/serialization, drag-drop and paste
-    insertion, a `blob:` preview pipeline, and `@tadditor/file-manager` with the adapter contract,
+    insertion, a `blob:` preview pipeline, and `@tedditor/file-manager` with the adapter contract,
     runtime validation, a reusable file picker and an XHR multipart upload adapter. A data-URL
     fallback keeps offline demos working. See ADR-0007.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
@@ -659,19 +659,19 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 
 **Current Phase 0 state (all five spikes have a first version)**
 
-- `@tadditor/core`: ProseMirror schema with tables, images, sanitized parse/serialize, commands
+- `@tedditor/core`: ProseMirror schema with tables, images, sanitized parse/serialize, commands
   (formatting, lists, quotes, tables, spacing, images), input rules, table keymap.
-- `@tadditor/dom`: `createEditor()` / `TadditorEditor`, toolbar presets, active states, contextual table
+- `@tedditor/dom`: `createEditor()` / `TedditorEditor`, toolbar presets, active states, contextual table
   tools, `setSpacing()` / `getSpacing()` / `insertTable()`, `insertImage()` /
   `insertImageFile()` / `setFileManager()`, image picker, drop/paste insertion, an image node view
   with corner-handle resizing, move/copy drag semantics and cursor affordances, source-mode toggle,
-  read-only, destroy, form-associated `<tadditor-editor>` custom element.
-- `@tadditor/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
+  read-only, destroy, form-associated `<tedditor-editor>` custom element.
+- `@tedditor/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
   data-URL helper and an XHR multipart adapter with progress and abort.
-- `@tadditor/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
-- `@tadditor/react`: thin wrapper over `<tadditor-editor>` with typed props, event forwarding, controlled
+- `@tedditor/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
+- `@tedditor/react`: thin wrapper over `<tedditor-editor>` with typed props, event forwarding, controlled
   `value`, `fileManager` prop and an imperative handle.
-- `tadditor`: meta package re-exporting core, dom and file-manager.
+- `tedditor`: meta package re-exporting core, dom and file-manager.
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
   insert-table button, image upload with mock progress, the source-mode toggle, and a separate
   form/custom-element page.
@@ -679,12 +679,12 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm check:packages` and
   `pnpm size` all pass.
 - Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no browse modal, image
-  caption/alt prompt or `@tadditor/image` package yet, no attachment/link picker, no S3/Cloudinary
+  caption/alt prompt or `@tedditor/image` package yet, no attachment/link picker, no S3/Cloudinary
   example adapters, no Starlight docs, spacing is token-only, no row/column header options in the UI,
   source mode has no Emmet, worker formatting, split preview or lossy warning, and its chunk needs
   trimming.
 
-**Next in Phase 0:** reserve the npm names (`tadditor`, `@tadditor` scope) and create the GitHub org and
+**Next in Phase 0:** reserve the npm names (`tedditor`, `@tedditor` scope) and create the GitHub org and
 domain; that needs the maintainer's accounts. Everything else is ready for Phase 1.
 
 **Deliverables:** repo, ADRs, five spike demos, CI green, docs skeleton.
@@ -702,7 +702,7 @@ task lists, alignment, color/highlight, links, paste handling, the responsive to
 typed events, config validation, plugin commands and command chaining all ship with unit and
 Playwright coverage.
 
-**Core (`@tadditor/core`)**
+**Core (`@tedditor/core`)**
 
 - [x] Base schema for paragraphs, headings, lists, links, images, tables, task lists and marks.
 - [ ] Schema builder for third-party node/mark extensions. (The alpha schema is fixed; the plugin
@@ -730,7 +730,7 @@ Playwright coverage.
 - [x] Placeholder, read-only, autofocus.
 - [x] Hidden input for form submission; `required` support. (`required` uses `ElementInternals`.)
 
-**DOM/UI (`@tadditor/dom`)**
+**DOM/UI (`@tedditor/dom`)**
 
 - [x] Mount/unmount lifecycle and multiple instances per page.
 - [x] Toolbar renderer with groups, separators, dropdowns and overflow menu. (Items collapse into a
@@ -751,7 +751,7 @@ Playwright coverage.
 - [x] Bundle budget enforced in CI.
 - [x] Vanilla example and docs quick start.
 
-**Deliverables:** `tadditor@0.1.0-alpha` (core + dom + basic preset).
+**Deliverables:** `tedditor@0.1.0-alpha` (core + dom + basic preset).
 
 **Exit criteria:** 10-line vanilla example works; editing, formatting, links, lists, undo and paste are reliable; output is sanitized and stable; CI green.
 
@@ -767,7 +767,7 @@ Playwright coverage.
 > The adapter contract, runtime validation, default XHR upload adapter, media browser and upload
 > lifecycle events also shipped.
 
-**Image feature (`@tadditor/image`)**
+**Image feature (`@tedditor/image`)**
 
 - [x] Image node/view with src, alt, title, width, height, alignment, link, caption. _(links work
       through the link mark; captions through `<figure>/<figcaption>`)_
@@ -784,7 +784,7 @@ Playwright coverage.
 - [x] Image toolbar with size, align, link, replace, delete. _(align, alt, caption, link, replace
       and delete ship; size buttons missing because handles already cover resizing)_
 
-**File manager (`@tadditor/file-manager`)**
+**File manager (`@tedditor/file-manager`)**
 
 - [x] `FileManagerAdapter` types and runtime validation.
 - [x] Default upload adapter with configurable endpoint, headers, field name and response mapping.
@@ -820,7 +820,7 @@ Playwright coverage.
 
 **Goal:** The two areas where most editors feel clumsy.
 
-**Tables (`@tadditor/table`)**
+**Tables (`@tedditor/table`)**
 
 - [x] Table schema + `prosemirror-tables` integration.
 - [x] Insert-table grid picker (hover to choose rows/columns).
@@ -864,7 +864,7 @@ Playwright coverage.
 
 **Goal:** A source editor developers actually want to use.
 
-**Core source mode (`@tadditor/source-code`)**
+**Core source mode (`@tedditor/source-code`)**
 
 - [x] Mode toggle with serialize/parse/apply flow.
 - [x] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
@@ -888,7 +888,7 @@ Playwright coverage.
 - [x] Theme token hints.
 - [x] Optional "insert breakpoint block" command.
 
-**Optional Monaco adapter (`@tadditor/monaco`)**
+**Optional Monaco adapter (`@tedditor/monaco`)**
 
 - [ ] Same `SourceCodeEditorAdapter` interface.
 - [ ] Worker setup documented; lazy-loaded.
@@ -910,25 +910,25 @@ Playwright coverage.
 
 **Goal:** Framework-native ergonomics with one shared implementation.
 
-- [x] `<tadditor-editor>` custom element:
+- [x] `<tedditor-editor>` custom element:
   - [x] Attributes and properties (`value`, `config`, `readonly`, `name`, `placeholder`).
-  - [x] `tadditor:*` DOM CustomEvents with typed `detail`.
+  - [x] `tedditor:*` DOM CustomEvents with typed `detail`.
   - [x] Form-associated custom element via `ElementInternals`.
   - [x] SSR-safe import and `connectedCallback` guards.
   - [x] CDN/IIFE build for `<script type="module">` usage.
-- [x] React wrapper (`@tadditor/react`):
+- [x] React wrapper (`@tedditor/react`):
   - [x] Controlled/uncontrolled `value`, `onChange`, `onReady`, `ref` imperative API.
   - [ ] StrictMode double-mount safe; config updates without recreating the editor.
     - StrictMode is covered by element mount/unmount tests. Appearance/config changes still remount
       the editor and preserve content; in-place option updates arrive with `setOptions()` in Phase 6.
   - [x] SSR placeholder; no `window` access at import.
-- [x] Vue wrapper (`@tadditor/vue`):
+- [x] Vue wrapper (`@tedditor/vue`):
   - [x] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
   - [x] SSR/Nuxt-safe.
-- [x] Angular wrapper (`@tadditor/angular`):
+- [x] Angular wrapper (`@tedditor/angular`):
   - [x] Standalone component, `ControlValueAccessor`, validators.
   - [x] `NgZone.runOutsideAngular` for typing performance.
-  - [x] `provideTadditor()` global config; SSR-safe.
+  - [x] `provideTedditor()` global config; SSR-safe.
 - [x] Shared conformance suite run against all wrappers.
   - `test/wrapper-conformance.ts` runs the same document, config, change-forwarding, read-only and
     teardown assertions against the custom element, React, Vue and Angular adapters.
@@ -943,7 +943,7 @@ Playwright coverage.
 
 ### Phase 6 — Extensibility, i18n, Theming & Accessibility (Weeks 14–15)
 
-**Goal:** Make Tadditor a platform, not a fixed feature set.
+**Goal:** Make Tedditor a platform, not a fixed feature set.
 
 **Plugin API**
 
@@ -966,7 +966,7 @@ Playwright coverage.
 
 **i18n & RTL**
 
-- [ ] Message catalogs and locale registration (`@tadditor/i18n`).
+- [ ] Message catalogs and locale registration (`@tedditor/i18n`).
 - [ ] Lazy-loaded locales; English default.
 - [ ] RTL layout and logical-property audit.
 - [ ] Documentation for community translations.
@@ -1033,9 +1033,9 @@ Playwright coverage.
 
 ### Phase 9 — v1.1 Docs/Wiki Preset (2–3 weeks after 1.0)
 
-**Goal:** Make Tadditor excellent for documentation and knowledge bases without bloating the default preset.
+**Goal:** Make Tedditor excellent for documentation and knowledge bases without bloating the default preset.
 
-- [ ] `@tadditor/preset-docs` package.
+- [ ] `@tedditor/preset-docs` package.
 - [ ] Heading anchors, linkable headings and auto-generated table of contents.
 - [ ] Code blocks with language picker, syntax highlighting, copy button and line numbers.
 - [ ] Markdown import/export and Markdown paste rules.
@@ -1052,7 +1052,7 @@ Playwright coverage.
 
 **Goal:** A real email-template builder, not a rich-text editor with a different label.
 
-- [ ] `@tadditor/preset-email` with a constrained schema: section, columns, text, image, button, divider, spacer, social links.
+- [ ] `@tedditor/preset-email` with a constrained schema: section, columns, text, image, button, divider, spacer, social links.
 - [ ] Table-based layout renderer and inline-CSS output.
 - [ ] Email-safe HTML exporter plus plain-text version.
 - [ ] Compatibility linter: unsupported CSS, missing `alt`, width overflow, Outlook/Gmail warnings.
@@ -1165,7 +1165,7 @@ Initial targets to validate, not promises:
 
 ## 8. Release, Versioning & Governance
 
-- **Versioning:** SemVer; `@tadditor/*` packages versioned together in a fixed Changesets group.
+- **Versioning:** SemVer; `@tedditor/*` packages versioned together in a fixed Changesets group.
 - **Pre-1.0:** `0.x` with documented breaking changes between minors.
 - **Dist-tags:** `next` for prereleases, `latest` for stable.
 - **Release flow:** Changesets → CI → npm provenance → GitHub release → docs deploy.
@@ -1210,7 +1210,7 @@ Initial targets to validate, not promises:
 6. **Source-mode scope:** HTML fragment only, or full HTML document editing? Recommendation: fragment by default, full document as an option.
 7. **Licensing/funding:** pure MIT + sponsors (recommended) or open-core?
 8. **Browser baseline:** modern evergreen (recommended) or legacy support?
-9. **Name:** confirm `Tadditor` is acceptable after a trademark check.
+9. **Name:** confirm `Tedditor` is acceptable after a trademark check.
 
 ---
 
@@ -1219,7 +1219,7 @@ Initial targets to validate, not promises:
 **Day 1**
 
 - Confirm the decisions above and freeze the v1 scope.
-- Reserve `tadditor` on npm, the `@tadditor` scope, GitHub org and domain.
+- Reserve `tedditor` on npm, the `@tedditor` scope, GitHub org and domain.
 - Create the repo with MIT license and community files.
 
 **Day 2–3**

@@ -1,8 +1,8 @@
 ---
 
-"@tadditor/core": minor
-"@tadditor/dom": minor
-"tadditor": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Add the table editing UI and cell styling.
@@ -36,5 +36,5 @@ Right-clicking inside a table opens a compact actions menu with the structural c
 editing. Disable it with `tableContextMenu: false` or `table-context-menu="false"`.
 
 The insert-table picker can also import CSV (plus semicolon- and tab-separated text) as a table.
-`parseCsv()` and `insertTableFromCsv()` are exported from `@tadditor/core`; the editor has a matching
+`parseCsv()` and `insertTableFromCsv()` are exported from `@tedditor/core`; the editor has a matching
 `insertTableFromCsv()` method. Quoted fields, escaped quotes and embedded newlines are supported.

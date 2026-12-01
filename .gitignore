@@ -44,6 +44,9 @@ lerna-debug.log*
 .env.*
 !.env.example
 
+# Local brand source kit (copied into apps/playground/public/brand)
+tedditor-assets/
+
 # Editors and operating systems
 .DS_Store
 Thumbs.db

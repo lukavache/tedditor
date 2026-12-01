@@ -1,7 +1,7 @@
 {
-  "name": "@tadditor/react",
+  "name": "@tedditor/react",
   "version": "0.0.0",
-  "description": "React wrapper for the Tadditor custom element.",
+  "description": "React wrapper for the Tedditor custom element.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -34,9 +34,9 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@tadditor/core": "workspace:*",
-    "@tadditor/dom": "workspace:*",
-    "@tadditor/file-manager": "workspace:*"
+    "@tedditor/core": "workspace:*",
+    "@tedditor/dom": "workspace:*",
+    "@tedditor/file-manager": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.1",

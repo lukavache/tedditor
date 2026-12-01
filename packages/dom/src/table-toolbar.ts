@@ -5,7 +5,7 @@ import {
   COLOR_VALUES,
   type ColorValue,
   commands,
-} from '@tadditor/core';
+} from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { CellSelection, findTable } from 'prosemirror-tables';

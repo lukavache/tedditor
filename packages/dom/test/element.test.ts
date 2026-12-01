@@ -1,17 +1,17 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineTadditorElement, type TadditorEditorElement } from '../src';
+import { defineTedditorElement, type TedditorEditorElement } from '../src';
 
 let counter = 0;
 
-function createElement(tag: string): TadditorEditorElement {
-  return document.createElement(tag) as TadditorEditorElement;
+function createElement(tag: string): TedditorEditorElement {
+  return document.createElement(tag) as TedditorEditorElement;
 }
 
 function defineTag(): string {
   counter += 1;
-  const tag = `tadditor-test-${counter}`;
-  defineTadditorElement(tag);
+  const tag = `tedditor-test-${counter}`;
+  defineTedditorElement(tag);
   return tag;
 }
 
@@ -19,7 +19,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('tadditor-editor element', () => {
+describe('tedditor-editor element', () => {
   it('mounts an editor from its light DOM and exposes the value', () => {
     const tag = defineTag();
     const element = createElement(tag);
@@ -51,11 +51,11 @@ describe('tadditor-editor element', () => {
     expect(element.value).toBe('<h2>Updated</h2>');
   });
 
-  it('dispatches tadditor:change with the serialized HTML', () => {
+  it('dispatches tedditor:change with the serialized HTML', () => {
     const tag = defineTag();
     const element = createElement(tag);
     const events: CustomEvent<{ html: string }>[] = [];
-    element.addEventListener('tadditor:change', (event) => {
+    element.addEventListener('tedditor:change', (event) => {
       events.push(event as CustomEvent<{ html: string }>);
     });
     document.body.append(element);
@@ -67,11 +67,11 @@ describe('tadditor-editor element', () => {
     expect(events[0]?.bubbles).toBe(true);
   });
 
-  it('dispatches tadditor:ready with the editor', async () => {
+  it('dispatches tedditor:ready with the editor', async () => {
     const tag = defineTag();
     const element = createElement(tag);
     const ready: unknown[] = [];
-    element.addEventListener('tadditor:ready', (event) => {
+    element.addEventListener('tedditor:ready', (event) => {
       ready.push((event as CustomEvent<{ editor: unknown }>).detail.editor);
     });
     document.body.append(element);
@@ -165,7 +165,7 @@ describe('tadditor-editor element', () => {
     const element = createElement(tag);
     element.innerHTML = '<p>Select me</p>';
     const selections: unknown[] = [];
-    element.addEventListener('tadditor:selection', (event) => {
+    element.addEventListener('tedditor:selection', (event) => {
       selections.push((event as CustomEvent).detail);
     });
     document.body.append(element);

@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 test('renders initial content and clean HTML output', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.locator('.td-prosemirror h1')).toHaveText('Tadditor');
-  await expect(page.locator('#output')).toContainText('<h1>Tadditor</h1>');
+  await expect(page.locator('.td-prosemirror h1')).toHaveText('Tedditor');
+  await expect(page.locator('#output')).toContainText('<h1>Tedditor</h1>');
   await expect(page.locator('#output')).toContainText('<strong>CMS and admin panels</strong>');
   await expect(page.locator('.td-prosemirror table')).toBeVisible();
   await expect(page.locator('#output')).toContainText('<table>');
@@ -209,17 +209,17 @@ test('edits content and formats it from the toolbar', async ({ page }) => {
   const editor = page.locator('.td-prosemirror');
   await editor.click();
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('Hello Tadditor');
+  await page.keyboard.type('Hello Tedditor');
 
-  await expect(page.locator('#output')).toContainText('<p>Hello Tadditor</p>');
+  await expect(page.locator('#output')).toContainText('<p>Hello Tedditor</p>');
 
   await page.keyboard.press('ControlOrMeta+A');
   await page.locator('.td-toolbar-row button[data-command="bold"]').click();
-  await expect(page.locator('#output')).toContainText('<strong>Hello Tadditor</strong>');
+  await expect(page.locator('#output')).toContainText('<strong>Hello Tedditor</strong>');
 
   await page.locator('.td-toolbar-row button[data-command="h2"]').click();
-  await expect(page.locator('.td-prosemirror h2')).toHaveText('Hello Tadditor');
-  await expect(page.locator('#output')).toContainText('<h2><strong>Hello Tadditor</strong></h2>');
+  await expect(page.locator('.td-prosemirror h2')).toHaveText('Hello Tedditor');
+  await expect(page.locator('#output')).toContainText('<h2><strong>Hello Tedditor</strong></h2>');
 });
 
 test('supports markdown-style input rules', async ({ page }) => {
@@ -432,7 +432,7 @@ test('discards source edits on cancel', async ({ page }) => {
   await page.keyboard.press('Escape');
 
   await expect(page.locator('.td-source')).toBeHidden();
-  await expect(page.locator('.td-prosemirror h1').first()).toHaveText('Tadditor');
+  await expect(page.locator('.td-prosemirror h1').first()).toHaveText('Tedditor');
   await expect(page.locator('#output')).toHaveText(before ?? '');
 });
 
@@ -443,7 +443,7 @@ test('warns about unsupported markup and never runs scripts', async ({ page }) =
   const source = page.locator('.td-source .cm-content');
   await source.click();
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.insertText('<p>Safe</p><script>window.__tadditorPwned = true</script>');
+  await page.keyboard.insertText('<p>Safe</p><script>window.__tedditorPwned = true</script>');
 
   await expect(page.locator('.td-source-warning')).toBeVisible();
   await page.locator('[data-source-action="apply"]').click();
@@ -452,7 +452,7 @@ test('warns about unsupported markup and never runs scripts', async ({ page }) =
   await expect(page.locator('.td-prosemirror script')).toHaveCount(0);
 
   const pwned = await page.evaluate(
-    () => (window as unknown as { __tadditorPwned?: boolean }).__tadditorPwned,
+    () => (window as unknown as { __tedditorPwned?: boolean }).__tedditorPwned,
   );
   expect(pwned).toBeUndefined();
 });
@@ -477,18 +477,18 @@ test('renders a sandboxed live preview', async ({ page }) => {
   await page.locator('.td-toolbar-row button[data-command="source"]').click();
 
   const preview = page.frameLocator('.td-source-preview');
-  await expect(preview.locator('h1').first()).toHaveText('Tadditor');
+  await expect(preview.locator('h1').first()).toHaveText('Tedditor');
 
   const source = page.locator('.td-source .cm-content');
   await source.click();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.insertText(
-    '<h1>Live preview</h1><script>window.parent.__tadditorPreviewPwned = true</script>',
+    '<h1>Live preview</h1><script>window.parent.__tedditorPreviewPwned = true</script>',
   );
 
   await expect(preview.locator('h1')).toHaveText('Live preview');
   const pwned = await page.evaluate(
-    () => (window as unknown as { __tadditorPreviewPwned?: boolean }).__tadditorPreviewPwned,
+    () => (window as unknown as { __tedditorPreviewPwned?: boolean }).__tedditorPreviewPwned,
   );
   expect(pwned).toBeUndefined();
 

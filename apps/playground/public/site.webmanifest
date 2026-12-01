@@ -1,6 +1,6 @@
 {
-  "name": "Tadditor",
-  "short_name": "Tadditor",
+  "name": "Tedditor",
+  "short_name": "Tedditor",
   "description": "Open-source, framework-agnostic rich text editor for CMS and admin panels.",
   "start_url": "./",
   "scope": "./",

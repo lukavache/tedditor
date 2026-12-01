@@ -1,7 +1,7 @@
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { defineTadditorElement, type TadditorEditorElement } from '../src';
+import { defineTedditorElement, type TedditorEditorElement } from '../src';
 
-defineTadditorElement();
+defineTedditorElement();
 
 runWrapperConformanceSuite({
   name: 'custom element',
@@ -9,7 +9,7 @@ runWrapperConformanceSuite({
     const root = document.createElement('div');
     document.body.append(root);
 
-    const element = document.createElement('tadditor-editor') as TadditorEditorElement;
+    const element = document.createElement('tedditor-editor') as TedditorEditorElement;
 
     if (ariaLabel) element.setAttribute('aria-label', ariaLabel);
     if (readOnly) element.setAttribute('readonly', '');
@@ -17,7 +17,7 @@ runWrapperConformanceSuite({
     if (html != null) element.value = html;
 
     if (onChange) {
-      element.addEventListener('tadditor:change', (event) => {
+      element.addEventListener('tedditor:change', (event) => {
         onChange((event as CustomEvent<{ html: string }>).detail.html);
       });
     }

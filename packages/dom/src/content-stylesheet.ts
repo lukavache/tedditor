@@ -11,7 +11,7 @@ import {
   normalizeTextColor,
   PADDING_ATTR,
   parseBoxSpacing,
-} from '@tadditor/core';
+} from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 
 const PROPERTIES = {

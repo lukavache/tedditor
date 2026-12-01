@@ -16,12 +16,12 @@ Open http://localhost:5173.
 ## Current usage
 
 ```ts
-import { createEditor } from 'tadditor';
-import 'tadditor/style.css';
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
-  content: '<p>Hello <strong>Tadditor</strong>.</p>',
+  content: '<p>Hello <strong>Tedditor</strong>.</p>',
   toolbar: 'full',
   placeholder: 'Start writing…',
   onChange: ({ html }) => {
@@ -47,29 +47,29 @@ editor.destroy();
 ## Custom element
 
 ```ts
-import { defineTadditorElement } from '@tadditor/dom';
-import '@tadditor/dom/style.css';
+import { defineTedditorElement } from '@tedditor/dom';
+import '@tedditor/dom/style.css';
 
-defineTadditorElement();
+defineTedditorElement();
 ```
 
 ```html
 <form>
-  <tadditor-editor name="content" toolbar="full" aria-label="Article body">
+  <tedditor-editor name="content" toolbar="full" aria-label="Article body">
     <p>Initial content</p>
-  </tadditor-editor>
+  </tedditor-editor>
   <button type="submit">Save</button>
 </form>
 ```
 
 ```ts
-const element = document.querySelector('tadditor-editor');
+const element = document.querySelector('tedditor-editor');
 
-element.addEventListener('tadditor:change', (event) => {
+element.addEventListener('tedditor:change', (event) => {
   console.log(event.detail.html);
 });
 
-element.addEventListener('tadditor:selection', (event) => {
+element.addEventListener('tedditor:selection', (event) => {
   console.log(event.detail.from, event.detail.to);
 });
 
@@ -89,19 +89,19 @@ controls. Below 560px it collapses trailing controls into a More menu.
 
 ### CDN / script tag
 
-The `tadditor` package ships an IIFE bundle that registers `<tadditor-editor>` immediately:
+The `tedditor` package ships an IIFE bundle that registers `<tedditor-editor>` immediately:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tadditor/dist/style.css" />
-<script src="https://unpkg.com/tadditor/dist/tadditor.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
+<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
 
-<tadditor-editor name="content" toolbar="full" aria-label="Article body">
+<tedditor-editor name="content" toolbar="full" aria-label="Article body">
   <p>Initial content</p>
-</tadditor-editor>
+</tedditor-editor>
 ```
 
-The bundle exposes the same API as the ESM build on `window.Tadditor`, including `createEditor()` and
-`defineTadditorElement()`. A local example lives in `examples/cdn/index.html`. The IIFE build cannot
+The bundle exposes the same API as the ESM build on `window.Tedditor`, including `createEditor()` and
+`defineTedditorElement()`. A local example lives in `examples/cdn/index.html`. The IIFE build cannot
 code-split, so it includes source mode (CodeMirror) in the single ~510 kB brotli file; ESM/bundler
 users still get source mode as a lazy chunk.
 
@@ -110,18 +110,18 @@ users still get source mode as a lazy chunk.
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { TadditorEditor } from '@tadditor/vue';
-import '@tadditor/dom/style.css';
+import { TedditorEditor } from '@tedditor/vue';
+import '@tedditor/dom/style.css';
 
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <TadditorEditor v-model="html" toolbar="full" aria-label="Article body" />
+  <TedditorEditor v-model="html" toolbar="full" aria-label="Article body" />
 </template>
 ```
 
-`@tadditor/vue` registers `<tadditor-editor>` on import. `v-model` maps to `modelValue`/`update:modelValue`,
+`@tedditor/vue` registers `<tedditor-editor>` on import. `v-model` maps to `modelValue`/`update:modelValue`,
 `default-value` sets uncontrolled content, and `change`/`ready` events are re-emitted. The component
 exposes `getEditor()`, `focus()` and `element`. It is SSR-safe: the custom element class is defined
 only when `customElements` exists, and listeners attach in `onMounted`.
@@ -129,12 +129,12 @@ only when `customElements` exists, and listeners attach in `onMounted`.
 ## React
 
 ```tsx
-import { TadditorEditor } from '@tadditor/react';
-import '@tadditor/dom/style.css';
+import { TedditorEditor } from '@tedditor/react';
+import '@tedditor/dom/style.css';
 
 export function ArticleBody() {
   return (
-    <TadditorEditor
+    <TedditorEditor
       name="content"
       defaultValue="<p>Hello</p>"
       toolbar="full"
@@ -145,7 +145,7 @@ export function ArticleBody() {
 }
 ```
 
-`@tadditor/react` registers `<tadditor-editor>` on import and forwards `getEditor()`/`focus()` through a
+`@tedditor/react` registers `<tedditor-editor>` on import and forwards `getEditor()`/`focus()` through a
 `ref`. `value` makes the editor controlled; `defaultValue` sets initial content. A `fileManager` prop
 is applied through the element property.
 
@@ -154,15 +154,15 @@ is applied through the element property.
 ```ts
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TadditorAngularEditor } from '@tadditor/angular';
-import '@tadditor/dom/style.css';
+import { TedditorAngularEditor } from '@tedditor/angular';
+import '@tedditor/dom/style.css';
 
 @Component({
   selector: 'app-article-body',
   standalone: true,
-  imports: [FormsModule, TadditorAngularEditor],
+  imports: [FormsModule, TedditorAngularEditor],
   template: `
-    <tadditor-angular-editor
+    <tedditor-angular-editor
       name="content"
       [(ngModel)]="html"
       toolbar="full"
@@ -175,9 +175,9 @@ export class ArticleBodyComponent {
 }
 ```
 
-`@tadditor/angular` is a standalone component over the same custom element. It implements
+`@tedditor/angular` is a standalone component over the same custom element. It implements
 `ControlValueAccessor` and `Validator`, runs editor updates outside `NgZone`, and exposes
-`getEditor()`, `focus()` and `elementRef`. Use `provideTadditor({ config, fileManager })` for app-wide
+`getEditor()`, `focus()` and `elementRef`. Use `provideTedditor({ config, fileManager })` for app-wide
 defaults and `required` for native-style validation.
 
 ### Examples
@@ -188,7 +188,7 @@ and CDN paths are covered by `examples/cdn` and `apps/playground`.
 ## Images
 
 ```ts
-import { createEditor, createUploadAdapter } from 'tadditor';
+import { createEditor, createUploadAdapter } from 'tedditor';
 
 const editor = createEditor({
   target: '#editor',
@@ -216,7 +216,7 @@ The image button, drag-and-drop and pasted images all use the adapter. Progress 
 `editor.root` events:
 
 ```ts
-editor.root.addEventListener('tadditor:upload-progress', (event) => {
+editor.root.addEventListener('tedditor:upload-progress', (event) => {
   const { percent } = event.detail;
   console.log(`Uploaded ${percent ?? '?'}%`);
 });
@@ -247,17 +247,17 @@ const fileManager = {
 editor.setFileManager(fileManager);
 ```
 
-For `<tadditor-editor>`, call `element.setFileManager(fileManager)` after mount.
+For `<tedditor-editor>`, call `element.setFileManager(fileManager)` after mount.
 
-If you do not have a media modal, implement `list()` instead of `browse()` and Tadditor shows its
+If you do not have a media modal, implement `list()` instead of `browse()` and Tedditor shows its
 built-in browser: search, thumbnails, upload, drag-drop and cursor pagination. Return a
 `FileItem[]`, or `{ items, nextCursor }` to enable the "Load more" button. The image button and the
 image toolbar's replace action use the same browser, and `editor.browseFiles()` opens it directly
 for host UI.
 
 ```ts
-import { createBrowseModal, type FileManagerAdapter } from '@tadditor/file-manager';
-import '@tadditor/file-manager/style.css';
+import { createBrowseModal, type FileManagerAdapter } from '@tedditor/file-manager';
+import '@tedditor/file-manager/style.css';
 
 const fileManager: FileManagerAdapter = {
   async list({ query, kind, cursor }) {
@@ -341,7 +341,7 @@ editor.insertTableFromCsv(tsv, { delimiter: '\t', withHeaderRow: false });
 
 Quoted fields, escaped quotes and newlines inside quotes follow RFC 4180.
 
-The same operations exist as `commands.*` functions in `@tadditor/core`. Cell alignment, vertical
+The same operations exist as `commands.*` functions in `@tedditor/core`. Cell alignment, vertical
 alignment and background are stored as `data-td-cell-align`, `data-td-cell-valign` and
 `data-td-cell-bg`; table presets use `data-td-bordered`, `data-td-striped` and `data-td-compact`.
 Excel and Google Sheets tables paste as native tables, including Sheets' HTML origin wrapper and
@@ -366,7 +366,7 @@ width control.
 
 Spacing is stored as `data-td-margin` / `data-td-padding` attributes, never as inline CSS. Each editor
 generates a scoped `<style>` element containing only the values its document uses. Pass `cspNonce`
-(or `csp-nonce` on `<tadditor-editor>`) to satisfy a nonce-based Content Security Policy.
+(or `csp-nonce` on `<tedditor-editor>`) to satisfy a nonce-based Content Security Policy.
 
 ### Breakpoints
 
