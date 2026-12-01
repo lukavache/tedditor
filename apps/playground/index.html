@@ -38,7 +38,7 @@
     <script>
       (() => {
         try {
-          const stored = localStorage.getItem('tadditor-theme');
+          const stored = localStorage.getItem('tadditor-theme-v2');
           document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
         } catch {
           document.documentElement.dataset.theme = 'light';
@@ -61,7 +61,7 @@
           />
           <img
             class="brand-logo brand-logo--dark"
-            src="/brand/logo-dark.png"
+            src="/brand/logo-inverse.png"
             alt=""
             width="140"
             height="38"
