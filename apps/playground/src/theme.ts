@@ -2,7 +2,7 @@ type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'tadditor-theme';
 const LIGHT_CHROME = '#faf6f1';
-const DARK_CHROME = '#17100b';
+const DARK_CHROME = '#140e09';
 
 function storedTheme(): Theme | null {
   try {
@@ -11,10 +11,6 @@ function storedTheme(): Theme | null {
   } catch {
     return null;
   }
-}
-
-function systemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function applyTheme(theme: Theme, button: HTMLButtonElement | null): void {
@@ -33,12 +29,13 @@ function applyTheme(theme: Theme, button: HTMLButtonElement | null): void {
 }
 
 /**
- * Applies the saved or system theme before the editor mounts and wires the header toggle.
+ * Applies the saved theme before the editor mounts and wires the header toggle. Light is the
+ * default on every first visit; only an explicit choice stored in localStorage turns dark on.
  * The inline script in each page sets the same attribute earlier to avoid a flash of light UI.
  */
 export function initTheme(): void {
   const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-  const initial = storedTheme() ?? systemTheme();
+  const initial = storedTheme() ?? 'light';
   applyTheme(initial, button);
 
   button?.addEventListener('click', () => {
@@ -50,10 +47,5 @@ export function initTheme(): void {
     } catch {
       // Private browsing or a blocked storage partition: the theme still applies for this page.
     }
-  });
-
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  media.addEventListener('change', (event) => {
-    if (!storedTheme()) applyTheme(event.matches ? 'dark' : 'light', button);
   });
 }

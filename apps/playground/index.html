@@ -39,10 +39,7 @@
       (() => {
         try {
           const stored = localStorage.getItem('tadditor-theme');
-          const dark = stored
-            ? stored === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
         } catch {
           document.documentElement.dataset.theme = 'light';
         }
@@ -73,8 +70,8 @@
         </a>
 
         <nav class="site-nav" aria-label="Primary">
-          <a class="nav-link" href="#features">Features</a>
           <a class="nav-link" href="#playground">Playground</a>
+          <a class="nav-link" href="#features">Features</a>
           <a class="nav-link" href="/element.html">Custom element</a>
           <a
             class="nav-cta"
@@ -129,11 +126,10 @@
     <main>
       <section class="hero shell" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Open source · MIT · Self-hosted</p>
           <h1 id="hero-title">Rich text that feels <span class="accent">at home</span>.</h1>
           <p class="lede">
-            A framework-agnostic editor with clean HTML, calm defaults and room to make it yours.
-            Built on ProseMirror for CMS and admin panels that deserve a little warmth.
+            A framework-agnostic editor with clean HTML and calm defaults. Built on ProseMirror for
+            CMS and admin panels.
           </p>
           <div class="hero-actions">
             <a class="button button--primary" href="#playground">
@@ -149,42 +145,55 @@
                 />
               </svg>
             </a>
-            <a class="button button--ghost" href="/element.html">See the custom element</a>
-          </div>
-          <ul class="trust" aria-label="Why teams pick Tadditor">
-            <li>No telemetry</li>
-            <li>No paid tiers</li>
-            <li>Your HTML, your storage</li>
-          </ul>
-        </div>
-
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-card">
-            <img
-              class="art-bear"
-              src="/brand/symbol.png"
-              alt=""
-              width="306"
-              height="214"
-              loading="eager"
-            />
-            <span class="art-chip art-chip--one">Clean HTML</span>
-            <span class="art-chip art-chip--two">Tables &amp; spacing</span>
-            <span class="art-chip art-chip--three">Source mode</span>
-            <span class="art-note">Tadditor says hi.</span>
+            <a class="button button--ghost" href="/element.html">Custom element</a>
           </div>
         </div>
       </section>
 
-      <section class="features shell" id="features" aria-labelledby="features-title">
-        <div class="section-head">
-          <p class="eyebrow">Everything you need</p>
-          <h2 id="features-title">The hard parts, already handled.</h2>
-          <p>
-            No surprise markup, no lock-in, no upsell. Just an editor that behaves the same on
-            Monday morning and Friday afternoon.
-          </p>
+      <section class="playground shell" id="playground" aria-labelledby="playground-title">
+        <div class="section-head section-head--split">
+          <h2 id="playground-title">Try it, right here.</h2>
+          <p>Everything runs locally in your browser. Break it, undo it, inspect the HTML.</p>
         </div>
+
+        <section class="card" aria-label="Playground editor">
+          <div class="card-header card-header--toolbar">
+            <div class="actions">
+              <label class="select-wrap">
+                <span class="visually-hidden">Block spacing</span>
+                <select id="spacing" aria-label="Block spacing">
+                  <option value="">Default spacing</option>
+                  <option value="none">No spacing</option>
+                  <option value="xs">Extra small</option>
+                  <option value="sm">Small</option>
+                  <option value="md">Medium</option>
+                  <option value="lg">Large</option>
+                  <option value="xl">Extra large</option>
+                </select>
+              </label>
+              <button id="insert-table" type="button">Insert table</button>
+              <button id="browse-media" type="button">Browse media</button>
+              <button id="set-content" type="button">Set content</button>
+              <button id="toggle-readonly" type="button">Enable read-only</button>
+            </div>
+          </div>
+          <div id="editor"></div>
+        </section>
+
+        <section class="output-card" aria-labelledby="output-title">
+          <div class="output-header">
+            <h2 id="output-title">HTML output</h2>
+            <div class="output-tools">
+              <span class="badge" id="upload-status" aria-live="polite"></span>
+              <button class="copy-button" id="copy-output" type="button">Copy HTML</button>
+            </div>
+          </div>
+          <pre id="output" aria-live="polite"></pre>
+        </section>
+      </section>
+
+      <section class="features shell" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">The hard parts, already handled.</h2>
 
         <ul class="feature-grid">
           <li class="feature">
@@ -291,71 +300,16 @@
           </li>
         </ul>
       </section>
-
-      <section class="playground shell" id="playground" aria-labelledby="playground-title">
-        <div class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">Playground</p>
-            <h2 id="playground-title">Try it, right here.</h2>
-          </div>
-          <p>Everything runs locally in your browser. Break it, undo it, then inspect the HTML.</p>
-        </div>
-
-        <section class="card" aria-labelledby="editor-title">
-          <div class="card-header">
-            <div>
-              <h2 id="editor-title">Playground</h2>
-              <p>Formatting, links, task lists, tables, images and undo/redo.</p>
-            </div>
-            <div class="actions">
-              <label class="select-wrap">
-                <span class="visually-hidden">Block spacing</span>
-                <select id="spacing" aria-label="Block spacing">
-                  <option value="">Default spacing</option>
-                  <option value="none">No spacing</option>
-                  <option value="xs">Extra small</option>
-                  <option value="sm">Small</option>
-                  <option value="md">Medium</option>
-                  <option value="lg">Large</option>
-                  <option value="xl">Extra large</option>
-                </select>
-              </label>
-              <button id="insert-table" type="button">Insert table</button>
-              <button id="browse-media" type="button">Browse media</button>
-              <button id="set-content" type="button">Set content</button>
-              <button id="toggle-readonly" type="button">Enable read-only</button>
-            </div>
-          </div>
-          <div id="editor"></div>
-        </section>
-
-        <section class="output-card" aria-labelledby="output-title">
-          <div class="output-header">
-            <div>
-              <h2 id="output-title">HTML output</h2>
-              <p>What your CMS would store.</p>
-            </div>
-            <div class="output-tools">
-              <span class="badge" id="upload-status" aria-live="polite">no uploads</span>
-              <button class="copy-button" id="copy-output" type="button">Copy HTML</button>
-            </div>
-          </div>
-          <pre id="output" aria-live="polite"></pre>
-        </section>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <div class="footer-brand">
-          <img src="/brand/symbol.png" alt="" width="36" height="25" />
-          <p>Made with warm brown, a small bear and ProseMirror.</p>
-        </div>
+        <p class="footer-copy">© 2026 Tadditor</p>
         <nav class="footer-nav" aria-label="Footer">
           <a href="#playground">Playground</a>
+          <a href="#features">Features</a>
           <a href="/element.html">Custom element</a>
           <a href="https://github.com/lukavache/tadditor" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://github.com/lukavache/tadditor/blob/main/PLAN.md" target="_blank" rel="noreferrer">Plan</a>
           <span>MIT licensed</span>
         </nav>
       </div>
