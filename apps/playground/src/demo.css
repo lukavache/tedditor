@@ -174,7 +174,7 @@ code {
 }
 
 .brand-logo {
-  width: 140px;
+  width: 148px;
   height: auto;
   transition: transform 220ms ease;
 }
@@ -286,30 +286,6 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 
 .hero-copy {
   max-width: 46rem;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 1.1rem;
-  padding: 0.42rem 0.8rem;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.eyebrow-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  background: var(--teddy);
-  border-radius: 999px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teddy) 20%, transparent);
 }
 
 .hero h1 {
@@ -764,7 +740,7 @@ html[data-theme="dark"] .td-prosemirror [data-td-highlight] {
   }
 
   .brand-logo {
-    width: 118px;
+    width: 126px;
   }
 
   .section-head--split p {
