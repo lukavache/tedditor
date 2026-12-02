@@ -27,14 +27,14 @@ export interface TableToolbarOptions {
 
 const TEMPLATE = `
   <span class="td-table-toolbar__group" role="group" aria-label="Rows">
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowBefore" title="Insert row above" aria-label="Insert row above">↑ Row</button>
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowAfter" title="Insert row below" aria-label="Insert row below">↓ Row</button>
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteRow" title="Delete row" aria-label="Delete row">- Row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowBefore" title="Insert row above" aria-label="↑ Row — Insert row above">↑ Row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addRowAfter" title="Insert row below" aria-label="↓ Row — Insert row below">↓ Row</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteRow" title="Delete row" aria-label="- Row — Delete row">- Row</button>
   </span>
   <span class="td-table-toolbar__group" role="group" aria-label="Columns">
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnBefore" title="Insert column left" aria-label="Insert column left">← Col</button>
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnAfter" title="Insert column right" aria-label="Insert column right">→ Col</button>
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteColumn" title="Delete column" aria-label="Delete column">- Col</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnBefore" title="Insert column left" aria-label="← Col — Insert column left">← Col</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="addColumnAfter" title="Insert column right" aria-label="→ Col — Insert column right">→ Col</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="deleteColumn" title="Delete column" aria-label="- Col — Delete column">- Col</button>
   </span>
   <span class="td-table-toolbar__group" role="group" aria-label="Cells">
     <button type="button" class="td-button td-table-toolbar__button" data-table-command="mergeCells" title="Merge selected cells" aria-label="Merge selected cells">Merge</button>
@@ -63,7 +63,7 @@ const TEMPLATE = `
   </span>
   <span class="td-table-toolbar__group" role="group" aria-label="Table">
     <button type="button" class="td-button td-table-toolbar__button" data-table-command="toggleHeaderRow" title="Toggle header row" aria-label="Toggle header row" aria-pressed="false">Header row</button>
-    <button type="button" class="td-button td-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Distribute column widths evenly">Even</button>
+    <button type="button" class="td-button td-table-toolbar__button" data-table-command="distributeColumns" title="Distribute column widths evenly" aria-label="Even — Distribute column widths evenly">Even</button>
     <button type="button" class="td-button td-table-toolbar__button" data-table-command="caption" title="Edit table caption" aria-label="Edit table caption" aria-pressed="false">Caption</button>
     <button type="button" class="td-button td-table-toolbar__button td-table-toolbar__button--danger" data-table-command="deleteTable" title="Delete table" aria-label="Delete table">Delete</button>
   </span>
