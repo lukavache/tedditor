@@ -42,6 +42,10 @@ export default defineConfig({
         replacement: resolvePath('../../packages/file-manager/src/index.ts'),
       },
       {
+        find: /^@tedditor\/i18n$/,
+        replacement: resolvePath('../../packages/i18n/src/index.ts'),
+      },
+      {
         find: /^@tedditor\/source-code$/,
         replacement: resolvePath('../../packages/source-code/src/index.ts'),
       },

@@ -37,7 +37,8 @@
   "dependencies": {
     "@tedditor/core": "workspace:*",
     "@tedditor/dom": "workspace:*",
-    "@tedditor/file-manager": "workspace:*"
+    "@tedditor/file-manager": "workspace:*",
+    "@tedditor/i18n": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.1",
