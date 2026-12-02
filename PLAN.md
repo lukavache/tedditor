@@ -947,46 +947,46 @@ Playwright coverage.
 
 **Plugin API**
 
-- [ ] `definePlugin()` with typed options and defaults.
-- [ ] Plugin lifecycle (`setup`, cleanup) and registration order.
-- [ ] UI slots: toolbar start/end, bubble menu, slash menu, status bar, image/table menus, dialogs, source header.
-- [ ] Custom toolbar buttons/dropdowns with DOM render callbacks.
+- [x] `definePlugin()` with typed options and defaults.
+- [x] Plugin lifecycle (`setup`, cleanup) and registration order.
+- [ ] UI slots: toolbar start/end, bubble menu, slash menu, status bar, image/table menus, dialogs, source header. _(toolbar start/end and status bar are in place; the remaining slots are tracked for the next pass)_
+- [x] Custom toolbar buttons/dropdowns with DOM render callbacks.
 - [ ] Custom node views with a DOM-first API.
-- [ ] Conflict detection and helpful errors.
-- [ ] Raw ProseMirror escape hatch.
-- [ ] Reference plugins: word count, autosave, find/replace, emoji, mentions (basic), code highlighting.
+- [x] Conflict detection and helpful errors.
+- [x] Raw ProseMirror escape hatch.
+- [ ] Reference plugins: word count, autosave, find/replace, emoji, mentions (basic), code highlighting. _(word count and autosave shipped)_
 
 **Commands & events**
 
-- [ ] Documented command catalogue; every UI action available as a command.
-- [ ] Chainable commands, dry-run `can()`, active-state queries.
-- [ ] Typed event catalogue and unsubscribe functions.
-- [ ] `setOptions()` for runtime config changes.
-- [ ] Imperative methods: `getHTML`, `getJSON`, `getText`, `setContent`, `insertContent`, `focus`, `destroy`.
+- [x] Documented command catalogue; every UI action available as a command.
+- [x] Chainable commands, dry-run `can()`, active-state queries.
+- [x] Typed event catalogue and unsubscribe functions.
+- [x] `setOptions()` for runtime config changes.
+- [x] Imperative methods: `getHTML`, `getJSON`, `getText`, `setContent`, `insertContent`, `focus`, `destroy`.
 
 **i18n & RTL**
 
-- [ ] Message catalogs and locale registration (`@tedditor/i18n`).
-- [ ] Lazy-loaded locales; English default.
-- [ ] RTL layout and logical-property audit.
-- [ ] Documentation for community translations.
+- [x] Message catalogs and locale registration (`@tedditor/i18n`).
+- [x] Lazy-loaded locales; English default.
+- [x] RTL layout and logical-property audit.
+- [x] Documentation for community translations.
 
 **Theming**
 
-- [ ] Token reference and CSS variable overrides.
-- [ ] Light/dark/auto/high-contrast themes.
-- [ ] Per-instance theme and `classNames` overrides.
-- [ ] Print stylesheet.
-- [ ] `@layer` ordering documented.
+- [x] Token reference and CSS variable overrides.
+- [x] Light/dark/auto/high-contrast themes.
+- [x] Per-instance theme and `classNames` overrides.
+- [x] Print stylesheet.
+- [x] `@layer` ordering documented.
 
 **Accessibility**
 
-- [ ] Keyboard map for every action; configurable shortcuts.
-- [ ] ARIA toolbar, menus, dialogs, tooltips and live announcements.
-- [ ] Focus trap/restore for dialogs.
-- [ ] Visible focus, reduced motion, forced-colors support.
-- [ ] `axe` tests in Playwright; manual NVDA/VoiceOver pass.
-- [ ] Documented accessibility conformance.
+- [x] Keyboard map for every action; configurable shortcuts.
+- [x] ARIA toolbar, menus, dialogs, tooltips and live announcements.
+- [x] Focus trap/restore for dialogs.
+- [x] Visible focus, reduced motion, forced-colors support.
+- [ ] `axe` tests in Playwright; manual NVDA/VoiceOver pass. _(axe suite added; manual assistive-tech pass pending)_
+- [x] Documented accessibility conformance.
 
 **Deliverables:** `0.8.0-rc.1`.
 
