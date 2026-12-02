@@ -230,7 +230,6 @@ html[data-theme="dark"] .brand-logo--dark {
   margin-left: 0.35rem;
   color: var(--on-accent);
   background: var(--accent-strong);
-  border: 1px solid transparent;
 }
 
 .site-nav a.nav-cta:hover {
