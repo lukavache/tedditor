@@ -9,6 +9,23 @@ import { initTheme } from './theme';
 
 initTheme();
 
+const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('.site-nav .nav-link[href^="#"]');
+
+function updateCurrentSection(): void {
+  const currentSection = window.location.hash === '#features' ? '#features' : '#playground';
+
+  for (const link of sectionLinks) {
+    if (link.hash === currentSection) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+
+updateCurrentSection();
+window.addEventListener('hashchange', updateCurrentSection);
+
 const output = document.querySelector<HTMLElement>('#output');
 const uploadStatus = document.querySelector<HTMLElement>('#upload-status');
 if (!output) throw new Error('Playground output element is missing.');

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6f1" />
+    <meta
+      name="description"
+      content="Tedditor is free and open source under the MIT license. You can optionally support its development."
+    />
+    <title>Tedditor · Pricing</title>
+
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png?v=2" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tedditor" />
+    <meta property="og:title" content="Tedditor · Pricing" />
+    <meta
+      property="og:description"
+      content="Tedditor is free and open source under the MIT license. You can optionally support its development."
+    />
+    <meta property="og:image" content="/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/brand/og-image.png" />
+
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('tedditor-theme-v2');
+          document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <style>
+      /* Paint the right canvas before the stylesheet arrives so neither theme flashes. */
+      html {
+        color-scheme: light;
+        background-color: #faf6f1;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        background-color: #140e09;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/demo.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#pricing">Skip to pricing</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Tedditor home">
+          <img
+            class="brand-logo brand-logo--light"
+            src="/brand/logo.png"
+            alt="Tedditor"
+            width="796"
+            height="214"
+          />
+          <img
+            class="brand-logo brand-logo--dark"
+            src="/brand/logo-dark.png"
+            alt=""
+            width="812"
+            height="230"
+            aria-hidden="true"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/#playground">Playground</a>
+          <a class="nav-link" href="/element.html">Custom element</a>
+          <a class="nav-link" href="/#features">Features</a>
+          <a class="nav-link" href="/pricing.html" aria-current="page">Pricing</a>
+          <a
+            class="nav-cta"
+            href="https://github.com/lukavache/tadditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+            <svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12">
+              <path
+                d="M4 12 12 4M6 4h6v6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <path
+                d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="pricing" tabindex="-1">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title">Yep, <span class="accent">it’s free.</span></h1>
+        <p class="lede">
+          Tedditor is free and open source under the
+          <a href="https://github.com/lukavache/tadditor/blob/main/LICENSE">MIT license</a>
+          for personal and commercial projects.
+        </p>
+      </section>
+
+      <div class="playground shell">
+        <section class="card support-card" aria-labelledby="support-title">
+          <h2 id="support-title">Buy Tedditor some honey</h2>
+          <p>If Tedditor helps you, a tip supports its development.</p>
+          <div class="support-links">
+            <a class="tip-link" href="https://ko-fi.com/tedditor">Buy some honey</a>
+            <a href="https://github.com/lukavache/tadditor">Star on GitHub</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p class="footer-copy">© 2026 Tedditor</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/#playground">Playground</a>
+          <a href="/element.html">Custom element</a>
+          <a href="/#features">Features</a>
+          <a href="/pricing.html" aria-current="page">Pricing</a>
+          <a href="https://github.com/lukavache/tadditor" target="_blank" rel="noreferrer">GitHub</a>
+          <span>MIT licensed</span>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pricing.ts"></script>
+  </body>
+</html>

@@ -74,7 +74,10 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
   color: var(--text);
@@ -213,13 +216,9 @@ html[data-theme="dark"] .brand-logo--dark {
     background 160ms ease;
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav .nav-link[aria-current] {
   color: var(--text);
-  background: var(--accent-soft);
-}
-
-.site-nav a[aria-current="page"] {
-  color: var(--accent);
   background: var(--accent-soft);
 }
 
@@ -276,15 +275,8 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 /* Hero -------------------------------------------------------------------- */
 
 .hero {
-  padding-block: clamp(2.25rem, 4vw, 3.25rem) clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.hero--compact {
-  padding-block: clamp(2rem, 4vw, 3rem) 1.25rem;
-}
-
-.hero-copy {
-  max-width: 46rem;
+  padding-block-start: clamp(1.125rem, 3.2vw - 0.625rem, 1.875rem);
+  padding-block-end: 1.25rem;
 }
 
 .hero h1 {
@@ -303,7 +295,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 }
 
 .lede {
-  max-width: 38rem;
+  max-width: 60rem;
   margin: 1rem 0 0;
   color: var(--text-soft);
   font-size: clamp(1rem, 1.4vw, 1.08rem);
@@ -311,57 +303,13 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   text-wrap: pretty;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 1.4rem;
+.lede a {
+  color: var(--accent);
+  text-underline-offset: 0.16em;
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.25rem;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    background 180ms ease,
-    border-color 180ms ease;
-}
-
-.button--primary {
-  color: var(--on-accent);
-  background: var(--accent-strong);
-  box-shadow: 0 16px 30px -16px rgb(74 44 30 / 65%);
-}
-
-.button--primary:hover {
-  background: var(--accent);
-  box-shadow: 0 20px 36px -16px rgb(74 44 30 / 70%);
-}
-
-.button--ghost {
+.lede a:hover {
   color: var(--text);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  border-color: var(--line-strong);
-}
-
-.button--ghost:hover {
-  background: var(--surface);
-  border-color: var(--teddy);
-}
-
-.button:hover {
-  transform: translateY(-2px);
 }
 
 /* Sections ---------------------------------------------------------------- */
@@ -372,18 +320,11 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 
 .section-head--split {
   display: flex;
-  align-items: end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1.5rem;
   max-width: none;
   margin-bottom: 1.2rem;
-}
-
-.section-head--split p {
-  max-width: 28rem;
-  margin: 0 0 0.25rem;
-  color: var(--muted);
-  font-size: 0.92rem;
 }
 
 .section-head h2 {
@@ -395,7 +336,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 }
 
 .section-head > p:not(.eyebrow) {
-  margin: 1rem 0 0;
+  margin: 0;
   color: var(--text-soft);
   font-size: 1rem;
   line-height: 1.7;
@@ -461,6 +402,53 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
+}
+
+.support-card {
+  max-width: 38rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.support-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+
+.support-card p {
+  margin: 0.5rem 0 0;
+  color: var(--text-soft);
+}
+
+.support-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.support-links a {
+  padding: 0.55rem 0.85rem;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+}
+
+.support-links a:hover {
+  background: var(--accent-soft);
+}
+
+.support-links .tip-link {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  border-color: transparent;
+}
+
+.support-links .tip-link:hover {
+  background: var(--accent);
 }
 
 .card-header,
@@ -667,7 +655,7 @@ html[data-theme="dark"] .td-prosemirror [data-td-highlight] {
 /* Footer ------------------------------------------------------------------ */
 
 .site-footer {
-  margin-top: 0;
+  margin-block-start: auto;
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 45%, transparent);
 }
@@ -740,10 +728,6 @@ html[data-theme="dark"] .td-prosemirror [data-td-highlight] {
 
   .brand-logo {
     width: 126px;
-  }
-
-  .section-head--split p {
-    max-width: none;
   }
 
   .card-header,
