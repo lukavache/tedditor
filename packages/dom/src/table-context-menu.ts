@@ -1,6 +1,8 @@
 import { Plugin, TextSelection } from 'prosemirror-state';
 import { CellSelection, findTable } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import type { TedditorEditor } from './editor';
+import { createMenuItems, type MenuItem, type MenuItemsHandle } from './menu';
 import {
   isTableCommandName,
   TABLE_COMMANDS,
@@ -10,6 +12,10 @@ import {
 
 export interface TableContextMenuOptions {
   root: HTMLElement;
+  /** Live editor, used for translations and plugin-contributed items. */
+  editor: TedditorEditor;
+  /** Items appended after the built-in table commands. */
+  items?: readonly MenuItem[];
   isEnabled: () => boolean;
   /** Opens the caption editor for the table at the current selection. */
   onCaption: () => void;
@@ -36,6 +42,7 @@ const TEMPLATE = `
 
 class TableContextMenu {
   private readonly element: HTMLElement;
+  private readonly menuItems: MenuItemsHandle | null;
 
   constructor(
     private readonly view: EditorView,
@@ -44,9 +51,19 @@ class TableContextMenu {
     this.element = document.createElement('div');
     this.element.className = 'td-table-context-menu';
     this.element.setAttribute('role', 'menu');
-    this.element.setAttribute('aria-label', 'Table actions');
+    this.element.setAttribute('aria-label', options.editor.t('table.ariaLabel'));
     this.element.hidden = true;
     this.element.innerHTML = TEMPLATE;
+
+    this.menuItems =
+      options.items && options.items.length > 0
+        ? createMenuItems(options.editor, options.items, {
+            isDisabled: () => !options.isEnabled(),
+            buttonRole: 'menuitem',
+            close: () => this.hide(),
+          })
+        : null;
+    if (this.menuItems) this.element.append(this.menuItems.element);
 
     this.element.addEventListener('pointerdown', (event) => event.preventDefault());
     this.element.addEventListener('click', this.handleClick);
@@ -60,6 +77,7 @@ class TableContextMenu {
     if (!found) return;
 
     this.updateDisabledItems();
+    this.menuItems?.update(this.view.state);
     this.element.hidden = false;
 
     const rootRect = this.options.root.getBoundingClientRect();
@@ -84,6 +102,7 @@ class TableContextMenu {
     this.element.removeEventListener('click', this.handleClick);
     this.element.removeEventListener('keydown', this.handleKeydown);
     document.removeEventListener('pointerdown', this.handleOutside, true);
+    this.menuItems?.destroy();
     this.element.remove();
   }
 

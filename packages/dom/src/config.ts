@@ -11,8 +11,12 @@ import {
 import type { FileManagerAdapter } from '@tedditor/file-manager';
 import type { I18nOptions } from '@tedditor/i18n';
 import type { Command } from 'prosemirror-state';
+import type { DialogContribution } from './dialogs';
 import type { TedditorEditor } from './editor';
-import type { StatusBarContribution } from './statusbar';
+import type { MenuItem } from './menu';
+import type { DomNodeViewFactory } from './node-views';
+import type { SlashMenuItem } from './slash-menu';
+import type { StatusBarContribution, StatusBarHandle } from './statusbar';
 import { isToolbarItem, type ToolbarCommand, type ToolbarItem, toolbarPresets } from './toolbar';
 
 /** A keymap binding: a built-in toolbar command name or a raw ProseMirror command. */
@@ -23,13 +27,32 @@ export type TedditorTheme = 'light' | 'dark' | 'auto' | 'high-contrast';
 /** Styling slots that accept extra class names through `classNames`. */
 export type TedditorSlot = 'root' | 'toolbar' | 'content' | 'statusBar';
 
-/** A plugin that can also add toolbar, status-bar and slot contributions. */
+/** A rendered contribution to the source-mode header. */
+export type SourceHeaderContribution = (editor: TedditorEditor) => StatusBarHandle;
+
+/** A plugin that can also add toolbar, menu, dialog and status-bar contributions. */
 export interface TedditorDomPlugin<Options = Record<string, unknown>>
   extends Omit<TedditorPlugin<Options, TedditorEditor>, 'setup'> {
   /** Items appended to the end of the toolbar. */
   toolbar?: ToolbarItem[];
   /** Items prepended to the start of the toolbar. */
   toolbarStart?: ToolbarItem[];
+  /** Items appended to the selection bubble menu. */
+  bubbleMenu?: MenuItem[];
+  /** Items appended to the selected-image toolbar. */
+  imageToolbar?: MenuItem[];
+  /** Items appended to the floating table toolbar. */
+  tableToolbar?: MenuItem[];
+  /** Items appended to the table context menu. */
+  tableContextMenu?: MenuItem[];
+  /** Commands added to the slash menu. */
+  slashMenu?: SlashMenuItem[];
+  /** Elements rendered in the source-mode header. */
+  sourceHeader?: SourceHeaderContribution[];
+  /** Named dialogs openable with `editor.openDialog(name)`. */
+  dialogs?: DialogContribution[];
+  /** DOM-first custom node views keyed by schema node name. */
+  nodeViews?: Record<string, DomNodeViewFactory>;
   /** Status-bar entries rendered under the editor. */
   statusBar?: StatusBarContribution[];
   /** Called once after the editor view is created; return a cleanup for `destroy()`. */
@@ -69,6 +92,8 @@ export interface TedditorConfig {
   tableContextMenu?: boolean;
   /** Show the plugin-contributed status bar. Defaults to true. */
   statusBar?: boolean;
+  /** Show the `/` slash-command menu. Defaults to true. */
+  slashMenu?: boolean;
   /** CSP nonce applied to generated spacing styles. */
   cspNonce?: string;
   /** Editor-width thresholds used by responsive spacing. Defaults to 640/768/1024/1280px. */
@@ -102,6 +127,7 @@ export interface NormalizedTedditorConfig
     | 'tableToolbar'
     | 'tableContextMenu'
     | 'statusBar'
+    | 'slashMenu'
     | 'classNames'
     | 'shortcuts'
     | 'imageLoading'
@@ -119,6 +145,7 @@ export interface NormalizedTedditorConfig
   tableToolbar: boolean;
   tableContextMenu: boolean;
   statusBar: boolean;
+  slashMenu: boolean;
   classNames: Partial<Record<TedditorSlot, string>>;
   shortcuts: Record<string, ShortcutBinding>;
   imageLoading: ImageLoading | null;
@@ -158,6 +185,52 @@ function assertToolbarItems(
     if (!isToolbarItem(item)) {
       throw new TypeError(
         `Tedditor: ${source} contains an unsupported toolbar item "${String(item)}".`,
+      );
+    }
+  }
+}
+
+/** Menu slots accept buttons, render callbacks and separators (no selects or bare commands). */
+function assertMenuItems(items: readonly unknown[], source: string): asserts items is MenuItem[] {
+  for (const item of items) {
+    if (item === '|') continue;
+
+    if (typeof item === 'string') {
+      throw new TypeError(`Tedditor: ${source} contains an unsupported menu item "${item}".`);
+    }
+
+    if (!isToolbarItem(item) || (item as Exclude<ToolbarItem, string>).type === 'select') {
+      throw new TypeError(
+        `Tedditor: ${source} contains an unsupported menu item "${String(item)}".`,
+      );
+    }
+  }
+}
+
+function assertSlashItems(
+  items: readonly unknown[],
+  source: string,
+): asserts items is SlashMenuItem[] {
+  for (const item of items) {
+    if (!isRecord(item)) {
+      throw new TypeError(`Tedditor: ${source} must contain slash-menu objects.`);
+    }
+
+    if (typeof item.name !== 'string' || !item.name.trim()) {
+      throw new TypeError(`Tedditor: ${source} has a slash item without a name.`);
+    }
+
+    if (typeof item.title !== 'string' || !item.title.trim()) {
+      throw new TypeError(`Tedditor: ${source} slash item "${item.name}" needs a title.`);
+    }
+
+    if (typeof item.run !== 'function') {
+      throw new TypeError(`Tedditor: ${source} slash item "${item.name}" needs a run function.`);
+    }
+
+    if (item.keywords !== undefined && !Array.isArray(item.keywords)) {
+      throw new TypeError(
+        `Tedditor: ${source} slash item "${item.name}" keywords must be an array.`,
       );
     }
   }
@@ -210,6 +283,7 @@ function resolvePlugins(plugins: TedditorConfig['plugins']): TedditorDomPlugin[]
   }
 
   const names = new Set<string>();
+  const dialogNames = new Set<string>();
 
   for (const plugin of plugins) {
     assertPlugin(plugin);
@@ -226,6 +300,81 @@ function resolvePlugins(plugins: TedditorConfig['plugins']): TedditorDomPlugin[]
         throw new TypeError(`Tedditor: plugin "${plugin.name}" toolbarStart must be an array.`);
       }
       assertToolbarItems(plugin.toolbarStart, `plugin "${plugin.name}" toolbarStart`);
+    }
+
+    for (const slot of [
+      'bubbleMenu',
+      'imageToolbar',
+      'tableToolbar',
+      'tableContextMenu',
+    ] as const) {
+      const items = plugin[slot];
+      if (items === undefined) continue;
+
+      if (!Array.isArray(items)) {
+        throw new TypeError(`Tedditor: plugin "${plugin.name}" ${slot} must be an array.`);
+      }
+
+      assertMenuItems(items, `plugin "${plugin.name}" ${slot}`);
+    }
+
+    if (plugin.slashMenu !== undefined) {
+      if (!Array.isArray(plugin.slashMenu)) {
+        throw new TypeError(`Tedditor: plugin "${plugin.name}" slashMenu must be an array.`);
+      }
+      assertSlashItems(plugin.slashMenu, `plugin "${plugin.name}"`);
+    }
+
+    if (plugin.sourceHeader !== undefined) {
+      if (!Array.isArray(plugin.sourceHeader)) {
+        throw new TypeError(`Tedditor: plugin "${plugin.name}" sourceHeader must be an array.`);
+      }
+      for (const contribution of plugin.sourceHeader) {
+        if (typeof contribution !== 'function') {
+          throw new TypeError(
+            `Tedditor: plugin "${plugin.name}" sourceHeader entries must be functions.`,
+          );
+        }
+      }
+    }
+
+    if (plugin.dialogs !== undefined) {
+      if (!Array.isArray(plugin.dialogs)) {
+        throw new TypeError(`Tedditor: plugin "${plugin.name}" dialogs must be an array.`);
+      }
+
+      for (const dialog of plugin.dialogs) {
+        if (!isRecord(dialog) || typeof dialog.name !== 'string' || !dialog.name.trim()) {
+          throw new TypeError(`Tedditor: plugin "${plugin.name}" dialogs need a non-empty name.`);
+        }
+
+        if (typeof dialog.create !== 'function') {
+          throw new TypeError(
+            `Tedditor: plugin "${plugin.name}" dialog "${dialog.name}" needs a create function.`,
+          );
+        }
+
+        if (dialogNames.has(dialog.name)) {
+          throw new TypeError(
+            `Tedditor: dialog "${dialog.name}" was registered by more than one plugin.`,
+          );
+        }
+        dialogNames.add(dialog.name);
+      }
+    }
+
+    if (plugin.nodeViews !== undefined) {
+      if (!isRecord(plugin.nodeViews)) {
+        throw new TypeError(`Tedditor: plugin "${plugin.name}" nodeViews must be an object.`);
+      }
+
+      for (const [nodeName, factory] of Object.entries(plugin.nodeViews)) {
+        if (!nodeName.trim() || typeof factory !== 'function') {
+          throw new TypeError(
+            `Tedditor: plugin "${plugin.name}" nodeViews["${nodeName}"] must be a function.`,
+          );
+        }
+      }
     }
 
     if (plugin.statusBar !== undefined) {
@@ -363,6 +512,7 @@ export function normalizeConfig(config: TedditorConfig): NormalizedTedditorConfi
   assertBoolean('tableToolbar', config.tableToolbar);
   assertBoolean('tableContextMenu', config.tableContextMenu);
   assertBoolean('statusBar', config.statusBar);
+  assertBoolean('slashMenu', config.slashMenu);
 
   let breakpoints: BreakpointMap;
 
@@ -413,6 +563,7 @@ export function normalizeConfig(config: TedditorConfig): NormalizedTedditorConfi
     tableToolbar: config.tableToolbar ?? true,
     tableContextMenu: config.tableContextMenu ?? true,
     statusBar: config.statusBar ?? true,
+    slashMenu: config.slashMenu ?? true,
     classNames,
     shortcuts,
     i18n,

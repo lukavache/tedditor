@@ -19,6 +19,8 @@ export interface SourceEditorOptions {
    * support. When provided, the header shows a warning while it returns true.
    */
   checkLossy?: (value: string) => boolean;
+  /** Renders plugin contributions into the source-mode header; return a cleanup. */
+  renderHeader?: (host: HTMLElement) => (() => void) | undefined;
 }
 
 export interface SourceEditor {

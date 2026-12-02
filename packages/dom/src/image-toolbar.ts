@@ -2,6 +2,8 @@ import type { ImageAlignment, ImageFloat } from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import type { TedditorEditor } from './editor';
+import { createMenuItems, type MenuItem, type MenuItemsHandle } from './menu';
 
 export interface ImageTarget {
   pos: number;
@@ -10,6 +12,10 @@ export interface ImageTarget {
 
 export interface ImageToolbarOptions {
   root: HTMLElement;
+  /** Live editor, used for translations and plugin-contributed items. */
+  editor: TedditorEditor;
+  /** Items appended after the built-in image actions. */
+  items?: readonly MenuItem[];
   isEnabled: () => boolean;
   onAlign(target: ImageTarget, alignment: ImageAlignment): void;
   onFloat(target: ImageTarget, float: ImageFloat | null): void;
@@ -41,6 +47,7 @@ const TEMPLATE = `
 
 class ImageToolbarView {
   private readonly element: HTMLElement;
+  private readonly menuItems: MenuItemsHandle | null;
   private target: ImageTarget | null = null;
 
   constructor(
@@ -50,9 +57,17 @@ class ImageToolbarView {
     this.element = document.createElement('div');
     this.element.className = 'td-image-toolbar';
     this.element.setAttribute('role', 'toolbar');
-    this.element.setAttribute('aria-label', 'Image actions');
+    this.element.setAttribute('aria-label', options.editor.t('image.ariaLabel'));
     this.element.hidden = true;
     this.element.innerHTML = TEMPLATE;
+
+    this.menuItems =
+      options.items && options.items.length > 0
+        ? createMenuItems(options.editor, options.items, {
+            isDisabled: () => !options.isEnabled(),
+          })
+        : null;
+    if (this.menuItems) this.element.append(this.menuItems.element);
 
     this.element.addEventListener('mousedown', (event) => event.preventDefault());
     this.element.addEventListener('click', this.handleClick);
@@ -74,12 +89,14 @@ class ImageToolbarView {
     this.target = target;
     this.element.hidden = false;
     this.updateButtons(target);
+    this.menuItems?.update(view.state);
     this.position(view, target);
   }
 
   destroy(): void {
     this.element.removeEventListener('click', this.handleClick);
     this.element.removeEventListener('keydown', this.handleKeydown);
+    this.menuItems?.destroy();
     this.element.remove();
   }
 

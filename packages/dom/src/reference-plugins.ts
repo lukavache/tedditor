@@ -2,6 +2,16 @@ import { definePlugin } from '@tedditor/core';
 import type { TedditorDomPlugin } from './config';
 import type { StatusBarHandle } from './statusbar';
 
+export { codeHighlight, highlightCode } from './code-highlight';
+export { type EmojiItem, type EmojiOptions, emoji } from './emoji';
+export {
+  type FindReplaceApi,
+  type FindReplaceOptions,
+  type FindReplacePlugin,
+  findReplace,
+} from './find-replace';
+export { type MentionItem, type MentionsOptions, mentions } from './mentions';
+
 export interface WordCountOptions {
   /** Show the word count. Defaults to true. */
   words?: boolean;

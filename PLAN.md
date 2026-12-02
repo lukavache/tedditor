@@ -949,12 +949,12 @@ Playwright coverage.
 
 - [x] `definePlugin()` with typed options and defaults.
 - [x] Plugin lifecycle (`setup`, cleanup) and registration order.
-- [ ] UI slots: toolbar start/end, bubble menu, slash menu, status bar, image/table menus, dialogs, source header. _(toolbar start/end and status bar are in place; the remaining slots are tracked for the next pass)_
+- [x] UI slots: toolbar start/end, bubble menu, slash menu, status bar, image/table menus, dialogs, source header.
 - [x] Custom toolbar buttons/dropdowns with DOM render callbacks.
-- [ ] Custom node views with a DOM-first API.
+- [x] Custom node views with a DOM-first API.
 - [x] Conflict detection and helpful errors.
 - [x] Raw ProseMirror escape hatch.
-- [ ] Reference plugins: word count, autosave, find/replace, emoji, mentions (basic), code highlighting. _(word count and autosave shipped)_
+- [x] Reference plugins: word count, autosave, find/replace, emoji, mentions (basic), code highlighting.
 
 **Commands & events**
 

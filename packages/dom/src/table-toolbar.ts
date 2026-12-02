@@ -10,10 +10,16 @@ import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { CellSelection, findTable } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
+import type { TedditorEditor } from './editor';
+import { createMenuItems, type MenuItem, type MenuItemsHandle } from './menu';
 import { isTableCommandName, TABLE_COMMANDS } from './table-commands';
 
 export interface TableToolbarOptions {
   root: HTMLElement;
+  /** Live editor, used for translations and plugin-contributed items. */
+  editor: TedditorEditor;
+  /** Items appended after the built-in table actions. */
+  items?: readonly MenuItem[];
   isEnabled: () => boolean;
   /** Opens the caption editor for the table at the current selection. */
   onCaption: () => void;
@@ -65,6 +71,7 @@ const TEMPLATE = `
 
 class TableToolbarView {
   private readonly element: HTMLElement;
+  private readonly menuItems: MenuItemsHandle | null;
 
   constructor(
     private readonly view: EditorView,
@@ -73,9 +80,17 @@ class TableToolbarView {
     this.element = document.createElement('div');
     this.element.className = 'td-table-toolbar';
     this.element.setAttribute('role', 'toolbar');
-    this.element.setAttribute('aria-label', 'Table actions');
+    this.element.setAttribute('aria-label', options.editor.t('table.ariaLabel'));
     this.element.hidden = true;
     this.element.innerHTML = TEMPLATE;
+
+    this.menuItems =
+      options.items && options.items.length > 0
+        ? createMenuItems(options.editor, options.items, {
+            isDisabled: () => !options.isEnabled(),
+          })
+        : null;
+    if (this.menuItems) this.element.append(this.menuItems.element);
 
     this.element.addEventListener('mousedown', (event) => event.preventDefault());
     this.element.addEventListener('click', this.handleClick);
@@ -97,6 +112,7 @@ class TableToolbarView {
 
     this.element.hidden = false;
     this.updateButtons(view, found.node);
+    this.menuItems?.update(view.state);
     this.position(view, found.pos);
   }
 
@@ -104,6 +120,7 @@ class TableToolbarView {
     this.element.removeEventListener('click', this.handleClick);
     this.element.removeEventListener('change', this.handleChange);
     this.element.removeEventListener('keydown', this.handleKeydown);
+    this.menuItems?.destroy();
     this.element.remove();
   }
 

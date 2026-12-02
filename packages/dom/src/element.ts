@@ -48,6 +48,7 @@ const OBSERVED_ATTRIBUTES = [
   'table-toolbar',
   'table-context-menu',
   'status-bar',
+  'slash-menu',
   'image-loading',
   'csp-nonce',
   'breakpoints',
@@ -281,6 +282,7 @@ export class TedditorEditorElement extends HTMLElementBase {
       case 'table-toolbar':
       case 'table-context-menu':
       case 'status-bar':
+      case 'slash-menu':
       case 'image-loading':
       case 'csp-nonce':
       case 'breakpoints':
@@ -333,6 +335,7 @@ export class TedditorEditorElement extends HTMLElementBase {
         tableToolbar: bool('table-toolbar', base?.tableToolbar ?? true),
         tableContextMenu: bool('table-context-menu', base?.tableContextMenu ?? true),
         statusBar: bool('status-bar', base?.statusBar ?? true),
+        slashMenu: bool('slash-menu', base?.slashMenu ?? true),
         imageLoading: parseImageLoading(this.getAttribute('image-loading')) ?? base?.imageLoading,
         cspNonce: string('csp-nonce') ?? base?.cspNonce,
         breakpoints: parseBreakpoints(this.getAttribute('breakpoints')) ?? base?.breakpoints,

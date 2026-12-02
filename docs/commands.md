@@ -60,7 +60,7 @@ editor.setOptions({
 });
 ```
 
-Runtime-updatable: theme, toolbar, i18n, ariaLabel, placeholder, readOnly, statusBar, classNames, sourceMode, sourcePreview, bubbleMenu, imageToolbar, tableToolbar, tableContextMenu, fileManager and the callbacks.
+Runtime-updatable: theme, toolbar, i18n, ariaLabel, placeholder, readOnly, statusBar, slashMenu, classNames, sourceMode, sourcePreview, bubbleMenu, imageToolbar, tableToolbar, tableContextMenu, fileManager and the callbacks.
 
 Immutable after construction: `target`, `plugins`, `content` and `shortcuts`. Use `setContent()` for content and create a new editor for the others.
 

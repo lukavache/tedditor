@@ -69,11 +69,14 @@ import {
   type TedditorSlot,
 } from './config';
 import { ContentStyleSheet } from './content-stylesheet';
+import { DialogRegistry } from './dialogs';
 import { createImageDialog, type ImageDialogHandle } from './image-dialog';
 import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
+import { wrapNodeView } from './node-views';
 import { createPlaceholderPlugin } from './placeholder';
+import { createSlashMenuPlugin, defaultSlashItems } from './slash-menu';
 import { hasUnsupportedMarkup } from './source-mode';
 import { createStatusBar, type StatusBar } from './statusbar';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
@@ -169,6 +172,7 @@ export class TedditorEditor {
   private statusBar: StatusBar | null = null;
   private announcer: HTMLElement | null = null;
   private readonly pluginCleanups: Array<() => void> = [];
+  private readonly dialogs: DialogRegistry;
   private sourceContainer: HTMLElement | null = null;
   private sourceEditor: SourceEditor | null = null;
   private sourcePending = false;
@@ -227,6 +231,11 @@ export class TedditorEditor {
     this.root.append(announcer);
 
     target.replaceChildren(this.root);
+    this.dialogs = new DialogRegistry(
+      this,
+      this.root,
+      config.plugins.flatMap((plugin) => plugin.dialogs ?? []),
+    );
 
     const plugins: Plugin[] = [...this.registry.plugins];
     plugins.push(createPlaceholderPlugin(() => this.options.placeholder ?? ''));
@@ -234,6 +243,8 @@ export class TedditorEditor {
       plugins.push(
         createBubbleMenuPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.bubbleMenu ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCommand: (command) => {
             this.run(command);
@@ -245,6 +256,8 @@ export class TedditorEditor {
       plugins.push(
         createImageToolbarPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.imageToolbar ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onAlign: (target, alignment) => this.setImageAlignmentAt(target.pos, alignment),
           onFloat: (target, float) => this.setImageFloatAt(target.pos, float),
@@ -261,6 +274,8 @@ export class TedditorEditor {
       plugins.push(
         createTableToolbarPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.tableToolbar ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCaption: () => this.openTableCaptionDialog(),
         }),
@@ -271,11 +286,25 @@ export class TedditorEditor {
       plugins.push(
         createTableContextMenuPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.tableContextMenu ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCaption: () => this.openTableCaptionDialog(),
         }),
       );
     }
+
+    plugins.push(
+      createSlashMenuPlugin({
+        root: this.root,
+        editor: this,
+        items: [
+          ...defaultSlashItems(this),
+          ...config.plugins.flatMap((plugin) => plugin.slashMenu ?? []),
+        ],
+        isEnabled: () => !this.readOnly && !this.isSourceMode && this.options.slashMenu,
+      }),
+    );
 
     const shortcuts: Record<string, Command> = {};
     for (const [key, binding] of Object.entries(config.shortcuts)) {
@@ -345,6 +374,14 @@ export class TedditorEditor {
             },
           }),
         task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
+        ...Object.fromEntries(
+          config.plugins.flatMap((plugin) =>
+            Object.entries(plugin.nodeViews ?? {}).map(([name, factory]) => [
+              name,
+              wrapNodeView(factory, this),
+            ]),
+          ),
+        ),
       },
       attributes: {
         class: 'td-prosemirror ProseMirror',
@@ -563,6 +600,11 @@ export class TedditorEditor {
 
     if (partial.statusBar !== undefined) {
       this.rebuildStatusBar(next);
+    }
+
+    if (partial.slashMenu !== undefined) {
+      // Refresh menu visibility immediately rather than waiting for the next keystroke.
+      this.view.dispatch(this.view.state.tr);
     }
 
     if (partial.fileManager !== undefined) {
@@ -1547,6 +1589,17 @@ export class TedditorEditor {
           this.exitSourceMode(false);
         },
         checkLossy: hasUnsupportedMarkup,
+        renderHeader: (host) => {
+          const handles = this.options.plugins
+            .flatMap((plugin) => plugin.sourceHeader ?? [])
+            .map((contribution) => contribution(this));
+
+          for (const handle of handles) host.append(handle.element);
+
+          return () => {
+            for (const handle of handles) handle.destroy?.();
+          };
+        },
       });
 
       container.append(editor.element);
@@ -1637,6 +1690,27 @@ export class TedditorEditor {
   /** Lists the command names contributed by registered plugins. */
   get pluginCommands(): string[] {
     return this.registry.names();
+  }
+
+  /** Lists the dialog names contributed by plugins. */
+  get dialogNames(): string[] {
+    return this.dialogs.names;
+  }
+
+  /** Opens a plugin dialog by name. Returns false for an unknown name. */
+  openDialog(name: string): boolean {
+    if (this.destroyed) return false;
+    return this.dialogs.openDialog(name);
+  }
+
+  /** Closes an open plugin dialog, restoring focus to the element that opened it. */
+  closeDialog(name: string): boolean {
+    return this.dialogs.closeDialog(name);
+  }
+
+  /** Reports whether a plugin dialog is currently open. */
+  isDialogOpen(name: string): boolean {
+    return this.dialogs.isOpen(name);
   }
 
   /** Starts a command chain that dispatches all successful commands as one batch. */
@@ -1748,6 +1822,7 @@ export class TedditorEditor {
     this.failedUploads.clear();
 
     this.events.clear();
+    this.dialogs.destroy();
     this.linkDialog?.destroy();
     this.linkDialog = null;
     this.imageDialog?.destroy();

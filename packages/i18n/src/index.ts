@@ -136,6 +136,30 @@ export const en: LocaleCatalog = {
     'dialog.link.browse': 'Browse…',
     'dialog.link.invalid': 'Enter a valid http(s), mailto: or tel: URL.',
     'dialog.close': 'Close',
+
+    'bubble.ariaLabel': 'Text formatting',
+    'image.ariaLabel': 'Image actions',
+    'table.ariaLabel': 'Table actions',
+
+    'slash.ariaLabel': 'Insert block',
+    'slash.group.blocks': 'Blocks',
+    'slash.group.insert': 'Insert',
+    'slash.empty': 'No matching commands',
+
+    'find.ariaLabel': 'Find and replace',
+    'find.placeholder': 'Find',
+    'find.previous': 'Previous match',
+    'find.next': 'Next match',
+    'find.replacePlaceholder': 'Replace with',
+    'find.replace': 'Replace',
+    'find.replaceAll': 'Replace all',
+    'find.noResults': 'No results',
+    'find.count': '{total} matches',
+
+    'emoji.ariaLabel': 'Insert emoji',
+    'mentions.ariaLabel': 'Mention suggestions',
+    'mentions.loading': 'Searching…',
+    'mentions.empty': 'No matches',
   },
 };
 

@@ -330,6 +330,20 @@ Captions are plain text stored as a `<caption>` before the table body. Use
 `editor.setTableCaption()`, `editor.getTableCaption()` or the caption button in the floating table
 toolbar; an empty caption removes the element.
 
+## Slash commands
+
+Type `/` at the start of a block to open the command palette. It lists headings, lists, quotes,
+tables, images, links and source mode; keep typing to filter, use the arrow keys to move, and press
+Enter or click to run. Escape dismisses it. Plugins can append commands through `slashMenu`, and
+`slashMenu: false` (or `slash-menu="false"` on the element) disables the palette.
+
+## Find and replace
+
+Press `Mod-f` or click Find in the toolbar to open the find bar. Matches are highlighted as you type;
+Enter and the arrow buttons move between them, and Replace/Replace all update the document. The same
+actions are available from the `findReplace()` API and the `findNext`, `findPrevious` and `replaceAll`
+commands. See [plugins.md](plugins.md#reference-plugins) for the full API.
+
 The grid picker also has an **Import CSV** action. It reads comma-, semicolon- or tab-separated
 text, treats the first record as a header row and pads short records. The same operation is
 available programmatically:
