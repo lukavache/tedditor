@@ -14,9 +14,10 @@ test('editor shell has no detectable WCAG A/AA violations', async ({ page }) => 
 
 test('dialog and toolbar states stay accessible', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.td-prosemirror').click();
+  await page.locator('.td-prosemirror td').first().click();
   await page.locator('.td-toolbar-row button[data-command="link"]').click();
   await expect(page.locator('.td-link-dialog')).toBeVisible();
+  await expect(page.locator('.td-table-toolbar')).toBeVisible();
 
   const results = await new AxeBuilder({ page }).include('.td-editor').withTags(TAGS).analyze();
 
