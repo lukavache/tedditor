@@ -272,6 +272,30 @@ describe('reference plugins', () => {
     editor.destroy();
   });
 
+  it.each([
+    ['https://example.test/ada', true],
+    ['data:text/plain,profile', false],
+  ])('links a mention only when its URL is supported (%s)', (href, linked) => {
+    const editor = mount({
+      content: '<p></p>',
+      plugins: [mentions({ items: () => [{ id: 'ada', label: 'Ada', href }] })],
+    });
+
+    try {
+      editor.view.dispatch(editor.state.tr.insertText('@ada', 1));
+      container.querySelector<HTMLButtonElement>('[data-mention="ada"]')?.click();
+
+      expect(editor.getText()).toBe('@Ada');
+      if (linked) {
+        expect(editor.getHTML()).toContain(`href="${href}"`);
+      } else {
+        expect(editor.getHTML()).toBe('<p>@Ada</p>');
+      }
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it('highlights code block tokens', () => {
     const editor = mount({
       content: '<pre><code>const value = 42;</code></pre>',

@@ -1,4 +1,4 @@
-import { schema } from '@tedditor/core';
+import { isSafeUrl, schema } from '@tedditor/core';
 import { Plugin, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import type { TedditorDomPlugin } from './config';
@@ -9,7 +9,7 @@ export interface MentionItem {
   id: string;
   label: string;
   description?: string;
-  /** When set, the inserted mention is linked. */
+  /** Links the inserted mention when the URL is supported. */
   href?: string;
   /** Inserted text. Defaults to `@label`. */
   insert?: string;
@@ -185,7 +185,7 @@ class MentionsView {
     const transaction = this.view.state.tr.delete(trigger.from, trigger.to);
     transaction.insertText(text, trigger.from);
 
-    if (item.href && schema.marks.link) {
+    if (typeof item.href === 'string' && isSafeUrl(item.href) && schema.marks.link) {
       transaction.addMark(
         trigger.from,
         trigger.from + text.length,

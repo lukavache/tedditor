@@ -314,7 +314,7 @@ find.replaceAll();
 - `emoji()` adds a toolbar picker that inserts plain-text emoji. Pass `items` to replace the palette.
 - `mentions()` opens a suggestion list after `@`. `items(query)` may be sync or async; `minChars`,
   `maxResults` and `trigger` are configurable. Mentions are inserted as plain text, optionally wrapped
-  in a link when the item provides `href`.
+  in a link when the item provides a supported `href`.
 - `codeHighlight()` decorates `code_block` text with `td-token--comment|string|keyword|number|decorator`
   classes. The tokenizer is language-neutral by design.
 
