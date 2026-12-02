@@ -1,3 +1,5 @@
+import { restoreFocus, trapTabKey } from './focus';
+
 export interface TableCaptionDialogOptions {
   initialCaption: string;
   onApply(caption: string | null): void;
@@ -45,6 +47,7 @@ export function createTableCaptionDialog(
   input.value = options.initialCaption;
 
   let closed = false;
+  const restoreTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   function close(): void {
     if (closed) return;
@@ -55,6 +58,7 @@ export function createTableCaptionDialog(
     cancelButton.removeEventListener('click', close);
     removeButton.removeEventListener('click', handleRemove);
     element.remove();
+    restoreFocus(restoreTo);
     options.onClose?.();
   }
 
@@ -83,21 +87,7 @@ export function createTableCaptionDialog(
       return;
     }
 
-    if (event.key !== 'Tab') return;
-
-    const focusable = [...element.querySelectorAll<HTMLElement>('input, button')];
-    if (focusable.length === 0) return;
-
-    const first = focusable[0] as HTMLElement;
-    const last = focusable[focusable.length - 1] as HTMLElement;
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTabKey(event, element);
   }
 
   document.addEventListener('pointerdown', handleOutside, true);

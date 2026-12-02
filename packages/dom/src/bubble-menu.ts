@@ -1,27 +1,40 @@
 import { schema } from '@tedditor/core';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import type { TedditorEditor } from './editor';
+import { createMenuItems, type MenuItem, type MenuItemsHandle } from './menu';
 
 export type BubbleCommand = 'bold' | 'italic' | 'underline' | 'link';
 
 interface BubbleItem {
   command: BubbleCommand;
   label: string;
+  /** Translation key for the accessible name. */
   title: string;
   mark: string;
   shortcut?: string;
 }
 
 const ITEMS: BubbleItem[] = [
-  { command: 'bold', label: 'B', title: 'Bold', mark: 'strong', shortcut: 'Mod+B' },
-  { command: 'italic', label: 'I', title: 'Italic', mark: 'em', shortcut: 'Mod+I' },
-  { command: 'underline', label: 'U', title: 'Underline', mark: 'underline', shortcut: 'Mod+U' },
-  { command: 'link', label: 'Link', title: 'Insert or edit link', mark: 'link' },
+  { command: 'bold', label: 'B', title: 'command.bold', mark: 'strong', shortcut: 'Mod+B' },
+  { command: 'italic', label: 'I', title: 'command.italic', mark: 'em', shortcut: 'Mod+I' },
+  {
+    command: 'underline',
+    label: 'U',
+    title: 'command.underline',
+    mark: 'underline',
+    shortcut: 'Mod+U',
+  },
+  { command: 'link', label: 'Link', title: 'command.link', mark: 'link' },
 ];
 
 export interface BubbleMenuOptions {
   /** Editor root; the menu is positioned inside it. */
   root: HTMLElement;
+  /** Live editor, used for translations and plugin-contributed items. */
+  editor: TedditorEditor;
+  /** Items appended after the built-in formatting buttons. */
+  items?: readonly MenuItem[];
   /** Called on every position update; return false to hide the menu. */
   isEnabled: () => boolean;
   onCommand: (command: BubbleCommand) => void;
@@ -52,6 +65,7 @@ function coordsAt(
 class BubbleMenuView {
   private readonly element: HTMLElement;
   private readonly buttons: Array<{ button: HTMLButtonElement; mark: string }> = [];
+  private readonly menuItems: MenuItemsHandle | null;
   private readonly onScroll = () => this.queuePosition();
   private frame: number | null = null;
 
@@ -62,16 +76,17 @@ class BubbleMenuView {
     this.element = document.createElement('div');
     this.element.className = 'td-bubble-menu';
     this.element.setAttribute('role', 'toolbar');
-    this.element.setAttribute('aria-label', 'Text formatting');
+    this.element.setAttribute('aria-label', options.editor.t('bubble.ariaLabel'));
     this.element.hidden = true;
 
     for (const item of ITEMS) {
+      const title = options.editor.t(item.title);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'td-button td-bubble-button';
       button.dataset.bubbleCommand = item.command;
-      button.title = item.title;
-      button.setAttribute('aria-label', item.title);
+      button.title = title;
+      button.setAttribute('aria-label', item.label === title ? title : `${item.label} — ${title}`);
       button.textContent = item.label;
       if (item.shortcut) button.setAttribute('aria-keyshortcuts', item.shortcut);
 
@@ -86,6 +101,14 @@ class BubbleMenuView {
       this.buttons.push({ button, mark: item.mark });
       this.element.append(button);
     }
+
+    this.menuItems =
+      options.items && options.items.length > 0
+        ? createMenuItems(options.editor, options.items, {
+            isDisabled: () => !options.isEnabled(),
+          })
+        : null;
+    if (this.menuItems) this.element.append(this.menuItems.element);
 
     options.root.append(this.element);
 
@@ -110,6 +133,7 @@ class BubbleMenuView {
     this.view.dom.removeEventListener('blur', this.queuePosition);
     window.removeEventListener('scroll', this.onScroll, true);
     window.removeEventListener('resize', this.onScroll);
+    this.menuItems?.destroy();
     this.element.remove();
   }
 
@@ -128,6 +152,8 @@ class BubbleMenuView {
 
   private position(): void {
     const { selection } = this.view.state;
+
+    this.menuItems?.update(this.view.state);
 
     if (
       !this.options.isEnabled() ||

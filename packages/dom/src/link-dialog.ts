@@ -1,4 +1,5 @@
 import type { LinkAttrs } from '@tedditor/core';
+import { restoreFocus, trapTabKey } from './focus';
 
 export interface LinkDialogValues {
   href: string;
@@ -90,6 +91,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
   const browseButton = element.querySelector<HTMLButtonElement>('[data-action="browse"]')!;
 
   let closed = false;
+  let restoreTo: HTMLElement | null = null;
 
   function showError(message: string): void {
     errorLine.textContent = message;
@@ -108,6 +110,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     cancelButton?.removeEventListener('click', close);
     browseButton.removeEventListener('click', handleBrowse);
     element.remove();
+    restoreFocus(restoreTo);
     options.onClose?.();
   }
 
@@ -167,7 +170,10 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
+      return;
     }
+
+    trapTabKey(event, element);
   }
 
   function handleOutside(event: PointerEvent): void {
@@ -190,6 +196,7 @@ export function createLinkDialog(root: HTMLElement, options: LinkDialogOptions):
     open() {
       if (closed) return;
 
+      restoreTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       hrefInput.value = options.initial?.href ?? '';
       titleInput.value = options.initial?.title ?? '';
       targetInput.checked = options.initial?.target === '_blank';

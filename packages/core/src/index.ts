@@ -21,10 +21,14 @@ export {
   assertPlugin,
   createPluginRegistry,
   definePlugin,
+  type PluginCleanup,
+  type PluginEditorApi,
+  type PluginSetupContext,
   type TedditorCommand,
   type TedditorPlugin,
+  withOptions,
 } from './plugin';
-export { buildPlugins } from './plugins';
+export { buildPlugins, createShortcutPlugin } from './plugins';
 export { sanitizeHtml } from './sanitize';
 export {
   ALIGNMENT_ATTR,

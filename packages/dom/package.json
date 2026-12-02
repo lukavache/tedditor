@@ -35,6 +35,7 @@
   "dependencies": {
     "@tedditor/core": "workspace:*",
     "@tedditor/file-manager": "workspace:*",
+    "@tedditor/i18n": "workspace:*",
     "@tedditor/source-code": "workspace:*",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",

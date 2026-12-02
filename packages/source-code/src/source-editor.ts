@@ -223,6 +223,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   const spacer = document.createElement('span');
   spacer.className = 'td-source-topbar__spacer';
 
+  const header = document.createElement('div');
+  header.className = 'td-source-topbar__plugins';
+
   const makeButton = (label: string, action: string): HTMLButtonElement => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -251,7 +254,9 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
 
   const topbarItems = [formatButton, breakpointButton];
   if (options.preview) topbarItems.unshift(previewButton);
-  topbar.append(title, warning, spacer, ...topbarItems, cancelButton, applyButton);
+  topbar.append(title, warning, header, spacer, ...topbarItems, cancelButton, applyButton);
+
+  const headerCleanup = options.renderHeader?.(header);
 
   const editorHost = document.createElement('div');
   editorHost.className = 'td-source-code';
@@ -476,6 +481,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
       destroyed = true;
       if (warningTimer !== undefined) clearTimeout(warningTimer);
       if (previewTimer !== undefined) clearTimeout(previewTimer);
+      headerCleanup?.();
       view.destroy();
     },
   };

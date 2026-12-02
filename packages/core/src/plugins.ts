@@ -11,7 +11,7 @@ import {
 } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import type { MarkType } from 'prosemirror-model';
-import type { Plugin } from 'prosemirror-state';
+import type { Command, Plugin } from 'prosemirror-state';
 import { columnResizing, goToNextCell, tableEditing } from 'prosemirror-tables';
 import {
   insertHardBreak,
@@ -147,4 +147,12 @@ export function buildPlugins(): Plugin[] {
     tableEditing(),
     columnResizing(),
   ];
+}
+
+/**
+ * Builds a keymap plugin from host overrides. It should be placed before `buildPlugins()` so a
+ * custom binding wins over the built-in one for the same key.
+ */
+export function createShortcutPlugin(shortcuts: Record<string, Command>): Plugin {
+  return keymap(shortcuts);
 }

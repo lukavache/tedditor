@@ -53,6 +53,11 @@ The current skeleton supports:
 - Source mode: lazy-loaded CodeMirror 6 with HTML/CSS completion, hover, diagnostics and formatting
 - Undo/redo
 - Clean HTML output ([contract](./docs/html-output-contract.md))
+- Typed plugin API with lifecycle hooks, custom toolbar items, status-bar slots and conflict detection ([guide](./docs/plugins.md))
+- Runtime configuration with `setOptions()` and imperative content helpers ([commands](./docs/commands.md))
+- Locale catalogs, lazy loading and RTL support ([i18n](./docs/i18n.md))
+- Light, dark, auto and high-contrast themes, token overrides, `classNames`, print styles ([theming](./docs/theming.md))
+- Accessible toolbar, dialogs, live announcements and focus management, checked with axe ([accessibility](./docs/accessibility.md))
 - Form-associated `<tedditor-editor>` custom element, React/Vue/Angular wrappers and a CDN bundle
 
 ```ts
@@ -81,23 +86,38 @@ editor.on('change', ({ html }) => console.log(html)); // typed events
 await editor.toggleSourceMode(); // CodeMirror loads on demand
 ```
 
-Plugins can add ProseMirror plugins, named commands and toolbar items:
+Plugins can add ProseMirror plugins, named commands, toolbar items and status-bar entries:
 
 ```ts
-const wordCount = {
-  name: 'word-count',
-  toolbar: ['italic'],
+import { createEditor, definePlugin, wordCount } from 'tedditor';
+
+const insertBang = definePlugin({
+  name: 'insert-bang',
+  options: { text: '!' },
+  toolbarStart: [
+    {
+      type: 'button',
+      name: 'bang',
+      title: 'Insert !',
+      run: (editor) => editor.runCommand('insertBang'),
+    },
+  ],
   commands: {
     insertBang: (state, dispatch) => {
       dispatch?.(state.tr.insertText('!', 1));
       return true;
     },
   },
-};
+});
 
-const editor = createEditor({ target: '#editor', plugins: [wordCount] });
+const editor = createEditor({
+  target: '#editor',
+  plugins: [wordCount(), insertBang],
+});
 editor.runCommand('insertBang'); // commands contributed by plugins
 ```
+
+See [the plugin guide](./docs/plugins.md) for lifecycle hooks, options and custom render slots.
 
 ### Images and file managers
 
@@ -340,6 +360,7 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 packages/core        Headless engine
 packages/dom         UI shell and editor lifecycle
 packages/file-manager File-manager contract and upload adapter
+packages/i18n        Locale catalogs and translation helpers
 packages/source-code CodeMirror source mode (lazy-loaded)
 packages/react       React wrapper over the custom element
 packages/vue         Vue 3 wrapper over the custom element

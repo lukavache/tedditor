@@ -10,6 +10,7 @@ import {
   commands,
   createEditorState,
   createPluginRegistry,
+  createShortcutPlugin,
   type ImageAlignment,
   type ImageAttrsUpdate,
   type ImageFloat,
@@ -47,6 +48,7 @@ import {
   readFileAsDataUrl,
   stripFileExtension,
 } from '@tedditor/file-manager';
+import { createTranslator, type Translator } from '@tedditor/i18n';
 import type { SourceEditor } from '@tedditor/source-code';
 import { Fragment, Slice } from 'prosemirror-model';
 import {
@@ -60,14 +62,23 @@ import {
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
-import { type NormalizedTedditorConfig, normalizeConfig, type TedditorConfig } from './config';
+import {
+  type NormalizedTedditorConfig,
+  normalizeConfig,
+  type TedditorConfig,
+  type TedditorSlot,
+} from './config';
 import { ContentStyleSheet } from './content-stylesheet';
+import { DialogRegistry } from './dialogs';
 import { createImageDialog, type ImageDialogHandle } from './image-dialog';
 import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
 import { createImageNodeView } from './image-view';
 import { createLinkDialog, type LinkDialogHandle } from './link-dialog';
+import { wrapNodeView } from './node-views';
 import { createPlaceholderPlugin } from './placeholder';
+import { createSlashMenuPlugin, defaultSlashItems } from './slash-menu';
 import { hasUnsupportedMarkup } from './source-mode';
+import { createStatusBar, type StatusBar } from './statusbar';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableContextMenuPlugin } from './table-context-menu';
 import { createTableToolbarPlugin } from './table-toolbar';
@@ -76,6 +87,22 @@ import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } fro
 
 export type TedditorSelectionInfo = SelectionInfo;
 export type { NormalizedTedditorConfig, TedditorConfig, TedditorDomPlugin } from './config';
+
+function slotClass(config: NormalizedTedditorConfig, slot: TedditorSlot, base: string): string {
+  const extra = config.classNames[slot];
+  return extra ? `${base} ${extra}` : base;
+}
+
+function applySlotClass(
+  element: HTMLElement,
+  config: NormalizedTedditorConfig,
+  slot: TedditorSlot,
+): void {
+  const extra = config.classNames[slot];
+  if (extra) element.classList.add(...extra.split(/\s+/).filter(Boolean));
+}
+
+const BLOCK_TAG = /^\s*<(?:p|h[1-6]|ul|ol|li|blockquote|pre|table|figure|div|hr|section)\b/i;
 
 function resolveTarget(target: Element | string): Element {
   if (typeof target !== 'string') return target;
@@ -131,15 +158,21 @@ interface FailedUpload {
 export class TedditorEditor {
   readonly view: EditorView;
   readonly root: HTMLElement;
-  readonly toolbar: Toolbar | null;
+  toolbar: Toolbar | null;
   readonly events = new TedditorEmitter<TedditorEventMap>();
+  /** Translator for the configured locale. */
+  i18n: Translator;
 
-  private readonly options: NormalizedTedditorConfig;
+  private options: NormalizedTedditorConfig;
   private readonly registry: ReturnType<typeof createPluginRegistry>;
   private readonly content: HTMLElement;
   private readonly imagePicker: FilePicker;
   private fileManager: FileManagerAdapter | null;
   private readOnly: boolean;
+  private statusBar: StatusBar | null = null;
+  private announcer: HTMLElement | null = null;
+  private readonly pluginCleanups: Array<() => void> = [];
+  private readonly dialogs: DialogRegistry;
   private sourceContainer: HTMLElement | null = null;
   private sourceEditor: SourceEditor | null = null;
   private sourcePending = false;
@@ -161,37 +194,57 @@ export class TedditorEditor {
 
     this.options = config;
     this.readOnly = config.readOnly;
+    this.i18n = createTranslator(config.i18n);
     if (config.fileManager) assertFileManagerAdapter(config.fileManager);
     this.fileManager = config.fileManager ?? null;
     this.registry = createPluginRegistry(config.plugins);
 
     this.root = document.createElement('div');
-    this.root.className = 'td-editor';
+    this.root.className = slotClass(config, 'root', 'td-editor');
     this.root.dataset.theme = config.theme;
+    if (this.i18n.dir === 'rtl') this.root.dir = 'rtl';
 
     const items =
       config.toolbar && config.sourceMode === false
         ? config.toolbar.filter((item) => item !== 'source')
         : config.toolbar;
     this.toolbar = items ? createToolbar(this, items) : null;
-    if (this.toolbar) this.root.append(this.toolbar.element);
+    if (this.toolbar) {
+      applySlotClass(this.toolbar.element, config, 'toolbar');
+      this.root.append(this.toolbar.element);
+    }
 
     this.imagePicker = createFilePicker({ accept: 'image/*' });
     this.root.append(this.imagePicker.element);
 
     const content = document.createElement('div');
-    content.className = 'td-content';
+    content.className = slotClass(config, 'content', 'td-content');
     this.content = content;
     this.root.append(content);
 
+    const announcer = document.createElement('div');
+    announcer.className = 'td-announcer';
+    announcer.setAttribute('role', 'status');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.setAttribute('aria-atomic', 'true');
+    this.announcer = announcer;
+    this.root.append(announcer);
+
     target.replaceChildren(this.root);
+    this.dialogs = new DialogRegistry(
+      this,
+      this.root,
+      config.plugins.flatMap((plugin) => plugin.dialogs ?? []),
+    );
 
     const plugins: Plugin[] = [...this.registry.plugins];
-    if (config.placeholder) plugins.push(createPlaceholderPlugin(config.placeholder));
+    plugins.push(createPlaceholderPlugin(() => this.options.placeholder ?? ''));
     if (config.bubbleMenu !== false) {
       plugins.push(
         createBubbleMenuPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.bubbleMenu ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCommand: (command) => {
             this.run(command);
@@ -203,6 +256,8 @@ export class TedditorEditor {
       plugins.push(
         createImageToolbarPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.imageToolbar ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onAlign: (target, alignment) => this.setImageAlignmentAt(target.pos, alignment),
           onFloat: (target, float) => this.setImageFloatAt(target.pos, float),
@@ -219,6 +274,8 @@ export class TedditorEditor {
       plugins.push(
         createTableToolbarPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.tableToolbar ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCaption: () => this.openTableCaptionDialog(),
         }),
@@ -229,14 +286,37 @@ export class TedditorEditor {
       plugins.push(
         createTableContextMenuPlugin({
           root: this.root,
+          editor: this,
+          items: config.plugins.flatMap((plugin) => plugin.tableContextMenu ?? []),
           isEnabled: () => !this.readOnly && !this.isSourceMode,
           onCaption: () => this.openTableCaptionDialog(),
         }),
       );
     }
 
+    plugins.push(
+      createSlashMenuPlugin({
+        root: this.root,
+        editor: this,
+        items: [
+          ...defaultSlashItems(this),
+          ...config.plugins.flatMap((plugin) => plugin.slashMenu ?? []),
+        ],
+        isEnabled: () => !this.readOnly && !this.isSourceMode && this.options.slashMenu,
+      }),
+    );
+
+    const shortcuts: Record<string, Command> = {};
+    for (const [key, binding] of Object.entries(config.shortcuts)) {
+      shortcuts[key] =
+        typeof binding === 'string' ? () => this.run(binding as ToolbarCommand) : binding;
+    }
+
+    const leadingPlugins: Plugin[] =
+      Object.keys(shortcuts).length > 0 ? [createShortcutPlugin(shortcuts)] : [];
+
     this.view = new EditorView(content, {
-      state: createEditorState(initialHtml, plugins),
+      state: createEditorState(initialHtml, plugins, leadingPlugins),
       editable: () => !this.readOnly,
       dispatchTransaction: this.dispatchTransaction,
       transformPastedHTML: (html) => normalizeFigureHtml(html),
@@ -294,19 +374,38 @@ export class TedditorEditor {
             },
           }),
         task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
+        ...Object.fromEntries(
+          config.plugins.flatMap((plugin) =>
+            Object.entries(plugin.nodeViews ?? {}).map(([name, factory]) => [
+              name,
+              wrapNodeView(factory, this),
+            ]),
+          ),
+        ),
       },
       attributes: {
         class: 'td-prosemirror ProseMirror',
         role: 'textbox',
         'aria-multiline': 'true',
-        'aria-label': config.ariaLabel ?? 'Rich text editor',
+        'aria-label': config.ariaLabel ?? this.t('editor.ariaLabel'),
       },
     });
 
     this.contentStyles = new ContentStyleSheet(this.root, config.breakpoints, config.cspNonce);
     this.contentStyles.update(this.view.state.doc);
 
+    if (config.statusBar) {
+      const contributions = config.plugins.flatMap((plugin) => plugin.statusBar ?? []);
+      this.statusBar = createStatusBar(this, contributions);
+
+      if (this.statusBar) {
+        applySlotClass(this.statusBar.element, config, 'statusBar');
+        this.content.after(this.statusBar.element);
+      }
+    }
+
     this.toolbar?.update();
+    this.runPluginSetups();
 
     if (config.autofocus) {
       requestAnimationFrame(() => this.view.focus());
@@ -335,6 +434,21 @@ export class TedditorEditor {
     this.events.off(type, listener);
   }
 
+  /** Translates a message with the editor's locale. */
+  t(key: string, vars?: Record<string, string | number>): string {
+    return this.i18n.t(key, vars);
+  }
+
+  /** Announces a message through the polite live region. */
+  announce(message: string): void {
+    if (!this.announcer || !message) return;
+
+    this.announcer.textContent = '';
+    queueMicrotask(() => {
+      if (this.announcer) this.announcer.textContent = message;
+    });
+  }
+
   get state(): EditorState {
     return this.view.state;
   }
@@ -361,6 +475,12 @@ export class TedditorEditor {
     return this.view.state.doc.toJSON() as Record<string, unknown>;
   }
 
+  /** Plain text of the document. Blocks are separated by blank lines. */
+  getText(): string {
+    const { doc } = this.view.state;
+    return doc.textBetween(0, doc.content.size, '\n\n', ' ');
+  }
+
   setHTML(html: string): void {
     if (this.sourceEditor) {
       this.sourceEditor.setValue(html);
@@ -376,11 +496,126 @@ export class TedditorEditor {
     this.view.dispatch(transaction);
   }
 
+  /** Documented alias for `setHTML()`, replacing the whole document. */
+  setContent(html: string): void {
+    this.setHTML(html);
+  }
+
+  /** Inserts sanitized HTML at the selection. Returns false for empty input or read-only mode. */
+  insertContent(html: string): boolean {
+    if (!html.trim() || this.readOnly || this.isSourceMode) return false;
+
+    const doc = parseHtml(html);
+    if (doc.childCount === 0) return false;
+
+    const { state, view } = this;
+    const { from, to } = state.selection;
+
+    // Inline input such as "<strong>Hi</strong>" should extend the current paragraph rather than
+    // forcing ProseMirror to split it around a block node.
+    if (
+      !BLOCK_TAG.test(html) &&
+      doc.childCount === 1 &&
+      doc.firstChild?.isTextblock &&
+      state.selection.$from.parent.isTextblock
+    ) {
+      const slice = new Slice(doc.firstChild.content, 0, 0);
+      view.dispatch(state.tr.replaceSelection(slice).scrollIntoView());
+    } else {
+      view.dispatch(state.tr.replaceWith(from, to, doc.content).scrollIntoView());
+    }
+
+    view.focus();
+    return true;
+  }
+
   setReadOnly(readOnly: boolean): void {
     this.readOnly = readOnly;
     this.view.setProps({ editable: () => !this.readOnly });
     this.sourceEditor?.setReadOnly(readOnly);
     this.view.dispatch(this.view.state.tr);
+  }
+
+  /**
+   * Applies runtime config changes without recreating the editor. Toolbar, locale, theme, class
+   * names and status-bar contributions update in place. `target`, `plugins` and `content` are
+   * intentionally immutable: use `setContent()` or create another editor.
+   */
+  setOptions(
+    partial: Partial<Omit<TedditorConfig, 'target' | 'plugins' | 'content' | 'shortcuts'>>,
+  ): void {
+    if (this.destroyed) return;
+
+    if (!partial || typeof partial !== 'object') {
+      throw new TypeError('Tedditor: setOptions() expects an object.');
+    }
+
+    for (const key of ['target', 'plugins', 'content', 'shortcuts'] as const) {
+      if (key in partial) {
+        throw new TypeError(
+          key === 'content'
+            ? 'Tedditor: setOptions() cannot change "content"; use setContent() instead.'
+            : `Tedditor: setOptions() cannot change "${key}"; create a new editor instead.`,
+        );
+      }
+    }
+
+    const previous = this.options;
+    const base: TedditorConfig = {
+      ...previous,
+      toolbar: previous.toolbar ?? false,
+      imageLoading: previous.imageLoading ?? false,
+      target: this.root,
+    };
+    const next = normalizeConfig({ ...base, ...partial });
+    this.options = next;
+
+    if (next.theme !== previous.theme) this.root.dataset.theme = next.theme;
+
+    if (partial.i18n !== undefined) {
+      this.i18n = createTranslator(next.i18n);
+
+      if (this.i18n.dir === 'rtl') {
+        this.root.dir = 'rtl';
+      } else {
+        this.root.removeAttribute('dir');
+      }
+
+      this.view.dom.setAttribute('aria-label', next.ariaLabel ?? this.t('editor.ariaLabel'));
+      this.rebuildToolbar(next);
+      this.rebuildStatusBar(next);
+    }
+
+    if (partial.ariaLabel !== undefined) {
+      this.view.dom.setAttribute('aria-label', next.ariaLabel ?? this.t('editor.ariaLabel'));
+    }
+
+    if (partial.classNames !== undefined) {
+      this.replaceSlotClasses(previous, next);
+    }
+
+    if (partial.toolbar !== undefined || partial.sourceMode !== undefined) {
+      this.rebuildToolbar(next);
+    }
+
+    if (partial.statusBar !== undefined) {
+      this.rebuildStatusBar(next);
+    }
+
+    if (partial.slashMenu !== undefined) {
+      // Refresh menu visibility immediately rather than waiting for the next keystroke.
+      this.view.dispatch(this.view.state.tr);
+    }
+
+    if (partial.fileManager !== undefined) {
+      this.setFileManager(next.fileManager ?? null);
+    }
+
+    if (partial.readOnly !== undefined) {
+      this.setReadOnly(next.readOnly);
+    }
+
+    this.toolbar?.update(this.isSourceMode);
   }
 
   /** Sets a spacing token on the selected blocks, or `null` to reset. */
@@ -1337,7 +1572,9 @@ export class TedditorEditor {
 
       const editor = createSourceEditor({
         value: await formatHtmlAsync(this.getHTML()),
-        ariaLabel: `${this.options.ariaLabel ?? 'Rich text editor'} HTML source`,
+        ariaLabel: this.t('source.ariaLabel', {
+          name: this.options.ariaLabel ?? this.t('editor.ariaLabel'),
+        }),
         readOnly: this.readOnly,
         preview: this.options.sourcePreview,
         breakpoints: this.options.breakpoints,
@@ -1352,6 +1589,17 @@ export class TedditorEditor {
           this.exitSourceMode(false);
         },
         checkLossy: hasUnsupportedMarkup,
+        renderHeader: (host) => {
+          const handles = this.options.plugins
+            .flatMap((plugin) => plugin.sourceHeader ?? [])
+            .map((contribution) => contribution(this));
+
+          for (const handle of handles) host.append(handle.element);
+
+          return () => {
+            for (const handle of handles) handle.destroy?.();
+          };
+        },
       });
 
       container.append(editor.element);
@@ -1363,6 +1611,7 @@ export class TedditorEditor {
       this.root.classList.add('td-editor--source');
 
       editor.focus();
+      this.announce(this.t('editor.sourceModeOn'));
       return true;
     } finally {
       this.sourcePending = false;
@@ -1393,6 +1642,7 @@ export class TedditorEditor {
     }
 
     this.toolbar?.update(false);
+    this.announce(this.t('editor.sourceModeOff'));
     this.view.focus();
   }
 
@@ -1442,19 +1692,137 @@ export class TedditorEditor {
     return this.registry.names();
   }
 
+  /** Lists the dialog names contributed by plugins. */
+  get dialogNames(): string[] {
+    return this.dialogs.names;
+  }
+
+  /** Opens a plugin dialog by name. Returns false for an unknown name. */
+  openDialog(name: string): boolean {
+    if (this.destroyed) return false;
+    return this.dialogs.openDialog(name);
+  }
+
+  /** Closes an open plugin dialog, restoring focus to the element that opened it. */
+  closeDialog(name: string): boolean {
+    return this.dialogs.closeDialog(name);
+  }
+
+  /** Reports whether a plugin dialog is currently open. */
+  isDialogOpen(name: string): boolean {
+    return this.dialogs.isOpen(name);
+  }
+
   /** Starts a command chain that dispatches all successful commands as one batch. */
   chain(): TedditorCommandChain {
     return new TedditorCommandChain(this);
   }
 
+  /** Builds a toolbar for a new config, replacing the old one in place. */
+  private rebuildToolbar(config: NormalizedTedditorConfig): void {
+    const old = this.toolbar;
+    const items =
+      config.toolbar && config.sourceMode === false
+        ? config.toolbar.filter((item) => item !== 'source')
+        : config.toolbar;
+
+    this.toolbar = items ? createToolbar(this, items) : null;
+
+    if (this.toolbar) {
+      applySlotClass(this.toolbar.element, config, 'toolbar');
+      this.toolbar.update(this.isSourceMode);
+
+      if (old) {
+        old.element.before(this.toolbar.element);
+        old.destroy();
+      } else {
+        this.root.prepend(this.toolbar.element);
+      }
+    } else {
+      old?.destroy();
+    }
+  }
+
+  /** Re-creates status-bar entries, e.g. after a locale or statusBar option change. */
+  private rebuildStatusBar(config: NormalizedTedditorConfig): void {
+    this.statusBar?.destroy();
+    this.statusBar = null;
+
+    if (!config.statusBar) return;
+
+    const contributions = config.plugins.flatMap((plugin) => plugin.statusBar ?? []);
+    this.statusBar = createStatusBar(this, contributions);
+
+    if (this.statusBar) {
+      applySlotClass(this.statusBar.element, config, 'statusBar');
+      this.content.after(this.statusBar.element);
+    }
+  }
+
+  private replaceSlotClasses(
+    before: NormalizedTedditorConfig,
+    after: NormalizedTedditorConfig,
+  ): void {
+    const slots: Array<[HTMLElement | null, TedditorSlot]> = [
+      [this.root, 'root'],
+      [this.toolbar?.element ?? null, 'toolbar'],
+      [this.content, 'content'],
+      [this.statusBar?.element ?? null, 'statusBar'],
+    ];
+
+    for (const [element, slot] of slots) {
+      if (!element) continue;
+
+      for (const name of (before.classNames[slot] ?? '').split(/\s+/)) {
+        if (name) element.classList.remove(name);
+      }
+      for (const name of (after.classNames[slot] ?? '').split(/\s+/)) {
+        if (name) element.classList.add(name);
+      }
+    }
+  }
+
+  private runPluginSetups(): void {
+    try {
+      for (const entry of this.registry.setups) {
+        const cleanup = entry.setup(
+          { editor: this, root: this.root, plugin: entry.name },
+          entry.options,
+        );
+
+        if (typeof cleanup === 'function') this.pluginCleanups.push(cleanup);
+      }
+    } catch (error) {
+      this.runPluginCleanups();
+      this.destroy();
+      throw error;
+    }
+  }
+
+  private runPluginCleanups(): void {
+    while (this.pluginCleanups.length > 0) {
+      const cleanup = this.pluginCleanups.pop();
+      if (!cleanup) continue;
+
+      try {
+        cleanup();
+      } catch (error) {
+        this.reportError(toTedditorError(error));
+      }
+    }
+  }
+
   destroy(): void {
     this.destroyed = true;
+
+    this.runPluginCleanups();
 
     for (const entry of this.uploads.values()) entry.controller.abort();
     this.uploads.clear();
     this.failedUploads.clear();
 
     this.events.clear();
+    this.dialogs.destroy();
     this.linkDialog?.destroy();
     this.linkDialog = null;
     this.imageDialog?.destroy();
@@ -1467,6 +1835,8 @@ export class TedditorEditor {
     this.sourceContainer?.remove();
     this.sourceEditor = null;
     this.sourceContainer = null;
+    this.statusBar?.destroy();
+    this.statusBar = null;
     this.toolbar?.destroy();
     this.contentStyles.destroy();
     this.view.destroy();
@@ -1616,6 +1986,7 @@ export class TedditorEditor {
     const state = this.view.state.apply(transaction);
     this.view.updateState(state);
     this.toolbar?.update(this.isSourceMode);
+    this.statusBar?.update();
 
     if (transaction.docChanged) {
       this.contentStyles.update(state.doc);

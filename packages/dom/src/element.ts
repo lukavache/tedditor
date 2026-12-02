@@ -40,12 +40,15 @@ const OBSERVED_ATTRIBUTES = [
   'disabled',
   'required',
   'aria-label',
+  'i18n-locale',
   'source-mode',
   'source-preview',
   'bubble-menu',
   'image-toolbar',
   'table-toolbar',
   'table-context-menu',
+  'status-bar',
+  'slash-menu',
   'image-loading',
   'csp-nonce',
   'breakpoints',
@@ -76,7 +79,7 @@ function parseToolbar(value: string | null): TedditorConfig['toolbar'] | undefin
 
 function parseTheme(value: string | null): Theme | undefined {
   if (value == null) return undefined;
-  return value === 'dark' || value === 'auto' ? value : 'light';
+  return value === 'dark' || value === 'auto' || value === 'high-contrast' ? value : 'light';
 }
 
 function parseImageLoading(value: string | null): TedditorConfig['imageLoading'] {
@@ -271,12 +274,15 @@ export class TedditorEditorElement extends HTMLElementBase {
       case 'toolbar':
       case 'theme':
       case 'aria-label':
+      case 'i18n-locale':
       case 'source-mode':
       case 'source-preview':
       case 'bubble-menu':
       case 'image-toolbar':
       case 'table-toolbar':
       case 'table-context-menu':
+      case 'status-bar':
+      case 'slash-menu':
       case 'image-loading':
       case 'csp-nonce':
       case 'breakpoints':
@@ -321,12 +327,15 @@ export class TedditorEditorElement extends HTMLElementBase {
         readOnly: this.readOnly,
         placeholder: string('placeholder') ?? base?.placeholder,
         ariaLabel: string('aria-label') ?? base?.ariaLabel,
+        i18n: string('i18n-locale') ? { ...base?.i18n, locale: string('i18n-locale') } : base?.i18n,
         sourceMode: bool('source-mode', base?.sourceMode ?? true),
         sourcePreview: bool('source-preview', base?.sourcePreview ?? false),
         bubbleMenu: bool('bubble-menu', base?.bubbleMenu ?? true),
         imageToolbar: bool('image-toolbar', base?.imageToolbar ?? true),
         tableToolbar: bool('table-toolbar', base?.tableToolbar ?? true),
         tableContextMenu: bool('table-context-menu', base?.tableContextMenu ?? true),
+        statusBar: bool('status-bar', base?.statusBar ?? true),
+        slashMenu: bool('slash-menu', base?.slashMenu ?? true),
         imageLoading: parseImageLoading(this.getAttribute('image-loading')) ?? base?.imageLoading,
         cspNonce: string('csp-nonce') ?? base?.cspNonce,
         breakpoints: parseBreakpoints(this.getAttribute('breakpoints')) ?? base?.breakpoints,

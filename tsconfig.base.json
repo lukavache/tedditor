@@ -22,6 +22,7 @@
       "@tedditor/core": ["packages/core/src/index.ts"],
       "@tedditor/dom": ["packages/dom/src/index.ts"],
       "@tedditor/file-manager": ["packages/file-manager/src/index.ts"],
+      "@tedditor/i18n": ["packages/i18n/src/index.ts"],
       "@tedditor/source-code": ["packages/source-code/src/index.ts"],
       "@tedditor/react": ["packages/react/src/index.tsx"],
       "@tedditor/vue": ["packages/vue/src/index.ts"],

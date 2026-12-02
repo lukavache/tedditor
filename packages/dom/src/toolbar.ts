@@ -61,8 +61,38 @@ export interface ToolbarSelectItem {
   name: ToolbarSelectName;
 }
 
+/**
+ * A plugin-contributed toolbar button. `isActive` drives `aria-pressed`, `isEnabled` drives the
+ * disabled state, and `run` executes against the live editor.
+ */
+export interface ToolbarButtonItem {
+  type: 'button';
+  /** Stable identifier, also exposed as `data-command`. */
+  name: string;
+  /** Accessible label and tooltip. */
+  title: string;
+  /** Visible text. Defaults to `title`. */
+  label?: string;
+  isActive?(state: EditorState): boolean;
+  isEnabled?(state: EditorState): boolean;
+  run(editor: TedditorEditor): void;
+}
+
+/** A DOM-first toolbar slot for controls the built-in item model cannot express. */
+export interface ToolbarRenderItem {
+  type: 'render';
+  name: string;
+  render(editor: TedditorEditor): HTMLElement;
+}
+
 /** Select tokens may be passed either as a string (`'align'`) or as an object. */
-export type ToolbarItem = ToolbarCommand | ToolbarSelectName | '|' | ToolbarSelectItem;
+export type ToolbarItem =
+  | ToolbarCommand
+  | ToolbarSelectName
+  | '|'
+  | ToolbarSelectItem
+  | ToolbarButtonItem
+  | ToolbarRenderItem;
 
 export const toolbarPresets = {
   minimal: ['undo', 'redo', '|', 'bold', 'italic', '|', 'link', '|', 'h1', 'h2', 'paragraph'],
@@ -253,7 +283,32 @@ export function isToolbarItem(value: unknown): value is ToolbarItem {
   if (!value || typeof value !== 'object') return false;
 
   const item = value as Record<string, unknown>;
-  return item.type === 'select' && typeof item.name === 'string' && isSelectName(item.name);
+
+  if (item.type === 'select') {
+    return typeof item.name === 'string' && isSelectName(item.name);
+  }
+
+  if (item.type === 'button') {
+    return (
+      typeof item.name === 'string' &&
+      item.name.trim().length > 0 &&
+      typeof item.title === 'string' &&
+      (item.label === undefined || typeof item.label === 'string') &&
+      typeof item.run === 'function' &&
+      (item.isActive === undefined || typeof item.isActive === 'function') &&
+      (item.isEnabled === undefined || typeof item.isEnabled === 'function')
+    );
+  }
+
+  if (item.type === 'render') {
+    return (
+      typeof item.name === 'string' &&
+      item.name.trim().length > 0 &&
+      typeof item.render === 'function'
+    );
+  }
+
+  return false;
 }
 
 export function isCommandActive(state: EditorState, command: ToolbarCommand): boolean {
@@ -386,7 +441,7 @@ function colorInputValue(
   return name === 'color' ? '#000000' : '#ffff00';
 }
 
-function syncSelectValue(select: HTMLSelectElement, value: string): void {
+function syncSelectValue(select: HTMLSelectElement, value: string, customLabel: string): void {
   for (const option of select.querySelectorAll<HTMLOptionElement>('option[data-custom]')) {
     option.remove();
   }
@@ -394,7 +449,7 @@ function syncSelectValue(select: HTMLSelectElement, value: string): void {
   if (value.startsWith('#')) {
     const option = document.createElement('option');
     option.value = value;
-    option.textContent = `Custom ${value}`;
+    option.textContent = customLabel;
     option.dataset.custom = '';
     select.append(option);
   }
@@ -418,7 +473,7 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
   const element = document.createElement('div');
   element.className = 'td-toolbar';
   element.setAttribute('role', 'toolbar');
-  element.setAttribute('aria-label', 'Formatting');
+  element.setAttribute('aria-label', editor.t('toolbar.ariaLabel'));
 
   const row = document.createElement('div');
   row.className = 'td-toolbar-row';
@@ -427,9 +482,12 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
   const more = document.createElement('button');
   more.type = 'button';
   more.className = 'td-button td-toolbar-more';
-  more.textContent = '⋯';
-  more.title = 'More formatting';
-  more.setAttribute('aria-label', 'More formatting');
+  const moreGlyph = document.createElement('span');
+  moreGlyph.setAttribute('aria-hidden', 'true');
+  moreGlyph.textContent = '⋯';
+  more.append(moreGlyph);
+  more.title = editor.t('toolbar.more');
+  more.setAttribute('aria-label', editor.t('toolbar.more'));
   more.setAttribute('aria-haspopup', 'true');
   more.setAttribute('aria-expanded', 'false');
   more.hidden = true;
@@ -438,11 +496,12 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
   const overflow = document.createElement('div');
   overflow.className = 'td-toolbar-overflow';
   overflow.setAttribute('role', 'group');
-  overflow.setAttribute('aria-label', 'More formatting');
+  overflow.setAttribute('aria-label', editor.t('toolbar.more'));
   overflow.hidden = true;
   element.append(overflow);
 
   const buttons: Array<{ button: HTMLButtonElement; command: ToolbarCommand }> = [];
+  const customButtons: Array<{ button: HTMLButtonElement; item: ToolbarButtonItem }> = [];
   const selects: Array<{ select: HTMLSelectElement; name: ToolbarSelectName }> = [];
   const colorInputs: Array<{ input: HTMLInputElement; name: 'color' | 'highlight' }> = [];
   const entries: Array<{ element: HTMLElement; separator: boolean }> = [];
@@ -462,6 +521,43 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
     const normalized: Exclude<ToolbarItem, string> | ToolbarCommand =
       typeof item === 'string' && isSelectName(item) ? { type: 'select', name: item } : item;
 
+    if (typeof normalized === 'object' && normalized.type === 'render') {
+      const rendered = normalized.render(editor);
+      rendered.dataset.slot = normalized.name;
+      row.append(rendered);
+      entries.push({ element: rendered, separator: false });
+      continue;
+    }
+
+    if (typeof normalized === 'object' && normalized.type === 'button') {
+      const custom = normalized;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'td-button';
+      button.dataset.command = custom.name;
+      button.title = custom.title;
+
+      const visible = custom.label ?? custom.title;
+      button.setAttribute(
+        'aria-label',
+        visible === custom.title ? custom.title : `${visible} — ${custom.title}`,
+      );
+      button.textContent = visible;
+
+      button.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+      });
+      button.addEventListener('click', () => {
+        closeOverflow();
+        custom.run(editor);
+      });
+
+      customButtons.push({ button, item: custom });
+      row.append(button);
+      entries.push({ element: button, separator: false });
+      continue;
+    }
+
     if (typeof normalized === 'object') {
       const config = SELECTS[normalized.name];
       const wrapper = document.createElement('span');
@@ -471,13 +567,18 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
       const select = document.createElement('select');
       select.className = 'td-select';
       select.dataset.select = normalized.name;
-      select.setAttribute('aria-label', config.label);
-      select.title = config.label;
+      select.setAttribute('aria-label', editor.t(`select.${normalized.name}`));
+      select.title = editor.t(`select.${normalized.name}`);
 
       for (const option of config.options) {
         const elementOption = document.createElement('option');
         elementOption.value = option.value;
-        elementOption.textContent = option.label;
+        elementOption.textContent =
+          normalized.name === 'align'
+            ? editor.t(`select.align.${option.value || 'default'}`)
+            : option.value
+              ? editor.t(`color.${option.value}`)
+              : editor.t('option.default');
         select.append(elementOption);
       }
 
@@ -493,8 +594,13 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
         input.type = 'color';
         input.className = 'td-color-input';
         input.dataset.colorInput = colorName;
-        input.setAttribute('aria-label', `Custom ${config.label.toLowerCase()}`);
-        input.title = `Custom ${config.label.toLowerCase()}`;
+        input.setAttribute(
+          'aria-label',
+          editor.t('option.customColorLabel', {
+            name: editor.t(`select.${normalized.name}`).toLowerCase(),
+          }),
+        );
+        input.title = input.getAttribute('aria-label') ?? '';
         input.addEventListener('input', () => {
           applyCustomColor(editor, colorName, input.value);
         });
@@ -514,8 +620,10 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
     button.type = 'button';
     button.className = 'td-button';
     button.dataset.command = normalized;
-    button.title = config.title;
-    button.setAttribute('aria-label', config.title);
+    const name = editor.t(`command.${normalized}`);
+    button.title = name;
+    // WCAG 2.5.3 wants the visible label included in the accessible name, so the glyph leads.
+    button.setAttribute('aria-label', config.label === name ? name : `${config.label} — ${name}`);
     button.textContent = config.label;
     if (config.shortcut) button.setAttribute('aria-keyshortcuts', config.shortcut);
 
@@ -725,8 +833,17 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
       button.disabled = command !== 'source' && (sourceActive || editor.isReadOnly);
     }
 
+    for (const { button, item } of customButtons) {
+      const pressed = item.isActive?.(editor.state) ?? false;
+      const enabled = item.isEnabled?.(editor.state) ?? true;
+
+      button.setAttribute('aria-pressed', String(pressed));
+      button.disabled = !enabled || sourceActive || editor.isReadOnly;
+    }
+
     for (const { select, name } of selects) {
-      syncSelectValue(select, selectValue(editor, name));
+      const value = selectValue(editor, name);
+      syncSelectValue(select, value, editor.t('option.customColor', { value }));
       select.disabled = sourceActive || editor.isReadOnly;
     }
 
