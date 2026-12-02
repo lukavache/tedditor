@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         main: resolvePath('index.html'),
         element: resolvePath('element.html'),
+        pricing: resolvePath('pricing.html'),
       },
     },
   },

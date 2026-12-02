@@ -79,8 +79,9 @@
 
         <nav class="site-nav" aria-label="Primary">
           <a class="nav-link" href="/#playground">Playground</a>
-          <a class="nav-link" href="/#features">Features</a>
           <a class="nav-link" href="/element.html" aria-current="page">Custom element</a>
+          <a class="nav-link" href="/#features">Features</a>
+          <a class="nav-link" href="/pricing.html">Pricing</a>
           <a
             class="nav-cta"
             href="https://github.com/lukavache/tadditor"
@@ -132,18 +133,12 @@
     </header>
 
     <main>
-      <section class="hero hero--compact shell" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <h1 id="hero-title">One tag.<br />Native forms.</h1>
-          <p class="lede">
-            Drop <code>&lt;tedditor-editor&gt;</code> into any HTML form. Its HTML value is submitted
-            as a normal field, reset restores the initial content, and changes emit
-            <code>tedditor:change</code>.
-          </p>
-          <div class="hero-actions">
-            <a class="button button--ghost" href="/">← Back to the playground</a>
-          </div>
-        </div>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title">Try Tedditor in a form</h1>
+        <p class="lede">
+          Edit the text, click <strong>Save form</strong> to see the submitted HTML, then click
+          <strong>Reset</strong> to restore the original text.
+        </p>
       </section>
 
       <section class="playground shell" aria-labelledby="element-title">
@@ -196,6 +191,7 @@
         <nav class="footer-nav" aria-label="Footer">
           <a href="/">Playground</a>
           <a href="/#features">Features</a>
+          <a href="/pricing.html">Pricing</a>
           <a href="https://github.com/lukavache/tadditor" target="_blank" rel="noreferrer">GitHub</a>
           <span>MIT licensed</span>
         </nav>
