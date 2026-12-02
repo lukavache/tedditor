@@ -5,6 +5,7 @@ import {
   isImageFloat,
   normalizeImageUrl,
 } from '@tedditor/core';
+import { restoreFocus, trapTabKey } from './focus';
 
 export interface ImageDialogInitial {
   src: string;
@@ -149,6 +150,7 @@ export function createImageDialog(
   const cancelButton = element.querySelector<HTMLButtonElement>('[data-action="cancel"]')!;
 
   let closed = false;
+  let restoreTo: HTMLElement | null = null;
 
   function showPreviewState(message: string): void {
     preview.hidden = true;
@@ -211,6 +213,7 @@ export function createImageDialog(
     srcInput.removeEventListener('input', handleUrlInput);
     captionToggle.removeEventListener('change', updateCaptionState);
     element.remove();
+    restoreFocus(restoreTo);
     options.onClose?.();
   }
 
@@ -269,24 +272,7 @@ export function createImageDialog(
       return;
     }
 
-    if (event.key !== 'Tab') return;
-
-    const focusable = [...element.querySelectorAll<HTMLElement>('input, select, button')].filter(
-      (control) =>
-        !control.hidden && !control.closest('[hidden]') && !(control as HTMLButtonElement).disabled,
-    );
-    if (focusable.length === 0) return;
-
-    const first = focusable[0] as HTMLElement;
-    const last = focusable[focusable.length - 1] as HTMLElement;
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTabKey(event, element);
   }
 
   function handleUrlInput(): void {
@@ -324,6 +310,7 @@ export function createImageDialog(
     open() {
       if (closed) return;
 
+      restoreTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       root.append(element);
       document.addEventListener('pointerdown', handleOutside, true);
       altInput.focus();
