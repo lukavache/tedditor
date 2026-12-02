@@ -12,16 +12,16 @@ export interface TableCaptionDialogHandle {
 }
 
 const TEMPLATE = `
-  <form class="e2-link-dialog__form">
-    <label class="e2-link-dialog__field">
+  <form class="td-link-dialog__form">
+    <label class="td-link-dialog__field">
       <span>Caption</span>
       <input name="caption" type="text" autocomplete="off" placeholder="Describe the table" />
     </label>
-    <p class="e2-image-dialog__hint">The caption is plain text and is announced with the table by screen readers.</p>
-    <div class="e2-link-dialog__actions">
-      <button type="submit" class="e2-button e2-button--primary" data-action="apply">Save</button>
-      <button type="button" class="e2-button" data-action="remove">Remove</button>
-      <button type="button" class="e2-button" data-action="cancel">Cancel</button>
+    <p class="td-image-dialog__hint">The caption is plain text and is announced with the table by screen readers.</p>
+    <div class="td-link-dialog__actions">
+      <button type="submit" class="td-button td-button--primary" data-action="apply">Save</button>
+      <button type="button" class="td-button" data-action="remove">Remove</button>
+      <button type="button" class="td-button" data-action="cancel">Cancel</button>
     </div>
   </form>
 `;
@@ -32,7 +32,7 @@ export function createTableCaptionDialog(
   options: TableCaptionDialogOptions,
 ): TableCaptionDialogHandle {
   const element = document.createElement('div');
-  element.className = 'e2-link-dialog e2-table-caption-dialog';
+  element.className = 'td-link-dialog td-table-caption-dialog';
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-label', 'Table caption');
   element.innerHTML = TEMPLATE;

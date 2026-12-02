@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import type { Edit2Config } from '@edit2/dom';
-import type { FileManagerAdapter } from '@edit2/file-manager';
-import { readFileAsDataUrl } from '@edit2/file-manager';
-import { Edit2Editor } from '@edit2/vue';
+import type { TedditorConfig } from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
+import { readFileAsDataUrl } from '@tedditor/file-manager';
+import { TedditorEditor } from '@tedditor/vue';
 import { computed, ref } from 'vue';
 
 const initialHtml = `
   <h1>Launch notes</h1>
-  <p>Edit2 keeps the HTML clean while giving editors the controls they expect. Try the toolbar, insert a table, or upload an image.</p>
-  <p><span data-e2-highlight="yellow">Custom colors</span> and <span data-e2-color="blue">named palette tokens</span> both round-trip through the document.</p>
-  <ul data-e2-task-list="true">
-    <li data-e2-checked="true"><p>Vue wrapper</p></li>
-    <li data-e2-checked="true"><p>v-model two-way binding</p></li>
-    <li data-e2-checked="false"><p>Ship the article</p></li>
+  <p>Tedditor keeps the HTML clean while giving editors the controls they expect. Try the toolbar, insert a table, or upload an image.</p>
+  <p><span data-td-highlight="yellow">Custom colors</span> and <span data-td-color="blue">named palette tokens</span> both round-trip through the document.</p>
+  <ul data-td-task-list="true">
+    <li data-td-checked="true"><p>Vue wrapper</p></li>
+    <li data-td-checked="true"><p>v-model two-way binding</p></li>
+    <li data-td-checked="false"><p>Ship the article</p></li>
   </ul>
 `;
 
@@ -42,7 +42,7 @@ const theme = ref<'light' | 'dark'>('light');
 const readOnly = ref(false);
 const saved = ref<string | null>(null);
 
-const config = computed<Partial<Edit2Config>>(() => ({
+const config = computed<Partial<TedditorConfig>>(() => ({
   sourcePreview: true,
   theme: theme.value,
 }));
@@ -55,10 +55,10 @@ function save(): void {
 <template>
   <main class="page">
     <header class="hero">
-      <p class="eyebrow">Edit2 · Vue</p>
+      <p class="eyebrow">Tedditor · Vue</p>
       <h1>Article editor</h1>
       <p class="lede">
-        A <code>v-model</code> bound <code>@edit2/vue</code> editor inside a typical CMS form,
+        A <code>v-model</code> bound <code>@tedditor/vue</code> editor inside a typical CMS form,
         including a custom upload adapter and live HTML output.
       </p>
     </header>
@@ -81,7 +81,7 @@ function save(): void {
         </div>
       </div>
 
-      <Edit2Editor
+      <TedditorEditor
         v-model="html"
         :config="config"
         :read-only="readOnly"

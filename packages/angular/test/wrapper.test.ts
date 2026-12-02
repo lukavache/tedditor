@@ -6,7 +6,7 @@ import {
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { Edit2AngularEditor, provideEdit2 } from '../src/public-api';
+import { provideTedditor, TedditorAngularEditor } from '../src/public-api';
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
@@ -20,11 +20,11 @@ afterEach(() => {
 });
 
 function mount() {
-  const fixture = TestBed.createComponent(Edit2AngularEditor);
+  const fixture = TestBed.createComponent(TedditorAngularEditor);
   fixture.detectChanges();
 
   const host = fixture.nativeElement as HTMLElement;
-  const element = host.querySelector('edit2-editor') as HTMLElement & {
+  const element = host.querySelector('tedditor-editor') as HTMLElement & {
     value: string;
     getEditor(): unknown;
   };
@@ -32,11 +32,11 @@ function mount() {
   return { fixture, host, element, component: fixture.componentInstance };
 }
 
-describe('@edit2/angular', () => {
+describe('@tedditor/angular', () => {
   it('mounts the custom element and exposes the editor', async () => {
     const { element, component } = mount();
 
-    await vi.waitFor(() => expect(element.querySelector('.e2-prosemirror')).not.toBeNull());
+    await vi.waitFor(() => expect(element.querySelector('.td-prosemirror')).not.toBeNull());
     expect(component.getEditor()).not.toBeNull();
     expect(component.elementRef).toBe(element);
   });
@@ -52,7 +52,7 @@ describe('@edit2/angular', () => {
     await vi.waitFor(() => expect(element.textContent).toContain('Form value'));
 
     element.dispatchEvent(
-      new CustomEvent('edit2:change', {
+      new CustomEvent('tedditor:change', {
         detail: { html: '<p>Typed</p>', json: {} },
         bubbles: true,
         composed: true,
@@ -62,7 +62,7 @@ describe('@edit2/angular', () => {
     expect(onChange).toHaveBeenCalledWith('<p>Typed</p>');
     expect(component.value).toBe('<p>Typed</p>');
 
-    element.dispatchEvent(new CustomEvent('edit2:blur', { bubbles: true, composed: true }));
+    element.dispatchEvent(new CustomEvent('tedditor:blur', { bubbles: true, composed: true }));
     expect(onTouched).toHaveBeenCalled();
   });
 
@@ -77,14 +77,14 @@ describe('@edit2/angular', () => {
     expect(component.validate(new FormControl('<p>Text</p>'))).toBeNull();
   });
 
-  it('applies global config from provideEdit2()', async () => {
+  it('applies global config from provideTedditor()', async () => {
     TestBed.configureTestingModule({
-      imports: [Edit2AngularEditor],
-      providers: [provideEdit2({ config: { theme: 'dark', toolbar: 'minimal' } })],
+      imports: [TedditorAngularEditor],
+      providers: [provideTedditor({ config: { theme: 'dark', toolbar: 'minimal' } })],
     });
 
     const { host } = mount();
-    const editor = host.querySelector('.e2-editor');
+    const editor = host.querySelector('.td-editor');
     expect(editor?.getAttribute('data-theme')).toBe('dark');
   });
 });

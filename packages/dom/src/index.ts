@@ -1,24 +1,24 @@
 export {
-  type Edit2Config,
-  type Edit2DomPlugin,
-  type Edit2Theme,
-  type NormalizedEdit2Config,
+  type NormalizedTedditorConfig,
   normalizeConfig,
+  type TedditorConfig,
+  type TedditorDomPlugin,
+  type TedditorTheme,
 } from './config';
 export {
   createEditor,
-  Edit2CommandChain,
-  Edit2Editor,
-  type Edit2SelectionInfo,
+  TedditorCommandChain,
+  TedditorEditor,
+  type TedditorSelectionInfo,
 } from './editor';
 export {
-  defineEdit2Element,
-  Edit2EditorElement,
-  type Edit2ElementChangeDetail,
-  type Edit2ElementEventMap,
-  type Edit2ElementEventName,
-  type Edit2ElementReadyDetail,
-  type Edit2ElementSelectionDetail,
+  defineTedditorElement,
+  TedditorEditorElement,
+  type TedditorElementChangeDetail,
+  type TedditorElementEventMap,
+  type TedditorElementEventName,
+  type TedditorElementReadyDetail,
+  type TedditorElementSelectionDetail,
 } from './element';
 export {
   type Toolbar,

@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  external: ['@edit2/core'],
+  external: ['@tedditor/core'],
 });

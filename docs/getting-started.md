@@ -16,12 +16,12 @@ Open http://localhost:5173.
 ## Current usage
 
 ```ts
-import { createEditor } from 'edit2';
-import 'edit2/style.css';
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
-  content: '<p>Hello <strong>Edit2</strong>.</p>',
+  content: '<p>Hello <strong>Tedditor</strong>.</p>',
   toolbar: 'full',
   placeholder: 'Start writing…',
   onChange: ({ html }) => {
@@ -47,29 +47,29 @@ editor.destroy();
 ## Custom element
 
 ```ts
-import { defineEdit2Element } from '@edit2/dom';
-import '@edit2/dom/style.css';
+import { defineTedditorElement } from '@tedditor/dom';
+import '@tedditor/dom/style.css';
 
-defineEdit2Element();
+defineTedditorElement();
 ```
 
 ```html
 <form>
-  <edit2-editor name="content" toolbar="full" aria-label="Article body">
+  <tedditor-editor name="content" toolbar="full" aria-label="Article body">
     <p>Initial content</p>
-  </edit2-editor>
+  </tedditor-editor>
   <button type="submit">Save</button>
 </form>
 ```
 
 ```ts
-const element = document.querySelector('edit2-editor');
+const element = document.querySelector('tedditor-editor');
 
-element.addEventListener('edit2:change', (event) => {
+element.addEventListener('tedditor:change', (event) => {
   console.log(event.detail.html);
 });
 
-element.addEventListener('edit2:selection', (event) => {
+element.addEventListener('tedditor:selection', (event) => {
   console.log(event.detail.from, event.detail.to);
 });
 
@@ -89,19 +89,19 @@ controls. Below 560px it collapses trailing controls into a More menu.
 
 ### CDN / script tag
 
-The `edit2` package ships an IIFE bundle that registers `<edit2-editor>` immediately:
+The `tedditor` package ships an IIFE bundle that registers `<tedditor-editor>` immediately:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/edit2/dist/style.css" />
-<script src="https://unpkg.com/edit2/dist/edit2.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
+<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
 
-<edit2-editor name="content" toolbar="full" aria-label="Article body">
+<tedditor-editor name="content" toolbar="full" aria-label="Article body">
   <p>Initial content</p>
-</edit2-editor>
+</tedditor-editor>
 ```
 
-The bundle exposes the same API as the ESM build on `window.Edit2`, including `createEditor()` and
-`defineEdit2Element()`. A local example lives in `examples/cdn/index.html`. The IIFE build cannot
+The bundle exposes the same API as the ESM build on `window.Tedditor`, including `createEditor()` and
+`defineTedditorElement()`. A local example lives in `examples/cdn/index.html`. The IIFE build cannot
 code-split, so it includes source mode (CodeMirror) in the single ~510 kB brotli file; ESM/bundler
 users still get source mode as a lazy chunk.
 
@@ -110,18 +110,18 @@ users still get source mode as a lazy chunk.
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Edit2Editor } from '@edit2/vue';
-import '@edit2/dom/style.css';
+import { TedditorEditor } from '@tedditor/vue';
+import '@tedditor/dom/style.css';
 
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <Edit2Editor v-model="html" toolbar="full" aria-label="Article body" />
+  <TedditorEditor v-model="html" toolbar="full" aria-label="Article body" />
 </template>
 ```
 
-`@edit2/vue` registers `<edit2-editor>` on import. `v-model` maps to `modelValue`/`update:modelValue`,
+`@tedditor/vue` registers `<tedditor-editor>` on import. `v-model` maps to `modelValue`/`update:modelValue`,
 `default-value` sets uncontrolled content, and `change`/`ready` events are re-emitted. The component
 exposes `getEditor()`, `focus()` and `element`. It is SSR-safe: the custom element class is defined
 only when `customElements` exists, and listeners attach in `onMounted`.
@@ -129,12 +129,12 @@ only when `customElements` exists, and listeners attach in `onMounted`.
 ## React
 
 ```tsx
-import { Edit2Editor } from '@edit2/react';
-import '@edit2/dom/style.css';
+import { TedditorEditor } from '@tedditor/react';
+import '@tedditor/dom/style.css';
 
 export function ArticleBody() {
   return (
-    <Edit2Editor
+    <TedditorEditor
       name="content"
       defaultValue="<p>Hello</p>"
       toolbar="full"
@@ -145,7 +145,7 @@ export function ArticleBody() {
 }
 ```
 
-`@edit2/react` registers `<edit2-editor>` on import and forwards `getEditor()`/`focus()` through a
+`@tedditor/react` registers `<tedditor-editor>` on import and forwards `getEditor()`/`focus()` through a
 `ref`. `value` makes the editor controlled; `defaultValue` sets initial content. A `fileManager` prop
 is applied through the element property.
 
@@ -154,15 +154,15 @@ is applied through the element property.
 ```ts
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Edit2AngularEditor } from '@edit2/angular';
-import '@edit2/dom/style.css';
+import { TedditorAngularEditor } from '@tedditor/angular';
+import '@tedditor/dom/style.css';
 
 @Component({
   selector: 'app-article-body',
   standalone: true,
-  imports: [FormsModule, Edit2AngularEditor],
+  imports: [FormsModule, TedditorAngularEditor],
   template: `
-    <edit2-angular-editor
+    <tedditor-angular-editor
       name="content"
       [(ngModel)]="html"
       toolbar="full"
@@ -175,9 +175,9 @@ export class ArticleBodyComponent {
 }
 ```
 
-`@edit2/angular` is a standalone component over the same custom element. It implements
+`@tedditor/angular` is a standalone component over the same custom element. It implements
 `ControlValueAccessor` and `Validator`, runs editor updates outside `NgZone`, and exposes
-`getEditor()`, `focus()` and `elementRef`. Use `provideEdit2({ config, fileManager })` for app-wide
+`getEditor()`, `focus()` and `elementRef`. Use `provideTedditor({ config, fileManager })` for app-wide
 defaults and `required` for native-style validation.
 
 ### Examples
@@ -188,7 +188,7 @@ and CDN paths are covered by `examples/cdn` and `apps/playground`.
 ## Images
 
 ```ts
-import { createEditor, createUploadAdapter } from 'edit2';
+import { createEditor, createUploadAdapter } from 'tedditor';
 
 const editor = createEditor({
   target: '#editor',
@@ -216,7 +216,7 @@ The image button, drag-and-drop and pasted images all use the adapter. Progress 
 `editor.root` events:
 
 ```ts
-editor.root.addEventListener('edit2:upload-progress', (event) => {
+editor.root.addEventListener('tedditor:upload-progress', (event) => {
   const { percent } = event.detail;
   console.log(`Uploaded ${percent ?? '?'}%`);
 });
@@ -247,17 +247,17 @@ const fileManager = {
 editor.setFileManager(fileManager);
 ```
 
-For `<edit2-editor>`, call `element.setFileManager(fileManager)` after mount.
+For `<tedditor-editor>`, call `element.setFileManager(fileManager)` after mount.
 
-If you do not have a media modal, implement `list()` instead of `browse()` and Edit2 shows its
+If you do not have a media modal, implement `list()` instead of `browse()` and Tedditor shows its
 built-in browser: search, thumbnails, upload, drag-drop and cursor pagination. Return a
 `FileItem[]`, or `{ items, nextCursor }` to enable the "Load more" button. The image button and the
 image toolbar's replace action use the same browser, and `editor.browseFiles()` opens it directly
 for host UI.
 
 ```ts
-import { createBrowseModal, type FileManagerAdapter } from '@edit2/file-manager';
-import '@edit2/file-manager/style.css';
+import { createBrowseModal, type FileManagerAdapter } from '@tedditor/file-manager';
+import '@tedditor/file-manager/style.css';
 
 const fileManager: FileManagerAdapter = {
   async list({ query, kind, cursor }) {
@@ -283,8 +283,8 @@ it (hold Ctrl, or Alt on macOS, to copy) and drops land at the pointer. Images w
 keep their intrinsic dimensions.
 
 Clicking an image selects it and opens a floating toolbar with alignment, float, alt text, caption,
-link, replace and delete actions. Alignment is stored as `data-e2-align` and floats as
-`data-e2-float`; replacing a file keeps the previous width, alignment and alt text. Images that have
+link, replace and delete actions. Alignment is stored as `data-td-align` and floats as
+`data-td-float`; replacing a file keeps the previous width, alignment and alt text. Images that have
 no alt text show an "Add alt text" pill on hover or selection. The toolbar can be turned off with
 `imageToolbar: false` or `image-toolbar="false"`; the matching editor APIs are
 `setImageAlignment()`, `setImageFloat()`, `setImageAlt()`, `openImageDialog()`, `openImageLink()`,
@@ -341,9 +341,9 @@ editor.insertTableFromCsv(tsv, { delimiter: '\t', withHeaderRow: false });
 
 Quoted fields, escaped quotes and newlines inside quotes follow RFC 4180.
 
-The same operations exist as `commands.*` functions in `@edit2/core`. Cell alignment, vertical
-alignment and background are stored as `data-e2-cell-align`, `data-e2-cell-valign` and
-`data-e2-cell-bg`; table presets use `data-e2-bordered`, `data-e2-striped` and `data-e2-compact`.
+The same operations exist as `commands.*` functions in `@tedditor/core`. Cell alignment, vertical
+alignment and background are stored as `data-td-cell-align`, `data-td-cell-valign` and
+`data-td-cell-bg`; table presets use `data-td-bordered`, `data-td-striped` and `data-td-compact`.
 Excel and Google Sheets tables paste as native tables, including Sheets' HTML origin wrapper and
 multi-line cells.
 
@@ -364,9 +364,9 @@ Only `px`, `rem`, `em`, `%` and unitless zero are accepted; padding cannot be ne
 **Spacing** button opens a box-model editor with linked sides, size presets, breakpoint tabs and a
 width control.
 
-Spacing is stored as `data-e2-margin` / `data-e2-padding` attributes, never as inline CSS. Each editor
+Spacing is stored as `data-td-margin` / `data-td-padding` attributes, never as inline CSS. Each editor
 generates a scoped `<style>` element containing only the values its document uses. Pass `cspNonce`
-(or `csp-nonce` on `<edit2-editor>`) to satisfy a nonce-based Content Security Policy.
+(or `csp-nonce` on `<tedditor-editor>`) to satisfy a nonce-based Content Security Policy.
 
 ### Breakpoints
 
@@ -381,7 +381,7 @@ const editor = createEditor({
 ```
 
 Overrides are written with the same API by passing a breakpoint key. They serialize as
-`data-e2-margin-md`, `data-e2-padding-lg`, and so on, and apply only while the editor is at least that
+`data-td-margin-md`, `data-td-padding-lg`, and so on, and apply only while the editor is at least that
 wide. A container query drives the rule, with a viewport media-query fallback for older browsers:
 
 ```ts
@@ -405,7 +405,7 @@ editor.setBlockWidth(null); // reset
 editor.getBlockWidth();
 ```
 
-The value is stored as `data-e2-width`; the generated stylesheet converts it to `width`, `max-width`
+The value is stored as `data-td-width`; the generated stylesheet converts it to `width`, `max-width`
 and logical `margin-inline: auto`, so RTL layouts center the same way.
 
 ## Source mode
@@ -423,7 +423,7 @@ IDs and images without `alt`, and formats on demand.
 - **Shift-Alt-b** or **Breakpoint** inserts a `@media (min-width: …)` block for the `md` breakpoint.
 - **Emmet** abbreviations expand with Tab (`div.card>p`), including CSS abbreviations inside
   `<style>`.
-- CSS completion includes the `--e2-*` theme tokens and custom properties declared in the document.
+- CSS completion includes the `--td-*` theme tokens and custom properties declared in the document.
   Hovering a theme token shows its description. `class` attributes complete from class names already
   used in the document.
 - `@media` completion lists the editor's configured breakpoints.

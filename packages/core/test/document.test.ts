@@ -61,9 +61,9 @@ describe('sanitizeHtml', () => {
   });
 
   it('keeps the spacing attribute', () => {
-    const result = sanitizeHtml('<p data-e2-spacing="lg">Hello</p>');
+    const result = sanitizeHtml('<p data-td-spacing="lg">Hello</p>');
 
-    expect(result).toBe('<p data-e2-spacing="lg">Hello</p>');
+    expect(result).toBe('<p data-td-spacing="lg">Hello</p>');
   });
 });
 

@@ -1,6 +1,6 @@
 # File manager recipes
 
-`@edit2/file-manager` deliberately keeps the storage contract small so your existing media library
+`@tedditor/file-manager` deliberately keeps the storage contract small so your existing media library
 stays the source of truth. Pick the recipe closest to your backend, then add `browse()` when the
 library already has its own picker UI.
 
@@ -10,7 +10,7 @@ picker and uploads through `upload()`.
 
 ## Express upload endpoint
 
-A minimal Express route that accepts one file and returns the shape Edit2 expects:
+A minimal Express route that accepts one file and returns the shape Tedditor expects:
 
 ```ts
 // server.ts
@@ -45,7 +45,7 @@ app.post('/api/uploads', upload.single('file'), (request, response) => {
 
 ```ts
 // client.ts
-import { createEditor, createUploadAdapter } from 'edit2';
+import { createEditor, createUploadAdapter } from 'tedditor';
 
 const editor = createEditor({
   target: '#editor',
@@ -139,7 +139,7 @@ instead of the XHR adapter.
 
 ## Browse a custom media library
 
-If your CMS already has an asset browser, implement `browse()` and Edit2 skips the built-in modal:
+If your CMS already has an asset browser, implement `browse()` and Tedditor skips the built-in modal:
 
 ```ts
 const fileManager: FileManagerAdapter = {
@@ -184,7 +184,7 @@ Serve thumbnails through `resolveUrl(item, 'thumbnail')` so the grid stays cheap
 
 - Validate the content type and size on the server, not only in the browser.
 - Keep storage credentials on the server; presign per request.
-- Reject `javascript:` and non-image `data:` URLs. Edit2 checks `src` and `href` values on the
+- Reject `javascript:` and non-image `data:` URLs. Tedditor checks `src` and `href` values on the
   client, but the server remains the trust boundary.
 - Set a content security policy that allows images only from your own media host.
 - Delete or quarantine orphaned uploads through your storage workflow, not from the editor.

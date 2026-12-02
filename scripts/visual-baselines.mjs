@@ -21,6 +21,7 @@ git -C /repo -c safe.directory=/repo archive HEAD | tar -x -C /work
 cd /work
 npm install --global pnpm@12.21.0
 pnpm install --frozen-lockfile
+rm -f ${snapshots}/*-linux.png
 PW_VISUAL=1 pnpm exec playwright test e2e/visual.spec.ts --update-snapshots
 mkdir -p /repo/${snapshots}
 rm -f /repo/${snapshots}/*-linux.png

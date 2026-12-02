@@ -12,7 +12,7 @@ function mount(
 }
 
 function spacingStyle(editor: ReturnType<typeof mount>): HTMLStyleElement {
-  const style = editor.root.querySelector<HTMLStyleElement>('style[data-e2-spacing]');
+  const style = editor.root.querySelector<HTMLStyleElement>('style[data-td-spacing]');
   if (!style) throw new Error('missing spacing stylesheet');
   return style;
 }
@@ -28,19 +28,19 @@ describe('box spacing', () => {
       margin: '8px 0 8px 0',
       padding: '4px 12px 4px 12px',
     });
-    expect(editor.getHTML()).toContain('data-e2-margin="8px 0 8px 0"');
-    expect(editor.getHTML()).toContain('data-e2-padding="4px 12px 4px 12px"');
+    expect(editor.getHTML()).toContain('data-td-margin="8px 0 8px 0"');
+    expect(editor.getHTML()).toContain('data-td-padding="4px 12px 4px 12px"');
 
     editor.destroy();
   });
 
   it('generates scoped rules for the values in the document', () => {
-    const editor = mount('<p data-e2-margin="8px 0" data-e2-padding="4px">Body</p>');
+    const editor = mount('<p data-td-margin="8px 0" data-td-padding="4px">Body</p>');
     const style = spacingStyle(editor);
     const css = style.textContent ?? '';
 
-    expect(css).toContain('[data-e2-instance="');
-    expect(css).toContain('[data-e2-margin="8px 0 8px 0"]');
+    expect(css).toContain('[data-td-instance="');
+    expect(css).toContain('[data-td-margin="8px 0 8px 0"]');
     expect(css).toContain('margin-block-start: 8px');
     expect(css).toContain('margin-inline-end: 0');
     expect(css).toContain('margin-block-end: 8px');
@@ -52,12 +52,12 @@ describe('box spacing', () => {
 
   it('generates scoped rules for custom text and highlight colors', () => {
     const editor = mount(
-      '<p><span data-e2-color="#FF5500"><span data-e2-highlight="#00ff00">Hi</span></span></p>',
+      '<p><span data-td-color="#FF5500"><span data-td-highlight="#00ff00">Hi</span></span></p>',
     );
     const css = spacingStyle(editor).textContent ?? '';
 
-    expect(css).toContain('[data-e2-color="#ff5500"] { color: #ff5500; }');
-    expect(css).toContain('[data-e2-highlight="#00ff00"] { background-color: #00ff00; }');
+    expect(css).toContain('[data-td-color="#ff5500"] { color: #ff5500; }');
+    expect(css).toContain('[data-td-highlight="#00ff00"] { background-color: #00ff00; }');
 
     editor.destroy();
   });
@@ -97,7 +97,7 @@ describe('box spacing', () => {
     const button = editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]');
     button?.click();
 
-    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    const panel = editor.root.querySelector<HTMLElement>('.td-spacing-panel');
     expect(panel?.hidden).toBe(false);
 
     const top = panel?.querySelector<HTMLInputElement>(
@@ -107,7 +107,7 @@ describe('box spacing', () => {
 
     top.value = '12px';
     top.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-margin="12px 0 0 0"');
+    expect(editor.getHTML()).toContain('data-td-margin="12px 0 0 0"');
 
     const padding = panel?.querySelector<HTMLInputElement>(
       '[data-kind="padding"][data-side="inlineEnd"]',
@@ -116,12 +116,12 @@ describe('box spacing', () => {
 
     padding.value = '8px';
     padding.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-padding="0 8px 0 0"');
+    expect(editor.getHTML()).toContain('data-td-padding="0 8px 0 0"');
 
     padding.value = '8vh';
     padding.dispatchEvent(new Event('change', { bubbles: true }));
     expect(padding.getAttribute('aria-invalid')).toBe('true');
-    expect(editor.getHTML()).toContain('data-e2-padding="0 8px 0 0"');
+    expect(editor.getHTML()).toContain('data-td-padding="0 8px 0 0"');
 
     panel?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(panel?.hidden).toBe(true);
@@ -133,8 +133,8 @@ describe('box spacing', () => {
     const editor = mount();
     editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
 
-    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
-    panel?.querySelector<HTMLButtonElement>('.e2-spacing-panel__link')?.click();
+    const panel = editor.root.querySelector<HTMLElement>('.td-spacing-panel');
+    panel?.querySelector<HTMLButtonElement>('.td-spacing-panel__link')?.click();
 
     const top = panel?.querySelector<HTMLInputElement>(
       '[data-kind="margin"][data-side="blockStart"]',
@@ -143,22 +143,22 @@ describe('box spacing', () => {
 
     top.value = '10px';
     top.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-margin="10px 10px 10px 10px"');
+    expect(editor.getHTML()).toContain('data-td-margin="10px 10px 10px 10px"');
 
     const preset = panel?.querySelector<HTMLSelectElement>(
-      '.e2-spacing-panel__preset[data-kind="padding"]',
+      '.td-spacing-panel__preset[data-kind="padding"]',
     );
     if (!preset) throw new Error('missing padding preset');
 
     preset.value = '16px';
     preset.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-padding="16px 16px 16px 16px"');
+    expect(editor.getHTML()).toContain('data-td-padding="16px 16px 16px 16px"');
 
     editor.destroy();
   });
 
   it('uses logical properties only so RTL mirrors automatically', () => {
-    const editor = mount('<p data-e2-margin="8px 4px 2px 1px" data-e2-padding="3px">Body</p>');
+    const editor = mount('<p data-td-margin="8px 4px 2px 1px" data-td-padding="3px">Body</p>');
     const css = spacingStyle(editor).textContent ?? '';
 
     expect(css).toContain('margin-inline-start');
@@ -172,11 +172,11 @@ describe('box spacing', () => {
   });
 
   it('emits container queries and a media fallback for breakpoint overrides', () => {
-    const editor = mount('<p data-e2-margin="4px" data-e2-margin-md="12px">Body</p>');
+    const editor = mount('<p data-td-margin="4px" data-td-margin-md="12px">Body</p>');
     const css = spacingStyle(editor).textContent ?? '';
 
-    expect(css).toContain('[data-e2-margin-md="12px 12px 12px 12px"]');
-    expect(css).toContain('@container e2-content (min-width: 768px)');
+    expect(css).toContain('[data-td-margin-md="12px 12px 12px 12px"]');
+    expect(css).toContain('@container td-content (min-width: 768px)');
     expect(css).toContain('@supports not (container-type: inline-size)');
     expect(css).toContain('@media (min-width: 768px)');
 
@@ -184,20 +184,20 @@ describe('box spacing', () => {
   });
 
   it('honours custom breakpoint thresholds', () => {
-    const editor = mount('<p data-e2-margin-sm="4px">Body</p>', { breakpoints: { sm: 480 } });
+    const editor = mount('<p data-td-margin-sm="4px">Body</p>', { breakpoints: { sm: 480 } });
     const css = spacingStyle(editor).textContent ?? '';
 
-    expect(css).toContain('@container e2-content (min-width: 480px)');
+    expect(css).toContain('@container td-content (min-width: 480px)');
 
     editor.destroy();
   });
 
   it('emits width rules for tokens and custom lengths', () => {
-    const editor = mount('<p data-e2-width="narrow">A</p><p data-e2-width="40rem">B</p>');
+    const editor = mount('<p data-td-width="narrow">A</p><p data-td-width="40rem">B</p>');
     const css = spacingStyle(editor).textContent ?? '';
 
-    expect(css).toContain('[data-e2-width="narrow"] { width: 100%; max-width: 48rem;');
-    expect(css).toContain('[data-e2-width="40rem"] { width: 100%; max-width: 40rem;');
+    expect(css).toContain('[data-td-width="narrow"] { width: 100%; max-width: 48rem;');
+    expect(css).toContain('[data-td-width="40rem"] { width: 100%; max-width: 40rem;');
     expect(css).toContain('margin-inline: auto');
 
     editor.destroy();
@@ -205,12 +205,12 @@ describe('box spacing', () => {
 
   it('emits width rules after spacing and breakpoint rules so centering wins', () => {
     const editor = mount(
-      '<p data-e2-margin="4px" data-e2-margin-md="8px" data-e2-width="narrow">A</p>',
+      '<p data-td-margin="4px" data-td-margin-md="8px" data-td-width="narrow">A</p>',
     );
     const css = spacingStyle(editor).textContent ?? '';
 
-    expect(css.indexOf('[data-e2-width="narrow"]')).toBeGreaterThan(
-      css.indexOf('[data-e2-margin-md="8px 8px 8px 8px"]'),
+    expect(css.indexOf('[data-td-width="narrow"]')).toBeGreaterThan(
+      css.indexOf('[data-td-margin-md="8px 8px 8px 8px"]'),
     );
 
     editor.destroy();
@@ -221,8 +221,8 @@ describe('box spacing', () => {
     const style = spacingStyle(editor);
 
     expect(editor.setBoxSpacing('margin', '16px', 'lg')).toBe(true);
-    expect(style.textContent).toContain('[data-e2-margin-lg="16px 16px 16px 16px"]');
-    expect(style.textContent).toContain('@container e2-content (min-width: 1024px)');
+    expect(style.textContent).toContain('[data-td-margin-lg="16px 16px 16px 16px"]');
+    expect(style.textContent).toContain('@container td-content (min-width: 1024px)');
 
     editor.destroy();
   });
@@ -231,7 +231,7 @@ describe('box spacing', () => {
     const editor = mount();
     editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
 
-    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    const panel = editor.root.querySelector<HTMLElement>('.td-spacing-panel');
     const breakpoint = panel?.querySelector<HTMLSelectElement>('[data-breakpoint]');
     if (!breakpoint) throw new Error('missing breakpoint select');
 
@@ -246,15 +246,15 @@ describe('box spacing', () => {
     top.value = '20px';
     top.dispatchEvent(new Event('change', { bubbles: true }));
 
-    expect(editor.getHTML()).toContain('data-e2-margin-md="20px 0 0 0"');
-    expect(spacingStyle(editor).textContent).toContain('[data-e2-margin-md="20px 0 0 0"]');
+    expect(editor.getHTML()).toContain('data-td-margin-md="20px 0 0 0"');
+    expect(spacingStyle(editor).textContent).toContain('[data-td-margin-md="20px 0 0 0"]');
 
     const width = panel?.querySelector<HTMLSelectElement>('[data-width]');
     if (!width) throw new Error('missing width select');
 
     width.value = 'narrow';
     width.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-width="narrow"');
+    expect(editor.getHTML()).toContain('data-td-width="narrow"');
 
     editor.destroy();
   });
@@ -263,7 +263,7 @@ describe('box spacing', () => {
     const editor = mount();
     editor.root.querySelector<HTMLButtonElement>('[data-command="spacing"]')?.click();
 
-    const panel = editor.root.querySelector<HTMLElement>('.e2-spacing-panel');
+    const panel = editor.root.querySelector<HTMLElement>('.td-spacing-panel');
     const top = panel?.querySelector<HTMLInputElement>(
       '[data-kind="margin"][data-side="blockStart"]',
     );
@@ -271,12 +271,12 @@ describe('box spacing', () => {
 
     top.value = '12px';
     top.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(editor.getHTML()).toContain('data-e2-margin');
+    expect(editor.getHTML()).toContain('data-td-margin');
 
-    panel?.querySelector<HTMLButtonElement>('.e2-spacing-panel__footer button')?.click();
+    panel?.querySelector<HTMLButtonElement>('.td-spacing-panel__footer button')?.click();
 
-    expect(editor.getHTML()).not.toContain('data-e2-margin');
-    expect(editor.getHTML()).not.toContain('data-e2-padding');
+    expect(editor.getHTML()).not.toContain('data-td-margin');
+    expect(editor.getHTML()).not.toContain('data-td-padding');
 
     editor.destroy();
   });

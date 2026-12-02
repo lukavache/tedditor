@@ -58,7 +58,7 @@ export interface ListQuery {
 export type FileListResult = FileItem[] | { items: FileItem[]; nextCursor?: string | null };
 
 /**
- * The integration point between Edit2 and a host's storage.
+ * The integration point between Tedditor and a host's storage.
  *
  * Only `upload`, `browse` or `list` is required. `browse` lets the host open its own media modal
  * and resolve with a selection; the built-in browser is optional.

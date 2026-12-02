@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  external: ['@edit2/core', '@edit2/source-code', /^prosemirror-/],
+  external: ['@tedditor/core', '@tedditor/source-code', /^prosemirror-/],
 });

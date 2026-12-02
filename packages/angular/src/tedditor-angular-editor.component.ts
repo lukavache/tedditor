@@ -25,29 +25,33 @@ import {
   type ValidationErrors,
   type Validator,
 } from '@angular/forms';
-import type { Edit2Config } from '@edit2/dom';
-import { defineEdit2Element, type Edit2Editor, type Edit2SelectionInfo } from '@edit2/dom';
-import type { FileManagerAdapter } from '@edit2/file-manager';
+import type { TedditorConfig } from '@tedditor/dom';
+import {
+  defineTedditorElement,
+  type TedditorEditor,
+  type TedditorSelectionInfo,
+} from '@tedditor/dom';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 
-/** Global options supplied through `provideEdit2()`. */
-export interface Edit2AngularGlobalConfig {
+/** Global options supplied through `provideTedditor()`. */
+export interface TedditorAngularGlobalConfig {
   /** Options merged into every editor created by the wrapper. */
-  config?: Partial<Edit2Config>;
+  config?: Partial<TedditorConfig>;
   /** Default upload/browse adapter. Can be overridden per editor. */
   fileManager?: FileManagerAdapter;
 }
 
-export const EDIT2_GLOBAL_CONFIG = new InjectionToken<Edit2AngularGlobalConfig>(
-  'EDIT2_GLOBAL_CONFIG',
+export const TEDDITOR_GLOBAL_CONFIG = new InjectionToken<TedditorAngularGlobalConfig>(
+  'TEDDITOR_GLOBAL_CONFIG',
 );
 
-interface Edit2ElementLike extends HTMLElement {
+interface TedditorElementLike extends HTMLElement {
   value: string;
   readOnly: boolean;
   disabled: boolean;
   required: boolean;
-  config: Partial<Edit2Config> | null;
-  getEditor(): Edit2Editor | null;
+  config: Partial<TedditorConfig> | null;
+  getEditor(): TedditorEditor | null;
   setFileManager?(adapter: FileManagerAdapter | null | false): void;
 }
 
@@ -68,32 +72,32 @@ function setOptionalAttribute(element: HTMLElement, name: string, value: unknown
 }
 
 /**
- * Standalone Angular component around `<edit2-editor>`.
+ * Standalone Angular component around `<tedditor-editor>`.
  *
  * Implements `ControlValueAccessor` for `ngModel`/reactive forms and a required validator. The
  * editor is created and updated outside Angular's zone so typing does not trigger change detection;
  * form and output notifications re-enter the zone.
  */
 @Component({
-  selector: 'edit2-angular-editor',
+  selector: 'tedditor-angular-editor',
   standalone: true,
   template: '',
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => Edit2AngularEditor),
+      useExisting: forwardRef(() => TedditorAngularEditor),
       multi: true,
     },
     {
       provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => Edit2AngularEditor),
+      useExisting: forwardRef(() => TedditorAngularEditor),
       multi: true,
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class Edit2AngularEditor
+export class TedditorAngularEditor
   implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor, Validator
 {
   /** Controlled HTML value. Prefer `ngModel` or a form control for two-way binding. */
@@ -110,23 +114,23 @@ export class Edit2AngularEditor
   @Input() name?: string;
   @Input() required = false;
   /** Extra options applied through the element's `config` property. */
-  @Input() config?: Partial<Edit2Config>;
+  @Input() config?: Partial<TedditorConfig>;
   /** Upload/browse adapter applied through the element property. */
   @Input() fileManager?: FileManagerAdapter;
 
   @Output() readonly valueChange = new EventEmitter<string>();
   @Output() readonly change = new EventEmitter<string>();
-  @Output() readonly ready = new EventEmitter<Edit2Editor>();
-  @Output() readonly selection = new EventEmitter<Edit2SelectionInfo>();
+  @Output() readonly ready = new EventEmitter<TedditorEditor>();
+  @Output() readonly selection = new EventEmitter<TedditorSelectionInfo>();
   @Output() readonly editorFocus = new EventEmitter<void>();
   @Output() readonly editorBlur = new EventEmitter<void>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly zone = inject(NgZone);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly global = inject(EDIT2_GLOBAL_CONFIG, { optional: true }) ?? {};
+  private readonly global = inject(TEDDITOR_GLOBAL_CONFIG, { optional: true }) ?? {};
 
-  private element: Edit2ElementLike | null = null;
+  private element: TedditorElementLike | null = null;
   private disabled = false;
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
@@ -135,15 +139,15 @@ export class Edit2AngularEditor
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId) || this.element) return;
 
-    defineEdit2Element();
-    const element = document.createElement('edit2-editor') as Edit2ElementLike;
+    defineTedditorElement();
+    const element = document.createElement('tedditor-editor') as TedditorElementLike;
     this.element = element;
 
-    element.addEventListener('edit2:change', this.handleChange);
-    element.addEventListener('edit2:ready', this.handleReady);
-    element.addEventListener('edit2:selection', this.handleSelection);
-    element.addEventListener('edit2:focus', this.handleFocus);
-    element.addEventListener('edit2:blur', this.handleBlur);
+    element.addEventListener('tedditor:change', this.handleChange);
+    element.addEventListener('tedditor:ready', this.handleReady);
+    element.addEventListener('tedditor:selection', this.handleSelection);
+    element.addEventListener('tedditor:focus', this.handleFocus);
+    element.addEventListener('tedditor:blur', this.handleBlur);
 
     // ProseMirror creates its own DOM listeners; keeping them outside the Angular zone avoids a
     // change-detection pass on every keystroke.
@@ -164,22 +168,22 @@ export class Edit2AngularEditor
     const element = this.element;
     if (!element) return;
 
-    element.removeEventListener('edit2:change', this.handleChange);
-    element.removeEventListener('edit2:ready', this.handleReady);
-    element.removeEventListener('edit2:selection', this.handleSelection);
-    element.removeEventListener('edit2:focus', this.handleFocus);
-    element.removeEventListener('edit2:blur', this.handleBlur);
+    element.removeEventListener('tedditor:change', this.handleChange);
+    element.removeEventListener('tedditor:ready', this.handleReady);
+    element.removeEventListener('tedditor:selection', this.handleSelection);
+    element.removeEventListener('tedditor:focus', this.handleFocus);
+    element.removeEventListener('tedditor:blur', this.handleBlur);
     element.remove();
     this.element = null;
   }
 
-  /** The underlying `Edit2Editor` instance, or `null` before mount. */
-  getEditor(): Edit2Editor | null {
+  /** The underlying `TedditorEditor` instance, or `null` before mount. */
+  getEditor(): TedditorEditor | null {
     return this.element?.getEditor() ?? null;
   }
 
   /** The host custom element, or `null` before mount. */
-  get elementRef(): Edit2ElementLike | null {
+  get elementRef(): TedditorElementLike | null {
     return this.element;
   }
 
@@ -255,12 +259,12 @@ export class Edit2AngularEditor
   };
 
   private readonly handleReady = (event: Event): void => {
-    const editor = (event as CustomEvent<{ editor: Edit2Editor }>).detail.editor;
+    const editor = (event as CustomEvent<{ editor: TedditorEditor }>).detail.editor;
     this.zone.run(() => this.ready.emit(editor));
   };
 
   private readonly handleSelection = (event: Event): void => {
-    const detail = (event as CustomEvent<Edit2SelectionInfo>).detail;
+    const detail = (event as CustomEvent<TedditorSelectionInfo>).detail;
     this.zone.run(() => this.selection.emit(detail));
   };
 

@@ -109,7 +109,7 @@ describe('html language helpers', () => {
     expect(htmlDiagnostics('<p href="x">y</p>')[0]?.message).toContain('Unknown attribute');
     expect(
       htmlDiagnostics(
-        '<p id="a" class="b" style="color:red" data-e2-margin="8px" aria-label="c">y</p>',
+        '<p id="a" class="b" style="color:red" data-td-margin="8px" aria-label="c">y</p>',
       ),
     ).toHaveLength(0);
     expect(htmlDiagnostics('<my-widget anything="x"></my-widget>')).toHaveLength(0);
@@ -165,13 +165,13 @@ describe('css language helpers', () => {
     expect(cssCompletions('<p>Hello</p>', 4)).toBeNull();
   });
 
-  it('completes Edit2 theme tokens inside var()', () => {
-    const text = '<style>p{color:var(--e2-col</style>';
-    const offset = text.indexOf('--e2-col') + '--e2-col'.length;
+  it('completes Tedditor theme tokens inside var()', () => {
+    const text = '<style>p{color:var(--td-col</style>';
+    const offset = text.indexOf('--td-col') + '--td-col'.length;
     const items = cssCompletions(text, offset)?.items ?? [];
 
-    expect(items.some((item) => item.label === '--e2-color-primary')).toBe(true);
-    expect(THEME_TOKENS.some((token) => token.name === '--e2-color-primary')).toBe(true);
+    expect(items.some((item) => item.label === '--td-color-primary')).toBe(true);
+    expect(THEME_TOKENS.some((token) => token.name === '--td-color-primary')).toBe(true);
   });
 
   it('completes breakpoint snippets with configured widths', () => {
@@ -189,10 +189,10 @@ describe('css language helpers', () => {
   });
 
   it('resolves theme tokens under the cursor', () => {
-    const text = '<style>p{color:var(--e2-color-primary)}</style>';
+    const text = '<style>p{color:var(--td-color-primary)}</style>';
 
-    expect(themeTokenAt(text, text.indexOf('--e2-color-primary') + 4)?.name).toBe(
-      '--e2-color-primary',
+    expect(themeTokenAt(text, text.indexOf('--td-color-primary') + 4)?.name).toBe(
+      '--td-color-primary',
     );
     expect(themeTokenAt(text, text.indexOf('color'))).toBeNull();
   });

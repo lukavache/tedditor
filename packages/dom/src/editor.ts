@@ -10,9 +10,6 @@ import {
   commands,
   createEditorState,
   createPluginRegistry,
-  Edit2Emitter,
-  type Edit2Error,
-  type Edit2EventMap,
   type ImageAlignment,
   type ImageAttrsUpdate,
   type ImageFloat,
@@ -32,9 +29,12 @@ import {
   serializeHtml,
   type TableStyleFlag,
   type TableStyleOptions,
+  TedditorEmitter,
+  type TedditorError,
+  type TedditorEventMap,
   type TextColorValue,
   type Unsubscribe,
-} from '@edit2/core';
+} from '@tedditor/core';
 import {
   assertFileManagerAdapter,
   type BrowseContext,
@@ -46,8 +46,8 @@ import {
   type FilePicker,
   readFileAsDataUrl,
   stripFileExtension,
-} from '@edit2/file-manager';
-import type { SourceEditor } from '@edit2/source-code';
+} from '@tedditor/file-manager';
+import type { SourceEditor } from '@tedditor/source-code';
 import { Fragment, Slice } from 'prosemirror-model';
 import {
   type Command,
@@ -60,7 +60,7 @@ import {
 import { dropPoint } from 'prosemirror-transform';
 import { EditorView } from 'prosemirror-view';
 import { createBubbleMenuPlugin } from './bubble-menu';
-import { type Edit2Config, type NormalizedEdit2Config, normalizeConfig } from './config';
+import { type NormalizedTedditorConfig, normalizeConfig, type TedditorConfig } from './config';
 import { ContentStyleSheet } from './content-stylesheet';
 import { createImageDialog, type ImageDialogHandle } from './image-dialog';
 import { createImageToolbarPlugin, type ImageTarget } from './image-toolbar';
@@ -74,15 +74,15 @@ import { createTableToolbarPlugin } from './table-toolbar';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
 
-export type Edit2SelectionInfo = SelectionInfo;
-export type { Edit2Config, Edit2DomPlugin, NormalizedEdit2Config } from './config';
+export type TedditorSelectionInfo = SelectionInfo;
+export type { NormalizedTedditorConfig, TedditorConfig, TedditorDomPlugin } from './config';
 
 function resolveTarget(target: Element | string): Element {
   if (typeof target !== 'string') return target;
 
   const element = document.querySelector(target);
   if (!element) {
-    throw new Error(`Edit2: target "${target}" was not found.`);
+    throw new Error(`Tedditor: target "${target}" was not found.`);
   }
 
   return element;
@@ -107,10 +107,10 @@ function isCopyDrag(event: DragEvent): boolean {
   return isMac ? event.altKey : event.ctrlKey;
 }
 
-function toEdit2Error(error: unknown): Edit2Error {
-  if (error instanceof Error) return error as Edit2Error;
+function toTedditorError(error: unknown): TedditorError {
+  if (error instanceof Error) return error as TedditorError;
 
-  const wrapped = new Error(String(error)) as Edit2Error;
+  const wrapped = new Error(String(error)) as TedditorError;
   wrapped.code = 'image-upload-failed';
   return wrapped;
 }
@@ -128,13 +128,13 @@ interface FailedUpload {
   replaceAt?: number;
 }
 
-export class Edit2Editor {
+export class TedditorEditor {
   readonly view: EditorView;
   readonly root: HTMLElement;
   readonly toolbar: Toolbar | null;
-  readonly events = new Edit2Emitter<Edit2EventMap>();
+  readonly events = new TedditorEmitter<TedditorEventMap>();
 
-  private readonly options: NormalizedEdit2Config;
+  private readonly options: NormalizedTedditorConfig;
   private readonly registry: ReturnType<typeof createPluginRegistry>;
   private readonly content: HTMLElement;
   private readonly imagePicker: FilePicker;
@@ -154,7 +154,7 @@ export class Edit2Editor {
   private shiftPressed = false;
   private destroyed = false;
 
-  constructor(rawConfig: Edit2Config) {
+  constructor(rawConfig: TedditorConfig) {
     const config = normalizeConfig(rawConfig);
     const target = resolveTarget(config.target);
     const initialHtml = config.content ?? target.innerHTML;
@@ -166,7 +166,7 @@ export class Edit2Editor {
     this.registry = createPluginRegistry(config.plugins);
 
     this.root = document.createElement('div');
-    this.root.className = 'e2-editor';
+    this.root.className = 'td-editor';
     this.root.dataset.theme = config.theme;
 
     const items =
@@ -180,7 +180,7 @@ export class Edit2Editor {
     this.root.append(this.imagePicker.element);
 
     const content = document.createElement('div');
-    content.className = 'e2-content';
+    content.className = 'td-content';
     this.content = content;
     this.root.append(content);
 
@@ -296,7 +296,7 @@ export class Edit2Editor {
         task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
       },
       attributes: {
-        class: 'e2-prosemirror ProseMirror',
+        class: 'td-prosemirror ProseMirror',
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-label': config.ariaLabel ?? 'Rich text editor',
@@ -321,14 +321,17 @@ export class Edit2Editor {
   }
 
   /** Subscribes to a typed editor event. Returns an unsubscribe function. */
-  on<K extends keyof Edit2EventMap>(
+  on<K extends keyof TedditorEventMap>(
     type: K,
-    listener: (payload: Edit2EventMap[K]) => void,
+    listener: (payload: TedditorEventMap[K]) => void,
   ): Unsubscribe {
     return this.events.on(type, listener);
   }
 
-  off<K extends keyof Edit2EventMap>(type: K, listener: (payload: Edit2EventMap[K]) => void): void {
+  off<K extends keyof TedditorEventMap>(
+    type: K,
+    listener: (payload: TedditorEventMap[K]) => void,
+  ): void {
     this.events.off(type, listener);
   }
 
@@ -761,7 +764,7 @@ export class Edit2Editor {
     };
 
     this.root.dispatchEvent(
-      new CustomEvent<BrowseContext>('edit2:file-browse', {
+      new CustomEvent<BrowseContext>('tedditor:file-browse', {
         detail: request,
         bubbles: true,
         composed: true,
@@ -777,14 +780,14 @@ export class Edit2Editor {
         if (!result) return [];
         return Array.isArray(result) ? result : [result];
       } catch (error) {
-        this.reportError(toEdit2Error(error));
+        this.reportError(toTedditorError(error));
         return [];
       }
     }
 
     if (!adapter.list) return [];
 
-    const { createBrowseModal } = await import('@edit2/file-manager');
+    const { createBrowseModal } = await import('@tedditor/file-manager');
     if (this.destroyed) return [];
 
     this.browseModal?.destroy();
@@ -792,7 +795,7 @@ export class Edit2Editor {
       ...request,
       adapter,
       root: this.root,
-      onError: (error) => this.reportError(toEdit2Error(error)),
+      onError: (error) => this.reportError(toTedditorError(error)),
     });
     this.browseModal = modal;
 
@@ -805,7 +808,7 @@ export class Edit2Editor {
   }
 
   /** Returns the current selection as serializable offsets. */
-  getSelection(): Edit2SelectionInfo {
+  getSelection(): TedditorSelectionInfo {
     const { from, to, empty } = this.view.state.selection;
     return { from, to, empty };
   }
@@ -930,7 +933,7 @@ export class Edit2Editor {
     const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
     if (!src) {
       this.reportError(
-        new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
+        new FileManagerError('unsafe-url', `Tedditor: "${item.name}" has an unsafe image URL.`),
       );
       return false;
     }
@@ -970,7 +973,7 @@ export class Edit2Editor {
 
     if (!file.type.startsWith('image/')) {
       this.reportError(
-        new FileManagerError('upload-failed', `Edit2: "${file.name}" is not an image.`),
+        new FileManagerError('upload-failed', `Tedditor: "${file.name}" is not an image.`),
       );
       return false;
     }
@@ -1002,7 +1005,7 @@ export class Edit2Editor {
       );
     }
 
-    this.emitUpload('edit2:upload-start', { file, uploadId });
+    this.emitUpload('tedditor:upload-start', { file, uploadId });
 
     try {
       const attrs = await this.uploadImage(file, uploadId, controller.signal);
@@ -1028,7 +1031,7 @@ export class Edit2Editor {
         );
       }
 
-      this.emitUpload('edit2:upload-success', { file, uploadId });
+      this.emitUpload('tedditor:upload-success', { file, uploadId });
       return true;
     } catch (error) {
       if (this.destroyed) return false;
@@ -1045,13 +1048,13 @@ export class Edit2Editor {
       }
 
       if (isAbortError(error)) {
-        this.emitUpload('edit2:upload-cancel', { file, uploadId });
+        this.emitUpload('tedditor:upload-cancel', { file, uploadId });
         return false;
       }
 
       this.failedUploads.set(uploadId, { file });
-      this.reportError(toEdit2Error(error));
-      this.emitUpload('edit2:upload-error', { file, uploadId, error });
+      this.reportError(toTedditorError(error));
+      this.emitUpload('tedditor:upload-error', { file, uploadId, error });
       return false;
     } finally {
       this.uploads.delete(uploadId);
@@ -1068,7 +1071,7 @@ export class Edit2Editor {
     return true;
   }
 
-  /** Retries the upload that produced `edit2:upload-error`, or returns false for unknown ids. */
+  /** Retries the upload that produced `tedditor:upload-error`, or returns false for unknown ids. */
   async retryUpload(uploadId: string): Promise<boolean> {
     const failed = this.failedUploads.get(uploadId);
     if (!failed || this.destroyed) return false;
@@ -1096,7 +1099,7 @@ export class Edit2Editor {
 
     if (!file.type.startsWith('image/')) {
       this.reportError(
-        new FileManagerError('upload-failed', `Edit2: "${file.name}" is not an image.`),
+        new FileManagerError('upload-failed', `Tedditor: "${file.name}" is not an image.`),
       );
       return false;
     }
@@ -1122,7 +1125,7 @@ export class Edit2Editor {
 
     this.uploads.set(uploadId, { file, controller });
     this.failedUploads.delete(uploadId);
-    this.emitUpload('edit2:upload-start', { file, uploadId });
+    this.emitUpload('tedditor:upload-start', { file, uploadId });
 
     try {
       const attrs = await this.uploadImage(file, uploadId, controller.signal);
@@ -1143,7 +1146,7 @@ export class Edit2Editor {
         this.updateImageAt(pos, merged);
       }
 
-      this.emitUpload('edit2:upload-success', { file, uploadId });
+      this.emitUpload('tedditor:upload-success', { file, uploadId });
       return true;
     } catch (error) {
       if (this.destroyed) return false;
@@ -1160,13 +1163,13 @@ export class Edit2Editor {
       }
 
       if (isAbortError(error)) {
-        this.emitUpload('edit2:upload-cancel', { file, uploadId });
+        this.emitUpload('tedditor:upload-cancel', { file, uploadId });
         return false;
       }
 
       this.failedUploads.set(uploadId, { file, replaceAt: pos });
-      this.reportError(toEdit2Error(error));
-      this.emitUpload('edit2:upload-error', { file, uploadId, error });
+      this.reportError(toTedditorError(error));
+      this.emitUpload('tedditor:upload-error', { file, uploadId, error });
       return false;
     } finally {
       this.uploads.delete(uploadId);
@@ -1270,7 +1273,7 @@ export class Edit2Editor {
     const src = normalizeImageUrl(this.fileManager?.resolveUrl?.(item, 'original') ?? item.url);
     if (!src) {
       this.reportError(
-        new FileManagerError('unsafe-url', `Edit2: "${item.name}" has an unsafe image URL.`),
+        new FileManagerError('unsafe-url', `Tedditor: "${item.name}" has an unsafe image URL.`),
       );
       return false;
     }
@@ -1326,11 +1329,11 @@ export class Edit2Editor {
     this.toolbar?.update(this.isSourceMode);
 
     try {
-      const { createSourceEditor, formatHtmlAsync } = await import('@edit2/source-code');
+      const { createSourceEditor, formatHtmlAsync } = await import('@tedditor/source-code');
       if (this.destroyed) return false;
 
       const container = document.createElement('div');
-      container.className = 'e2-source';
+      container.className = 'td-source';
 
       const editor = createSourceEditor({
         value: await formatHtmlAsync(this.getHTML()),
@@ -1357,7 +1360,7 @@ export class Edit2Editor {
       this.sourceContainer = container;
       this.sourceEditor = editor;
       this.content.hidden = true;
-      this.root.classList.add('e2-editor--source');
+      this.root.classList.add('td-editor--source');
 
       editor.focus();
       return true;
@@ -1377,7 +1380,7 @@ export class Edit2Editor {
     this.sourceEditor = null;
     this.sourceContainer = null;
     this.content.hidden = false;
-    this.root.classList.remove('e2-editor--source');
+    this.root.classList.remove('td-editor--source');
 
     if (value != null) {
       const nextHtml = serializeHtml(parseHtml(value));
@@ -1440,8 +1443,8 @@ export class Edit2Editor {
   }
 
   /** Starts a command chain that dispatches all successful commands as one batch. */
-  chain(): Edit2CommandChain {
-    return new Edit2CommandChain(this);
+  chain(): TedditorCommandChain {
+    return new TedditorCommandChain(this);
   }
 
   destroy(): void {
@@ -1485,7 +1488,7 @@ export class Edit2Editor {
     const item = await adapter.upload(file, {
       signal,
       onProgress: (progress) => {
-        this.emitUpload('edit2:upload-progress', {
+        this.emitUpload('tedditor:upload-progress', {
           file,
           uploadId,
           loaded: progress.loaded,
@@ -1518,7 +1521,7 @@ export class Edit2Editor {
     this.root.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
-  private reportError(error: Edit2Error): void {
+  private reportError(error: TedditorError): void {
     this.events.emit('error', error);
     this.options.onError?.(error);
   }
@@ -1730,21 +1733,21 @@ export class Edit2Editor {
   }
 }
 
-export function createEditor(config: Edit2Config): Edit2Editor {
-  return new Edit2Editor(config);
+export function createEditor(config: TedditorConfig): TedditorEditor {
+  return new TedditorEditor(config);
 }
 
 /**
  * Accumulates commands and dispatches them together when `run()` is called. If any command fails,
  * the whole chain is discarded, matching the behaviour of other editor command APIs.
  */
-export class Edit2CommandChain {
+export class TedditorCommandChain {
   private state: EditorState;
   private readonly transactions: Transaction[] = [];
   private failed = false;
   private focusRequested = false;
 
-  constructor(private readonly editor: Edit2Editor) {
+  constructor(private readonly editor: TedditorEditor) {
     this.state = editor.state;
   }
 

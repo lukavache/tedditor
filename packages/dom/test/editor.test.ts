@@ -1,10 +1,10 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type Edit2Editor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 
 let container: HTMLElement;
 
-function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Edit2Editor {
+function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): TedditorEditor {
   return createEditor({
     target: container,
     content: '<p>Hello</p>',
@@ -12,7 +12,7 @@ function mount(config: Partial<Parameters<typeof createEditor>[0]> = {}): Edit2E
   });
 }
 
-function selectAll(editor: Edit2Editor) {
+function selectAll(editor: TedditorEditor) {
   const { state } = editor.view;
   editor.view.dispatch(
     state.tr.setSelection(TextSelection.create(state.doc, 1, state.doc.content.size - 1)),
@@ -33,8 +33,8 @@ describe('createEditor', () => {
   it('mounts an editable surface and renders initial content', () => {
     const editor = mount();
 
-    expect(container.querySelector('.e2-editor')).not.toBeNull();
-    expect(container.querySelector('.e2-prosemirror')).not.toBeNull();
+    expect(container.querySelector('.td-editor')).not.toBeNull();
+    expect(container.querySelector('.td-prosemirror')).not.toBeNull();
     expect(container.querySelector('p')?.textContent).toBe('Hello');
     expect(editor.getHTML()).toBe('<p>Hello</p>');
 
@@ -88,7 +88,7 @@ describe('createEditor', () => {
     editor.run('italic');
 
     const italic = container.querySelector<HTMLButtonElement>(
-      '.e2-toolbar-row button[data-command="italic"]',
+      '.td-toolbar-row button[data-command="italic"]',
     );
     expect(italic?.getAttribute('aria-pressed')).toBe('true');
 
@@ -98,8 +98,8 @@ describe('createEditor', () => {
   it('keeps one tab stop and moves focus with arrow keys in the toolbar', () => {
     const editor = mount();
 
-    const toolbar = container.querySelector<HTMLElement>('.e2-toolbar');
-    const buttons = [...container.querySelectorAll<HTMLButtonElement>('.e2-toolbar-row button')];
+    const toolbar = container.querySelector<HTMLElement>('.td-toolbar');
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>('.td-toolbar-row button')];
     const first = buttons[0];
     const second = buttons[1];
     if (!toolbar || !first || !second) throw new Error('Toolbar buttons are missing.');
@@ -130,7 +130,7 @@ describe('createEditor', () => {
     selectAll(editor);
     editor.view.focus();
 
-    const bubble = container.querySelector<HTMLElement>('.e2-bubble-menu');
+    const bubble = container.querySelector<HTMLElement>('.td-bubble-menu');
     if (!bubble) throw new Error('Bubble menu is missing.');
 
     await vi.waitFor(() => expect(bubble.hidden).toBe(false));
@@ -152,7 +152,7 @@ describe('createEditor', () => {
   it('can hide the bubble menu with config', () => {
     const editor = mount({ bubbleMenu: false });
 
-    expect(container.querySelector('.e2-bubble-menu')).toBeNull();
+    expect(container.querySelector('.td-bubble-menu')).toBeNull();
 
     editor.destroy();
   });
@@ -210,7 +210,7 @@ describe('createEditor', () => {
     const editor = mount();
 
     const addRow = container.querySelector<HTMLButtonElement>(
-      '.e2-toolbar-row button[data-command="addRow"]',
+      '.td-toolbar-row button[data-command="addRow"]',
     );
     expect(addRow?.hidden).toBe(true);
 
@@ -227,7 +227,7 @@ describe('createEditor', () => {
 
     expect(editor.setSpacing('lg')).toBe(true);
     expect(editor.getSpacing()).toBe('lg');
-    expect(editor.getHTML()).toBe('<p data-e2-spacing="lg">Hello</p>');
+    expect(editor.getHTML()).toBe('<p data-td-spacing="lg">Hello</p>');
 
     expect(editor.setSpacing(null)).toBe(true);
     expect(editor.getHTML()).toBe('<p>Hello</p>');
@@ -238,7 +238,7 @@ describe('createEditor', () => {
   it('hides the toolbar when disabled', () => {
     const editor = mount({ toolbar: false });
 
-    expect(container.querySelector('.e2-toolbar')).toBeNull();
+    expect(container.querySelector('.td-toolbar')).toBeNull();
 
     editor.destroy();
   });
@@ -248,7 +248,7 @@ describe('createEditor', () => {
 
     editor.destroy();
 
-    expect(container.querySelector('.e2-editor')).toBeNull();
+    expect(container.querySelector('.td-editor')).toBeNull();
   });
 
   it('throws a helpful error for a missing target', () => {
@@ -336,7 +336,7 @@ describe('command chains and plugins', () => {
     const changed = editor.chain().toggleBold().setAlignment('center').run();
 
     expect(changed).toBe(true);
-    expect(editor.getHTML()).toBe('<p data-e2-align="center"><strong>Hello</strong></p>');
+    expect(editor.getHTML()).toBe('<p data-td-align="center"><strong>Hello</strong></p>');
 
     editor.destroy();
   });
@@ -375,7 +375,7 @@ describe('command chains and plugins', () => {
     expect(editor.runCommand('missing')).toBe(false);
     expect(editor.getHTML()).toBe('<p>!Hello</p>');
 
-    const buttons = [...container.querySelectorAll('.e2-toolbar button[data-command]')].map(
+    const buttons = [...container.querySelectorAll('.td-toolbar button[data-command]')].map(
       (button) => button.getAttribute('data-command'),
     );
     expect(buttons).toEqual(['bold', 'italic']);

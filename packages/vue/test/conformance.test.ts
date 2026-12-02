@@ -1,7 +1,7 @@
-import type { Edit2Editor as Edit2EditorInstance } from '@edit2/dom';
+import type { TedditorEditor as TedditorEditorInstance } from '@tedditor/dom';
 import { createApp, h, nextTick, reactive } from 'vue';
 import { runWrapperConformanceSuite } from '../../../test/wrapper-conformance';
-import { Edit2Editor } from '../src';
+import { TedditorEditor } from '../src';
 
 runWrapperConformanceSuite({
   name: 'vue',
@@ -18,13 +18,13 @@ runWrapperConformanceSuite({
     });
 
     const app = createApp({
-      render: () => h(Edit2Editor, props),
+      render: () => h(TedditorEditor, props),
     });
     app.mount(root);
 
-    const element = root.querySelector('edit2-editor') as HTMLElement & {
+    const element = root.querySelector('tedditor-editor') as HTMLElement & {
       value: string;
-      getEditor(): Edit2EditorInstance | null;
+      getEditor(): TedditorEditorInstance | null;
     };
 
     return {

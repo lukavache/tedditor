@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.3/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [["@edit2/core", "@edit2/dom", "edit2"]],
+  "fixed": [["@tedditor/core", "@tedditor/dom", "tedditor"]],
   "linked": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@edit2/playground"]
+  "ignore": ["@tedditor/playground"]
 }

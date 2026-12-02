@@ -6,24 +6,24 @@ const PNG = Buffer.from(
 );
 
 async function uploadImage(page: Page): Promise<void> {
-  const editor = page.locator('.e2-prosemirror');
+  const editor = page.locator('.td-prosemirror');
   await editor.locator('p').first().click();
 
   const chooserPromise = page.waitForEvent('filechooser');
-  await page.locator('.e2-toolbar-row button[data-command="image"]').click();
+  await page.locator('.td-toolbar-row button[data-command="image"]').click();
   const chooser = await chooserPromise;
   await chooser.setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: PNG });
 
   await expect(page.locator('#upload-status')).toHaveText('Uploaded pixel.png');
-  await expect(editor.locator('.e2-image')).toHaveCount(1);
+  await expect(editor.locator('.td-image')).toHaveCount(1);
 }
 
 test('uploads an image through the toolbar picker', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  const image = editor.locator('.e2-image__img');
+  const editor = page.locator('.td-prosemirror');
+  const image = editor.locator('.td-image__img');
 
   await expect(image).toHaveAttribute('src', /^data:image\/png;base64,/);
   await expect(image).toHaveAttribute('alt', 'pixel');
@@ -36,17 +36,17 @@ test('undoes and redoes a finished upload in a single step', async ({ page }) =>
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
+  const editor = page.locator('.td-prosemirror');
   await editor.locator('p').last().click();
   await page.keyboard.press('Control+z');
 
-  await expect(editor.locator('.e2-image')).toHaveCount(0);
+  await expect(editor.locator('.td-image')).toHaveCount(0);
   await expect(page.locator('#output')).not.toContainText('<img');
 
   await page.keyboard.press('Control+Shift+z');
 
-  await expect(editor.locator('.e2-image')).toHaveCount(1);
-  await expect(editor.locator('.e2-image__img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await expect(editor.locator('.td-image')).toHaveCount(1);
+  await expect(editor.locator('.td-image__img')).toHaveAttribute('src', /^data:image\/png;base64,/);
   await expect(page.locator('#output')).toContainText('<img src="data:image/png;base64,');
 });
 
@@ -54,9 +54,9 @@ test('shows move and resize affordances on the image', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  const image = editor.locator('.e2-image__img');
-  const handle = editor.locator('.e2-image__handle--se');
+  const editor = page.locator('.td-prosemirror');
+  const image = editor.locator('.td-image__img');
+  const handle = editor.locator('.td-image__handle--se');
 
   await expect(image).toHaveCSS('cursor', 'grab');
   await expect(handle).toHaveCSS('cursor', 'nwse-resize');
@@ -65,16 +65,16 @@ test('shows move and resize affordances on the image', async ({ page }) => {
   await image.hover();
 
   await expect(handle).toHaveCSS('opacity', '1');
-  await expect(editor.locator('.e2-image__badge')).toHaveText('120 × 80');
+  await expect(editor.locator('.td-image__badge')).toHaveText('120 × 80');
 });
 
 test('resizes an image from a corner handle', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  const handle = editor.locator('.e2-image__handle--se');
-  const image = editor.locator('.e2-image__img');
+  const editor = page.locator('.td-prosemirror');
+  const handle = editor.locator('.td-image__handle--se');
+  const image = editor.locator('.td-image__img');
 
   await image.hover();
   const box = await handle.boundingBox();
@@ -101,49 +101,49 @@ test('aligns a selected image from the floating toolbar', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
 
-  const toolbar = page.locator('.e2-image-toolbar');
+  const toolbar = page.locator('.td-image-toolbar');
   await expect(toolbar).toBeVisible();
 
   await toolbar.locator('[data-image-align="center"]').click();
 
-  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-align', 'center');
+  await expect(editor.locator('.td-image')).toHaveAttribute('data-td-align', 'center');
   await expect(toolbar.locator('[data-image-align="center"]')).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('#output')).toContainText('data-e2-align="center"');
+  await expect(page.locator('#output')).toContainText('data-td-align="center"');
 });
 
 test('floats a selected image so text wraps around it', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
 
-  const toolbar = page.locator('.e2-image-toolbar');
+  const toolbar = page.locator('.td-image-toolbar');
   const floatLeft = toolbar.locator('[data-image-float="left"]');
   await floatLeft.click();
 
-  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-float', 'left');
+  await expect(editor.locator('.td-image')).toHaveAttribute('data-td-float', 'left');
   await expect(floatLeft).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#output')).toContainText('data-e2-float="left"');
+  await expect(page.locator('#output')).toContainText('data-td-float="left"');
 
   await floatLeft.click();
-  await expect(editor.locator('.e2-image')).not.toHaveAttribute('data-e2-float');
-  await expect(page.locator('#output')).not.toContainText('data-e2-float');
+  await expect(editor.locator('.td-image')).not.toHaveAttribute('data-td-float');
+  await expect(page.locator('#output')).not.toContainText('data-td-float');
 });
 
 test('adds and edits a caption from the image toolbar', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
-  await page.locator('.e2-image-toolbar [data-image-action="caption"]').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
+  await page.locator('.td-image-toolbar [data-image-action="caption"]').click();
 
   const caption = editor.locator('figcaption');
   await expect(caption).toBeVisible();
@@ -152,8 +152,8 @@ test('adds and edits a caption from the image toolbar', async ({ page }) => {
 
   await expect(page.locator('#output')).toContainText('<figcaption>A test image</figcaption>');
 
-  await editor.locator('.e2-image__img').click();
-  const toolbar = page.locator('.e2-image-toolbar');
+  await editor.locator('.td-image__img').click();
+  const toolbar = page.locator('.td-image-toolbar');
   await expect(toolbar.locator('[data-image-action="caption"]')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -168,17 +168,17 @@ test('edits alt text from the image toolbar', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
-  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
+  await page.locator('.td-image-toolbar [data-image-action="alt"]').click();
 
-  const dialog = page.locator('.e2-image-dialog');
+  const dialog = page.locator('.td-image-dialog');
   await expect(dialog).toBeVisible();
   await dialog.locator('input[name="alt"]').fill('A 120 by 80 pixel test image');
   await dialog.locator('button[type="submit"]').click();
 
   await expect(dialog).toBeHidden();
-  await expect(editor.locator('.e2-image__img')).toHaveAttribute(
+  await expect(editor.locator('.td-image__img')).toHaveAttribute(
     'alt',
     'A 120 by 80 pixel test image',
   );
@@ -193,11 +193,11 @@ test('edits an external image URL and layout from the dialog', async ({ page }) 
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
-  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
+  await page.locator('.td-image-toolbar [data-image-action="alt"]').click();
 
-  const dialog = page.locator('.e2-image-dialog');
+  const dialog = page.locator('.td-image-dialog');
   await expect(dialog).toBeVisible();
 
   await dialog.locator('input[name="src"]').fill('example.com/cat.png');
@@ -207,13 +207,13 @@ test('edits an external image URL and layout from the dialog', async ({ page }) 
   await dialog.locator('button[type="submit"]').click();
 
   await expect(dialog).toBeHidden();
-  await expect(editor.locator('.e2-image__img')).toHaveAttribute(
+  await expect(editor.locator('.td-image__img')).toHaveAttribute(
     'src',
     'https://example.com/cat.png',
   );
-  await expect(editor.locator('.e2-image__img')).toHaveCSS('width', '200px');
-  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-align', 'center');
-  await expect(editor.locator('.e2-image')).toHaveAttribute('data-e2-float', 'right');
+  await expect(editor.locator('.td-image__img')).toHaveCSS('width', '200px');
+  await expect(editor.locator('.td-image')).toHaveAttribute('data-td-align', 'center');
+  await expect(editor.locator('.td-image')).toHaveAttribute('data-td-float', 'right');
   await expect(page.locator('#output')).toContainText('src="https://example.com/cat.png"');
 });
 
@@ -221,11 +221,11 @@ test('configures a caption from the image dialog', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  await editor.locator('.e2-image__img').click();
-  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator('.td-image__img').click();
+  await page.locator('.td-image-toolbar [data-image-action="alt"]').click();
 
-  const dialog = page.locator('.e2-image-dialog');
+  const dialog = page.locator('.td-image-dialog');
   await dialog.locator('input[name="captionEnabled"]').check();
 
   const float = dialog.locator('select[name="float"]');
@@ -236,7 +236,7 @@ test('configures a caption from the image dialog', async ({ page }) => {
 
   await expect(dialog).toBeHidden();
   await expect(editor.locator('figcaption')).toHaveText('A caption from the dialog');
-  await expect(editor.locator('.e2-image')).not.toHaveAttribute('data-e2-float');
+  await expect(editor.locator('.td-image')).not.toHaveAttribute('data-td-float');
   await expect(page.locator('#output')).toContainText(
     '<figcaption>A caption from the dialog</figcaption>',
   );
@@ -246,22 +246,22 @@ test('warns about a missing alt text and removes the image', async ({ page }) =>
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  const image = editor.locator('.e2-image__img').first();
+  const editor = page.locator('.td-prosemirror');
+  const image = editor.locator('.td-image__img').first();
   await image.click();
-  await page.locator('.e2-image-toolbar [data-image-action="alt"]').click();
+  await page.locator('.td-image-toolbar [data-image-action="alt"]').click();
 
-  const dialog = page.locator('.e2-image-dialog');
+  const dialog = page.locator('.td-image-dialog');
   await dialog.locator('input[name="alt"]').fill('');
   await dialog.locator('button[type="submit"]').click();
   await expect(dialog).toBeHidden();
 
-  await expect(editor.locator('.e2-image__alt-warning')).toBeAttached();
+  await expect(editor.locator('.td-image__alt-warning')).toBeAttached();
 
   await image.click();
-  await page.locator('.e2-image-toolbar [data-image-action="delete"]').click();
+  await page.locator('.td-image-toolbar [data-image-action="delete"]').click();
 
-  await expect(editor.locator('.e2-image')).toHaveCount(0);
+  await expect(editor.locator('.td-image')).toHaveCount(0);
   await expect(page.locator('#output')).not.toContainText('<img');
 });
 
@@ -269,16 +269,16 @@ test('browses and inserts a file from the built-in media browser', async ({ page
   await page.goto('/');
   await page.locator('#browse-media').click();
 
-  const dialog = page.locator('.e2-browse');
+  const dialog = page.locator('.td-browse');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.e2-browse__card')).toHaveCount(2);
+  await expect(dialog.locator('.td-browse__card')).toHaveCount(2);
 
-  await dialog.locator('.e2-browse__card').first().click();
-  await expect(dialog.locator('.e2-browse__count')).toHaveText('1 selected');
+  await dialog.locator('.td-browse__card').first().click();
+  await expect(dialog.locator('.td-browse__count')).toHaveText('1 selected');
   await dialog.locator('[data-action="confirm"]').click();
 
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.e2-prosemirror .e2-image')).toHaveCount(1);
+  await expect(page.locator('.td-prosemirror .td-image')).toHaveCount(1);
   await expect(page.locator('#output')).toContainText('alt="Sample cat"');
 });
 
@@ -286,14 +286,14 @@ test('moves an image by dragging without duplicating it', async ({ page }) => {
   await page.goto('/');
   await uploadImage(page);
 
-  const editor = page.locator('.e2-prosemirror');
-  const image = editor.locator('.e2-image__img').first();
+  const editor = page.locator('.td-prosemirror');
+  const image = editor.locator('.td-image__img').first();
   const target = editor.locator('p').nth(1);
 
   await image.dragTo(target);
 
-  await expect(editor.locator('.e2-image')).toHaveCount(1);
-  await expect(target.locator('.e2-image')).toHaveCount(1);
+  await expect(editor.locator('.td-image')).toHaveCount(1);
+  await expect(target.locator('.td-image')).toHaveCount(1);
 
   const html = (await page.locator('#output').textContent()) ?? '';
   expect(html.match(/<img /g) ?? []).toHaveLength(1);

@@ -3,66 +3,330 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6f1" />
     <meta
       name="description"
-      content="Edit2 playground — an open-source, framework-agnostic rich text editor."
+      content="Tedditor is an open-source, framework-agnostic rich text editor for CMS and admin panels. Clean HTML, calm defaults, tables, images, source mode and typed plugins."
     />
-    <title>Edit2 Playground</title>
+    <title>Tedditor — rich text that feels at home</title>
+
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png?v=2" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tedditor" />
+    <meta property="og:title" content="Tedditor — rich text that feels at home" />
+    <meta
+      property="og:description"
+      content="An open-source, framework-agnostic editor with clean HTML, warm defaults and room to make it yours."
+    />
+    <meta property="og:image" content="/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tedditor — rich text that feels at home" />
+    <meta
+      name="twitter:description"
+      content="An open-source, framework-agnostic editor with clean HTML, warm defaults and room to make it yours."
+    />
+    <meta name="twitter:image" content="/brand/og-image.png" />
+
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('tedditor-theme-v2');
+          document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <style>
+      /* Paint the right canvas before the stylesheet arrives so neither theme flashes. */
+      html {
+        color-scheme: light;
+        background-color: #faf6f1;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        background-color: #140e09;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/demo.css" />
   </head>
   <body>
-    <main class="page">
-      <header class="hero">
-        <p class="eyebrow">Edit2 · Phase 1</p>
-        <h1>Rich text without the usual surprises.</h1>
-        <p class="lede">
-          ProseMirror engine, clean HTML output, links, task lists, tables, images, sanitized content
-          and a framework-agnostic DOM layer.
-        </p>
-      </header>
+    <a class="skip-link" href="#playground">Skip to the playground</a>
 
-      <section class="card" aria-labelledby="editor-title">
-        <div class="card-header">
-          <div>
-            <h2 id="editor-title">Playground</h2>
-            <p>Formatting, links, task lists, tables, images and undo/redo.</p>
-          </div>
-          <div class="actions">
-            <select id="spacing" aria-label="Block spacing">
-              <option value="">Default spacing</option>
-              <option value="none">No spacing</option>
-              <option value="xs">Extra small</option>
-              <option value="sm">Small</option>
-              <option value="md">Medium</option>
-              <option value="lg">Large</option>
-              <option value="xl">Extra large</option>
-            </select>
-            <button id="insert-table" type="button">Insert table</button>
-            <button id="browse-media" type="button">Browse media</button>
-            <button id="set-content" type="button">Set content</button>
-            <button id="toggle-readonly" type="button">Enable read-only</button>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Tedditor home">
+          <img
+            class="brand-logo brand-logo--light"
+            src="/brand/logo.png"
+            alt="Tedditor"
+            width="796"
+            height="214"
+          />
+          <img
+            class="brand-logo brand-logo--dark"
+            src="/brand/logo-dark.png"
+            alt=""
+            width="812"
+            height="230"
+            aria-hidden="true"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="#playground">Playground</a>
+          <a class="nav-link" href="#features">Features</a>
+          <a class="nav-link" href="/element.html">Custom element</a>
+          <a
+            class="nav-cta"
+            href="https://github.com/lukavache/tadditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+            <svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12">
+              <path
+                d="M4 12 12 4M6 4h6v6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <path
+                d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Rich text that feels <span class="accent">at home</span>.</h1>
+          <p class="lede">
+            A framework-agnostic editor with clean HTML and calm defaults. Built on ProseMirror for
+            CMS and admin panels.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="#playground">
+              Start writing
+              <svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14">
+                <path
+                  d="M3 8h10M9 4l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+            <a class="button button--ghost" href="/element.html">Custom element</a>
           </div>
         </div>
-        <div id="editor"></div>
       </section>
 
-      <section class="output-card" aria-labelledby="output-title">
-        <div class="output-header">
-          <h2 id="output-title">HTML output</h2>
-          <span class="badge" id="upload-status" aria-live="polite">no uploads</span>
+      <section class="playground shell" id="playground" aria-labelledby="playground-title">
+        <div class="section-head section-head--split">
+          <h2 id="playground-title">Try it, right here.</h2>
+          <p>Everything runs locally in your browser. Break it, undo it, inspect the HTML.</p>
         </div>
-        <pre id="output" aria-live="polite"></pre>
+
+        <section class="card" aria-label="Playground editor">
+          <div class="card-header card-header--toolbar">
+            <div class="actions">
+              <label class="select-wrap">
+                <span class="visually-hidden">Block spacing</span>
+                <select id="spacing" aria-label="Block spacing">
+                  <option value="">Default spacing</option>
+                  <option value="none">No spacing</option>
+                  <option value="xs">Extra small</option>
+                  <option value="sm">Small</option>
+                  <option value="md">Medium</option>
+                  <option value="lg">Large</option>
+                  <option value="xl">Extra large</option>
+                </select>
+              </label>
+              <button id="insert-table" type="button">Insert table</button>
+              <button id="browse-media" type="button">Browse media</button>
+              <button id="set-content" type="button">Set content</button>
+              <button id="toggle-readonly" type="button">Enable read-only</button>
+            </div>
+          </div>
+          <div id="editor"></div>
+        </section>
+
+        <section class="output-card" aria-labelledby="output-title">
+          <div class="output-header">
+            <h2 id="output-title">HTML output</h2>
+            <div class="output-tools">
+              <span class="badge" id="upload-status" aria-live="polite"></span>
+              <button class="copy-button" id="copy-output" type="button">Copy HTML</button>
+            </div>
+          </div>
+          <pre id="output" aria-live="polite"></pre>
+        </section>
       </section>
 
-      <footer class="footer">
-        <a class="link" href="/element.html">Custom element demo</a>
-        <span>·</span>
-        <span>MIT licensed</span>
-        <span>·</span>
-        <span>No telemetry</span>
-        <span>·</span>
-        <span>Your HTML, your storage</span>
-      </footer>
+      <section class="features shell" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">The hard parts, already handled.</h2>
+
+        <ul class="feature-grid">
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="M5 4h9l5 5v11H5zM14 4v5h5M8.5 13l2 2 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Clean HTML</h3>
+            <p>Stable, predictable markup that survives copy-paste, sanitizers and migrations.</p>
+          </li>
+
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5L21 12M3 16.5 12 21l9-4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Framework-agnostic</h3>
+            <p>A vanilla DOM core with React, Vue and Angular wrappers — or no framework at all.</p>
+          </li>
+
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="M3 4h18v16H3zM3 9h18M9 9v11M15 9v11"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Tables &amp; spacing</h3>
+            <p>Insert, merge and resize cells, then space blocks with tokens that scale with the container.</p>
+          </li>
+
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="M4 5h16v14H4zM4 16l4.5-4.5 3 3L15 11l5 5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="9" cy="9" r="1.4" fill="currentColor" />
+              </svg>
+            </span>
+            <h3>Images &amp; media</h3>
+            <p>Upload, drag, resize and align with your own file-manager adapter and progress events.</p>
+          </li>
+
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Source mode</h3>
+            <p>Drop into CodeMirror 6 for the raw markup, with completion, hover and diagnostics.</p>
+          </li>
+
+          <li class="feature">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+                <path
+                  d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>Typed plugins</h3>
+            <p>Extend the schema and commands through a small, typed plugin API that stays out of the way.</p>
+          </li>
+        </ul>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p class="footer-copy">© 2026 Tedditor</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#playground">Playground</a>
+          <a href="#features">Features</a>
+          <a href="/element.html">Custom element</a>
+          <a href="https://github.com/lukavache/tadditor" target="_blank" rel="noreferrer">GitHub</a>
+          <span>MIT licensed</span>
+        </nav>
+      </div>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,4 +1,4 @@
-# Edit2 — Step-by-Step Build Plan
+# Tedditor — Step-by-Step Build Plan
 
 **Status:** Phase 0 in progress · **Date:** 2026-11-25 · **Owner:** Luka
 
@@ -8,15 +8,15 @@
 
 ## 0. One-Page Summary
 
-- **Engine:** ProseMirror (MIT) as the internal editing engine, wrapped by Edit2's own stable API.
+- **Engine:** ProseMirror (MIT) as the internal editing engine, wrapped by Tedditor's own stable API.
 - **UI:** Vanilla TypeScript + Web Components. No React/Vue dependency in the host app.
 - **Source mode:** CodeMirror 6 + VS Code HTML/CSS language services for Monaco-like completion, linting and formatting. Monaco is an optional adapter.
 - **Audience:** CMS/admin panels first (P0), then docs/wiki, LMS and general-purpose (P1), with email builder as a dedicated preset after v1.0 (P2).
-- **Packages:** Headless core, DOM/UI layer, feature packages, framework wrappers, presets. Published as `edit2` and `@edit2/*`.
+- **Packages:** Headless core, DOM/UI layer, feature packages, framework wrappers, presets. Published as `tedditor` and `@tedditor/*`.
 - **License:** MIT. No open-core paywall.
 - **Timeline:** at ~40 h/week, MVP/alpha in ~6–9 weeks and `1.0.0` in ~20 weeks. At 20 h/week, roughly 9–10 months; at 10 h/week, roughly 18–20 months.
 - **Main differentiators:** first-class file-manager adapters, IDE-grade source mode, responsive spacing/breakpoints, clean stable HTML, typed plugin API, framework-native wrappers without lock-in.
-- **Name availability:** `edit2`, `edit2-editor`, `@edit2/core` were unclaimed on npm when checked on 2026-11-19. Reserve early.
+- **Name availability:** `tedditor`, `tedditor-editor`, `@tedditor/core` were unclaimed on npm when checked on 2026-11-19. Reserve early.
 
 ---
 
@@ -73,7 +73,7 @@
 
 ### 1.5 Success Criteria For v1.0
 
-- `npm i edit2` → working editor in under 10 lines of code.
+- `npm i tedditor` → working editor in under 10 lines of code.
 - React, Vue, Angular and vanilla examples pass CI.
 - Core bundle ≤ 100 KB gzip; full preset ≤ 200 KB gzip; source mode lazy-loaded.
 - WCAG 2.2 AA target, zero critical `axe` violations.
@@ -87,13 +87,13 @@
 
 One core, several presets:
 
-| Audience                    | Preset                       | Additional needs                                                                        |
-| --------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| CMS/admin (P0)              | Default (`edit2`)            | Forms, validation, RBAC/audit docs, file manager, tables, sanitization, SSR             |
-| General-purpose (P1)        | Default                      | —                                                                                       |
-| Docs/wiki (P1)              | `@edit2/preset-docs` (v1.1)  | TOC, anchors, code highlighting, Markdown, slash menu, footnotes                        |
-| LMS (P2)                    | Default + custom nodes       | Quiz/callout/video nodes, accessibility, mobile                                         |
-| Email builder (specialized) | `@edit2/preset-email` (v1.2) | Table layout blocks, inline CSS, constrained schema, client-compat lint, export/preview |
+| Audience                    | Preset                          | Additional needs                                                                        |
+| --------------------------- | ------------------------------- | --------------------------------------------------------------------------------------- |
+| CMS/admin (P0)              | Default (`tedditor`)            | Forms, validation, RBAC/audit docs, file manager, tables, sanitization, SSR             |
+| General-purpose (P1)        | Default                         | —                                                                                       |
+| Docs/wiki (P1)              | `@tedditor/preset-docs` (v1.1)  | TOC, anchors, code highlighting, Markdown, slash menu, footnotes                        |
+| LMS (P2)                    | Default + custom nodes          | Quiz/callout/video nodes, accessibility, mobile                                         |
+| Email builder (specialized) | `@tedditor/preset-email` (v1.2) | Table layout blocks, inline CSS, constrained schema, client-compat lint, export/preview |
 
 **Why email is separate:** email clients (Outlook, Gmail, Apple Mail) do not support the full web feature set. A normal rich-text document with flexbox, `<style>` blocks or JavaScript will break in many clients. An email preset needs:
 
@@ -103,7 +103,7 @@ One core, several presets:
 - An exporter that produces client-safe HTML and plain text.
 - Preview/testing integrations and a link/UTM helper.
 
-That is a different product surface, so it should not block the core editor's v1.0. It can share `@edit2/core` and the serializer, but it needs its own schema, UI blocks and export pipeline.
+That is a different product surface, so it should not block the core editor's v1.0. It can share `@tedditor/core` and the serializer, but it needs its own schema, UI blocks and export pipeline.
 
 ---
 
@@ -127,7 +127,7 @@ That is a different product surface, so it should not block the core editor's v1
 | Area          | Recommendation                                                                  | Alternatives Considered                 | Why                                                                     |
 | ------------- | ------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
 | Editor engine | **ProseMirror**                                                                 | Lexical, Tiptap, custom contenteditable | Mature schema, transactions, IME, tables, undo, collaboration path; MIT |
-| UI layer      | **Vanilla TS + Web Components**                                                 | React/Preact internally, Svelte         | No framework in host apps; small; `<edit2-editor>` for CDN/vanilla      |
+| UI layer      | **Vanilla TS + Web Components**                                                 | React/Preact internally, Svelte         | No framework in host apps; small; `<tedditor-editor>` for CDN/vanilla   |
 | Source mode   | **CodeMirror 6 + `vscode-html-languageservice` / `vscode-css-languageservice`** | Monaco only, Ace, custom                | Monaco-like completion/lint at a fraction of the size; lazy-loaded      |
 | Styling       | **CSS custom properties + `@layer` + container queries**                        | Tailwind, CSS-in-JS                     | Easy overrides, no build coupling, responsive layout                    |
 | Public API    | **Typed command bus + plugin registry**                                         | Raw ProseMirror API, event-only API     | Stable surface; escape hatch to engine internals                        |
@@ -135,17 +135,17 @@ That is a different product surface, so it should not block the core editor's v1
 | Docs          | **Astro Starlight + TypeDoc**                                                   | VitePress, Docusaurus                   | Strong OSS docs, search, versioning                                     |
 | Tests         | **Vitest + Playwright + axe + size-limit**                                      | Jest, Cypress                           | Real-browser coverage plus fast unit tests                              |
 | License       | **MIT**                                                                         | Apache-2.0, MPL-2.0                     | Maximum adoption; simple                                                |
-| Package names | **`edit2` + `@edit2/*`**                                                        | `edit2-editor`                          | Checked available 2026-11-19; reserve early                             |
+| Package names | **`tedditor` + `@tedditor/*`**                                                  | `tedditor-editor`                       | Checked available 2026-11-19; reserve early                             |
 
 ### 3.1 Why ProseMirror
 
-**ProseMirror is not a ready-made editor like Jodit, TinyMCE or CKEditor.** It is an editor _toolkit/engine_: a document model and schema, state and transactions, a contenteditable view, undo, input rules, and building blocks for tables and collaboration. It deliberately does not ship a toolbar, dialogs, file manager, themes or source mode. Tiptap is a product built on top of ProseMirror; Edit2 would be another, with its own UI, API and feature set.
+**ProseMirror is not a ready-made editor like Jodit, TinyMCE or CKEditor.** It is an editor _toolkit/engine_: a document model and schema, state and transactions, a contenteditable view, undo, input rules, and building blocks for tables and collaboration. It deliberately does not ship a toolbar, dialogs, file manager, themes or source mode. Tiptap is a product built on top of ProseMirror; Tedditor would be another, with its own UI, API and feature set.
 
 - Handles the hard contenteditable problems: composition/IME, selection, clipboard, undo, input rules.
 - A schema guarantees clean, valid HTML rather than browser-generated markup.
 - `prosemirror-tables` is mature; `y-prosemirror` gives a future collaboration path.
 - Framework-agnostic by design; MIT licensed.
-- **Trade-off:** steep learning curve. We keep ProseMirror internal and expose Edit2's own API; advanced users get `editor.engine` as an escape hatch.
+- **Trade-off:** steep learning curve. We keep ProseMirror internal and expose Tedditor's own API; advanced users get `editor.engine` as an escape hatch.
 
 #### Does ProseMirror limit us?
 
@@ -154,11 +154,11 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 | Concern                                   | Impact                                                                         | Mitigation                                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | Schema-based model rejects arbitrary HTML | Cannot store any wild markup in the WYSIWYG document                           | Extend the schema; add a sanitized raw-HTML block; use source mode for edge cases |
-| No built-in UI                            | Toolbar, dialogs, menus and file manager must be built                         | That is Edit2's product layer, not an engine gap                                  |
+| No built-in UI                            | Toolbar, dialogs, menus and file manager must be built                         | That is Tedditor's product layer, not an engine gap                               |
 | Tables                                    | `prosemirror-tables` covers standard tables; complex layouts need custom nodes | Use it, add custom table UI; email layout is a separate preset                    |
 | Pagination/page breaks                    | Not built in                                                                   | Add a custom node/plugin if a CMS needs print pagination                          |
 | Arbitrary inline styles                   | Schema constrains them                                                         | Allowlisted style attributes only; this improves security and output quality      |
-| Email HTML                                | Not a good fit for full email-client compatibility                             | Dedicated `@edit2/preset-email` with table layout and inline-CSS exporter         |
+| Email HTML                                | Not a good fit for full email-client compatibility                             | Dedicated `@tedditor/preset-email` with table layout and inline-CSS exporter      |
 | Very large documents                      | Needs measurement                                                              | Benchmark, lazy-load features, optimize; ProseMirror powers large editors         |
 | Collaboration                             | Not built in                                                                   | `y-prosemirror` plugin path                                                       |
 | Bundle size                               | Engine has a cost                                                              | Tree-shake, lazy-load features, enforce budgets                                   |
@@ -184,17 +184,17 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 - `vscode-html-languageservice` and `vscode-css-languageservice` provide real completion, hover, diagnostics and document symbols — the same engines Monaco uses.
 - Emmet support is available via `@emmetio/codemirror-plugin`.
 - Formatting runs in a Web Worker to avoid blocking typing.
-- Monaco remains available through `@edit2/monaco` for teams that want the full IDE.
+- Monaco remains available through `@tedditor/monaco` for teams that want the full IDE.
 
 ### 3.4 Styling Strategy
 
-- Prefix all runtime classes with `e2-`.
-- CSS layers: `@layer e2.tokens, e2.base, e2.components, e2.theme;` so host styles win predictably.
-- Theme tokens as CSS variables (`--e2-color-primary`, `--e2-radius-md`, etc.).
+- Prefix all runtime classes with `td-`.
+- CSS layers: `@layer td.tokens, td.base, td.components, td.theme;` so host styles win predictably.
+- Theme tokens as CSS variables (`--td-color-primary`, `--td-radius-md`, etc.).
 - Light, dark, auto and high-contrast themes.
 - Logical properties (`margin-inline-start`, etc.) for RTL.
 - Container queries for editor-width breakpoints, not just viewport breakpoints.
-- No CSS reset leakage: everything is scoped under `.e2-editor`.
+- No CSS reset leakage: everything is scoped under `.td-editor`.
 
 ### 3.5 Public API Principles
 
@@ -219,7 +219,7 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 - **Code:** MIT. Use DCO sign-off, not a CLA, to keep contributions frictionless.
 - **Dependencies:** ProseMirror (MIT), CodeMirror (MIT), Floating UI (MIT), DOMPurify (Apache-2.0/MPL-2.0), VS Code language services (MIT). Add a license audit in CI.
 - **Avoid:** GPL/commercial-only editor dependencies.
-- **Name:** check trademark before launch; reserve `edit2` on npm, the `@edit2` scope, a GitHub org and a domain.
+- **Name:** check trademark before launch; reserve `tedditor` on npm, the `@tedditor` scope, a GitHub org and a domain.
 - **Third-party notices:** generate `THIRD_PARTY_NOTICES.md` and an SBOM per release.
 
 ## 4. Architecture
@@ -229,22 +229,22 @@ For the CMS/admin scope, no. The constraints it imposes are the ones we want. Th
 ```
 Host app (React / Vue / Angular / vanilla / CDN)
         │
-        ├── @edit2/react / @edit2/vue / @edit2/angular   (thin wrappers)
+        ├── @tedditor/react / @tedditor/vue / @tedditor/angular   (thin wrappers)
         │                     │
-        └──────────────► <edit2-editor>  (custom element)
+        └──────────────► <tedditor-editor>  (custom element)
                               │
-                        @edit2/dom  (UI shell, toolbar, dialogs, theming)
+                        @tedditor/dom  (UI shell, toolbar, dialogs, theming)
                               │
         ┌───────────────┬─────┴─────────┬────────────────┐
-   @edit2/table    @edit2/image   @edit2/source-code  @edit2/i18n
+   @tedditor/table    @tedditor/image   @tedditor/source-code  @tedditor/i18n
         └───────────────┴─────┬─────────┴────────────────┘
                               │
-                        @edit2/core
+                        @tedditor/core
            (schema, state, commands, plugins, serializer)
                               │
                         ProseMirror (MIT)
 
-  @edit2/preset-full = dom + table + image + file-manager + source-code + i18n
+  @tedditor/preset-full = dom + table + image + file-manager + source-code + i18n
 ```
 
 ### 4.2 Data Flow
@@ -264,36 +264,36 @@ file manager ──► browse/upload ──► insert image or link
 
 ### 4.3 Package Map
 
-| Package               | Purpose                                                                                                               | Depends on        |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `@edit2/core`         | Headless engine: schema builder, commands, history, input/paste rules, serializer, sanitizer, plugin registry, events | ProseMirror       |
-| `@edit2/dom`          | Mounting, contenteditable view, toolbar, menus, dialogs, tooltips, theming runtime, `<edit2-editor>`                  | core              |
-| `@edit2/table`        | Table schema, commands, toolbar and context menu UI                                                                   | core, dom         |
-| `@edit2/image`        | Image node, upload pipeline, resize handles, caption, file-manager picker                                             | core, dom         |
-| `@edit2/file-manager` | Adapter types, default upload adapter, browse modal, URL helpers                                                      | core, dom         |
-| `@edit2/source-code`  | Source mode with CodeMirror 6, HTML/CSS services, formatting, lint                                                    | core, dom         |
-| `@edit2/monaco`       | Optional Monaco adapter for source mode                                                                               | core, source-code |
-| `@edit2/themes`       | Light/dark/high-contrast themes, tokens, print styles                                                                 | none              |
-| `@edit2/i18n`         | Message catalogs, locale registration, RTL helpers                                                                    | core              |
-| `@edit2/preset-full`  | Bundles core + dom + table + image + file-manager + source-code + i18n                                                | all               |
-| `@edit2/react`        | React wrapper                                                                                                         | dom               |
-| `@edit2/vue`          | Vue 3 wrapper                                                                                                         | dom               |
-| `@edit2/angular`      | Angular standalone component + ControlValueAccessor                                                                   | dom               |
-| `edit2`               | Meta package: full preset + styles + `define` entry                                                                   | preset-full       |
+| Package                  | Purpose                                                                                                               | Depends on        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `@tedditor/core`         | Headless engine: schema builder, commands, history, input/paste rules, serializer, sanitizer, plugin registry, events | ProseMirror       |
+| `@tedditor/dom`          | Mounting, contenteditable view, toolbar, menus, dialogs, tooltips, theming runtime, `<tedditor-editor>`               | core              |
+| `@tedditor/table`        | Table schema, commands, toolbar and context menu UI                                                                   | core, dom         |
+| `@tedditor/image`        | Image node, upload pipeline, resize handles, caption, file-manager picker                                             | core, dom         |
+| `@tedditor/file-manager` | Adapter types, default upload adapter, browse modal, URL helpers                                                      | core, dom         |
+| `@tedditor/source-code`  | Source mode with CodeMirror 6, HTML/CSS services, formatting, lint                                                    | core, dom         |
+| `@tedditor/monaco`       | Optional Monaco adapter for source mode                                                                               | core, source-code |
+| `@tedditor/themes`       | Light/dark/high-contrast themes, tokens, print styles                                                                 | none              |
+| `@tedditor/i18n`         | Message catalogs, locale registration, RTL helpers                                                                    | core              |
+| `@tedditor/preset-full`  | Bundles core + dom + table + image + file-manager + source-code + i18n                                                | all               |
+| `@tedditor/react`        | React wrapper                                                                                                         | dom               |
+| `@tedditor/vue`          | Vue 3 wrapper                                                                                                         | dom               |
+| `@tedditor/angular`      | Angular standalone component + ControlValueAccessor                                                                   | dom               |
+| `tedditor`               | Meta package: full preset + styles + `define` entry                                                                   | preset-full       |
 
-Internal, unpublished: `@edit2/shared` (utils), `@edit2/test-utils`, config packages.
+Internal, unpublished: `@tedditor/shared` (utils), `@tedditor/test-utils`, config packages.
 
-**Planned presets:** `@edit2/preset-docs` (v1.1) and `@edit2/preset-email` (v1.2). The default `edit2` preset is optimized for CMS/admin and general-purpose use. See 1.6.
+**Planned presets:** `@tedditor/preset-docs` (v1.1) and `@tedditor/preset-email` (v1.2). The default `tedditor` preset is optimized for CMS/admin and general-purpose use. See 1.6.
 
 ### 4.4 HTML Output Contract
 
 - Semantic tags only: `<p>`, `<h1>`–`<h6>`, `<ul>`, `<ol>`, `<blockquote>`, `<pre><code>`, `<table>`, `<figure>`, `<img>`, `<a>`.
-- Runtime classes use the `e2-` namespace and are not part of the content contract.
+- Runtime classes use the `td-` namespace and are not part of the content contract.
 - Stable attribute order for snapshot tests.
 - Captioned images use `<figure><img …><figcaption>…</figcaption></figure>`.
 - Table column widths use `<colgroup><col style="width: …">`.
 - Links default to safe `rel` values when `target="_blank"`.
-- Plugin state uses `data-e2-*` attributes, documented per plugin.
+- Plugin state uses `data-td-*` attributes, documented per plugin.
 - The serializer must be idempotent: `parse(serialize(doc))` produces an equivalent doc.
 - Layout styles are the only inline styles allowed, and only after value validation; a CSP-safe mode emits scoped styles instead.
 
@@ -327,8 +327,8 @@ The first implementation uses a token model instead of arbitrary values; see
 `docs/adr/0006-token-based-spacing.md`:
 
 - `spacing` is `none | xs | sm | md | lg | xl | null` on `paragraph` and `heading`.
-- Serialized as `data-e2-spacing`; unknown values are dropped on parse and rejected by commands.
-- CSS sets `--e2-block-gap` per block, and a container query scales tokens for narrow editors.
+- Serialized as `data-td-spacing`; unknown values are dropped on parse and rejected by commands.
+- CSS sets `--td-block-gap` per block, and a container query scales tokens for narrow editors.
 - Public API: `editor.setSpacing(token | null)` / `editor.getSpacing()`.
 
 **Rendering (full model)**
@@ -387,8 +387,8 @@ export interface FileManagerAdapter {
 
 See `docs/adr/0003-source-mode-codemirror.md` for results and measurements.
 
-- `@edit2/source-code` wraps CodeMirror 6 behind a `SourceEditor` interface.
-- `@edit2/dom` lazy-loads it with `import()`; the initial editor bundle grows by ~1 KB gzip.
+- `@tedditor/source-code` wraps CodeMirror 6 behind a `SourceEditor` interface.
+- `@tedditor/dom` lazy-loads it with `import()`; the initial editor bundle grows by ~1 KB gzip.
 - Toggle from the toolbar (`HTML` button) or `editor.toggleSourceMode()`.
 - HTML is formatted on entry; `Mod-Enter` applies, `Escape` exits.
 - Completion/hover for HTML and for CSS inside `<style>`; CSS validation mapped to the document.
@@ -411,7 +411,7 @@ See `docs/adr/0003-source-mode-codemirror.md` for results and measurements.
 ### 4.8 Plugin Model
 
 ```ts
-export interface Edit2Plugin<O = unknown> {
+export interface TedditorPlugin<O = unknown> {
   name: string;
   nodes?: Record<string, NodeSpec>;
   marks?: Record<string, MarkSpec>;
@@ -437,8 +437,8 @@ export interface Edit2Plugin<O = unknown> {
 **Vanilla**
 
 ```ts
-import { createEditor } from 'edit2';
-import 'edit2/style.css';
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
 
 const editor = createEditor({
   target: '#editor',
@@ -466,23 +466,23 @@ editor.destroy();
 **Custom element**
 
 ```html
-<edit2-editor name="body" placeholder="Start writing…"></edit2-editor>
+<tedditor-editor name="body" placeholder="Start writing…"></tedditor-editor>
 <script type="module">
-  import 'edit2/define';
-  import 'edit2/style.css';
-  const el = document.querySelector('edit2-editor');
+  import 'tedditor/define';
+  import 'tedditor/style.css';
+  const el = document.querySelector('tedditor-editor');
   el.config = { toolbar: 'full' };
-  el.addEventListener('edit2:change', (e) => console.log(e.detail.html));
+  el.addEventListener('tedditor:change', (e) => console.log(e.detail.html));
 </script>
 ```
 
 **React**
 
 ```tsx
-import { Edit2 } from '@edit2/react';
-import '@edit2/themes/light.css';
+import { Tedditor } from '@tedditor/react';
+import '@tedditor/themes/light.css';
 
-<Edit2 value={html} onChange={setHtml} config={{ toolbar: 'full' }} />;
+<Tedditor value={html} onChange={setHtml} config={{ toolbar: 'full' }} />;
 ```
 
 **Vue**
@@ -490,12 +490,12 @@ import '@edit2/themes/light.css';
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Edit2 } from '@edit2/vue';
+import { Tedditor } from '@tedditor/vue';
 const html = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <Edit2 v-model="html" :config="{ toolbar: 'full' }" />
+  <Tedditor v-model="html" :config="{ toolbar: 'full' }" />
 </template>
 ```
 
@@ -504,8 +504,8 @@ const html = ref('<p>Hello</p>');
 ```ts
 @Component({
   standalone: true,
-  imports: [Edit2Component],
-  template: `<edit2-editor formControlName="body" [config]="config" />`,
+  imports: [TedditorComponent],
+  template: `<tedditor-editor formControlName="body" [config]="config" />`,
 })
 export class ArticleForm {}
 ```
@@ -513,13 +513,13 @@ export class ArticleForm {}
 **Config shape (abridged)**
 
 ```ts
-interface Edit2Config {
+interface TedditorConfig {
   content?: string | JSONContent;
   target?: Element | string;
   toolbar?: ToolbarItem[] | 'full' | 'minimal' | false;
   bubbleMenu?: boolean | ToolbarItem[];
   slashMenu?: boolean;
-  plugins?: Edit2Plugin[];
+  plugins?: TedditorPlugin[];
   fileManager?: FileManagerAdapter | FileManagerConfig;
   image?: ImageConfig;
   table?: TableConfig;
@@ -537,15 +537,15 @@ interface Edit2Config {
   shortcuts?: Record<string, string | false>;
   classNames?: Partial<Record<SlotName, string>>;
   onChange?: (payload: ChangePayload) => void;
-  onReady?: (editor: Edit2Editor) => void;
-  onError?: (error: Edit2Error) => void;
+  onReady?: (editor: TedditorEditor) => void;
+  onError?: (error: TedditorError) => void;
 }
 ```
 
 ### 4.10 Repository Layout
 
 ```
-edit2/
+tedditor/
 ├─ package.json                 # private root
 ├─ pnpm-workspace.yaml
 ├─ turbo.json
@@ -582,7 +582,7 @@ edit2/
 
 ## 5. Roadmap
 
-Estimates assume **one full-time developer** — about 40 hours per week dedicated to Edit2. "Part-time" means whatever hours you can consistently give alongside other work; calendar time scales roughly inversely with weekly hours:
+Estimates assume **one full-time developer** — about 40 hours per week dedicated to Tedditor. "Part-time" means whatever hours you can consistently give alongside other work; calendar time scales roughly inversely with weekly hours:
 
 | Hours/week | Approx. time to v1.0 |
 | ---------: | -------------------: |
@@ -619,8 +619,8 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 **Tasks**
 
 - [x] Finalize the product brief, personas, non-goals and success criteria in this document.
-- [ ] Check the `Edit2` name/trademark; reserve npm `edit2`, the `@edit2` scope, a GitHub org and a domain.
-  - npm availability was checked on 2026-11-19: `edit2`, `edit2-editor` and `@edit2/core` were unclaimed. Registering them is still pending.
+- [ ] Check the `Tedditor` name/trademark; reserve npm `tedditor`, the `@tedditor` scope, a GitHub org and a domain.
+  - npm availability was checked on 2026-11-19: `tedditor`, `tedditor-editor` and `@tedditor/core` were unclaimed. Registering them is still pending.
 - [x] Add `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`. `SUPPORT.md` is still missing.
 - [x] Scaffold the monorepo: pnpm workspaces, Turborepo, TypeScript strict, Biome (lint + format), Vitest, Playwright, Changesets.
   - `size-limit` budgets and `publint`/`attw` package checks are wired into `pnpm size`,
@@ -632,23 +632,23 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - [x] Run the feasibility spikes:
   1. ProseMirror + `prosemirror-tables` + spacing attrs + container-query stylesheet.
   2. CodeMirror 6 + `vscode-html-languageservice` completion/lint + formatter worker.
-  3. `<edit2-editor>` custom element with form association + React/Vue wrappers.
+  3. `<tedditor-editor>` custom element with form association + React/Vue wrappers.
   4. HTML round-trip corpus + sanitizer allowlist.
   5. Images + file-manager adapter (added after the first four proved the foundations).
   - Spike 1 is done: tables, row/column/merge/delete commands, contextual toolbar buttons, token
-    spacing with `data-e2-spacing` and a container query (ADR-0006). Spike demo lives in the
+    spacing with `data-td-spacing` and a container query (ADR-0006). Spike demo lives in the
     playground.
-  - Spike 2 is done: `@edit2/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
+  - Spike 2 is done: `@tedditor/source-code` with lazy-loaded CodeMirror, HTML/CSS completion and
     hover, CSS validation, local HTML tag diagnostics, formatter on entry, `Mod-Enter` apply and
     `Escape` exit. Measured at ~481 KB gzip in its own chunk; trimming is a follow-up.
-  - Spike 3 is done for vanilla + React: form-associated `<edit2-editor>` in `@edit2/dom`
-    (`defineEdit2Element()`, `value`/`readOnly`/`getEditor()`, `edit2:change`/`edit2:ready`,
-    form reset/disabled/state-restore) and the `@edit2/react` wrapper. Vue/Angular wrappers and a
+  - Spike 3 is done for vanilla + React: form-associated `<tedditor-editor>` in `@tedditor/dom`
+    (`defineTedditorElement()`, `value`/`readOnly`/`getEditor()`, `tedditor:change`/`tedditor:ready`,
+    form reset/disabled/state-restore) and the `@tedditor/react` wrapper. Vue/Angular wrappers and a
     shared conformance suite are still open.
   - Spike 4 has a first version: the HTML round-trip and sanitizer tests in
     `packages/core/test/document.test.ts`, plus table and spacing cases.
   - Spike 5 is done: inline `image` node with safe URL parsing/serialization, drag-drop and paste
-    insertion, a `blob:` preview pipeline, and `@edit2/file-manager` with the adapter contract,
+    insertion, a `blob:` preview pipeline, and `@tedditor/file-manager` with the adapter contract,
     runtime validation, a reusable file picker and an XHR multipart upload adapter. A data-URL
     fallback keeps offline demos working. See ADR-0007.
 - [x] Create a "hello world" playground. The Astro Starlight docs site is not set up yet.
@@ -659,19 +659,19 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 
 **Current Phase 0 state (all five spikes have a first version)**
 
-- `@edit2/core`: ProseMirror schema with tables, images, sanitized parse/serialize, commands
+- `@tedditor/core`: ProseMirror schema with tables, images, sanitized parse/serialize, commands
   (formatting, lists, quotes, tables, spacing, images), input rules, table keymap.
-- `@edit2/dom`: `createEditor()` / `Edit2Editor`, toolbar presets, active states, contextual table
+- `@tedditor/dom`: `createEditor()` / `TedditorEditor`, toolbar presets, active states, contextual table
   tools, `setSpacing()` / `getSpacing()` / `insertTable()`, `insertImage()` /
   `insertImageFile()` / `setFileManager()`, image picker, drop/paste insertion, an image node view
   with corner-handle resizing, move/copy drag semantics and cursor affordances, source-mode toggle,
-  read-only, destroy, form-associated `<edit2-editor>` custom element.
-- `@edit2/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
+  read-only, destroy, form-associated `<tedditor-editor>` custom element.
+- `@tedditor/file-manager`: `FileManagerAdapter` contract, runtime validation, reusable file picker,
   data-URL helper and an XHR multipart adapter with progress and abort.
-- `@edit2/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
-- `@edit2/react`: thin wrapper over `<edit2-editor>` with typed props, event forwarding, controlled
+- `@tedditor/source-code`: CodeMirror 6 editor, HTML/CSS language features, formatter, source theme.
+- `@tedditor/react`: thin wrapper over `<tedditor-editor>` with typed props, event forwarding, controlled
   `value`, `fileManager` prop and an imperative handle.
-- `edit2`: meta package re-exporting core, dom and file-manager.
+- `tedditor`: meta package re-exporting core, dom and file-manager.
 - Playground at `http://localhost:5173` with live HTML output, a table, a spacing select, an
   insert-table button, image upload with mock progress, the source-mode toggle, and a separate
   form/custom-element page.
@@ -679,12 +679,12 @@ Add a 25–30% buffer for browser bugs, reviews and release work. The phase orde
 - `pnpm test`, `pnpm test:e2e`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm check:packages` and
   `pnpm size` all pass.
 - Known gaps: no Vue/Angular wrappers or shared wrapper conformance suite, no browse modal, image
-  caption/alt prompt or `@edit2/image` package yet, no attachment/link picker, no S3/Cloudinary
+  caption/alt prompt or `@tedditor/image` package yet, no attachment/link picker, no S3/Cloudinary
   example adapters, no Starlight docs, spacing is token-only, no row/column header options in the UI,
   source mode has no Emmet, worker formatting, split preview or lossy warning, and its chunk needs
   trimming.
 
-**Next in Phase 0:** reserve the npm names (`edit2`, `@edit2` scope) and create the GitHub org and
+**Next in Phase 0:** reserve the npm names (`tedditor`, `@tedditor` scope) and create the GitHub org and
 domain; that needs the maintainer's accounts. Everything else is ready for Phase 1.
 
 **Deliverables:** repo, ADRs, five spike demos, CI green, docs skeleton.
@@ -702,7 +702,7 @@ task lists, alignment, color/highlight, links, paste handling, the responsive to
 typed events, config validation, plugin commands and command chaining all ship with unit and
 Playwright coverage.
 
-**Core (`@edit2/core`)**
+**Core (`@tedditor/core`)**
 
 - [x] Base schema for paragraphs, headings, lists, links, images, tables, task lists and marks.
 - [ ] Schema builder for third-party node/mark extensions. (The alpha schema is fixed; the plugin
@@ -730,7 +730,7 @@ Playwright coverage.
 - [x] Placeholder, read-only, autofocus.
 - [x] Hidden input for form submission; `required` support. (`required` uses `ElementInternals`.)
 
-**DOM/UI (`@edit2/dom`)**
+**DOM/UI (`@tedditor/dom`)**
 
 - [x] Mount/unmount lifecycle and multiple instances per page.
 - [x] Toolbar renderer with groups, separators, dropdowns and overflow menu. (Items collapse into a
@@ -751,7 +751,7 @@ Playwright coverage.
 - [x] Bundle budget enforced in CI.
 - [x] Vanilla example and docs quick start.
 
-**Deliverables:** `edit2@0.1.0-alpha` (core + dom + basic preset).
+**Deliverables:** `tedditor@0.1.0-alpha` (core + dom + basic preset).
 
 **Exit criteria:** 10-line vanilla example works; editing, formatting, links, lists, undo and paste are reliable; output is sanitized and stable; CI green.
 
@@ -767,7 +767,7 @@ Playwright coverage.
 > The adapter contract, runtime validation, default XHR upload adapter, media browser and upload
 > lifecycle events also shipped.
 
-**Image feature (`@edit2/image`)**
+**Image feature (`@tedditor/image`)**
 
 - [x] Image node/view with src, alt, title, width, height, alignment, link, caption. _(links work
       through the link mark; captions through `<figure>/<figcaption>`)_
@@ -776,7 +776,7 @@ Playwright coverage.
 - [x] Resize handles with aspect-ratio lock and keyboard nudging. _(pointer resizing and
       Alt+Arrow keyboard nudging ship)_
 - [x] Align/float and caption via `<figure>/<figcaption>`. _(left/center/right alignment,
-      `data-e2-float` wrapping and `<figure>`/`<figcaption>` captions ship)_
+      `data-td-float` wrapping and `<figure>`/`<figcaption>` captions ship)_
 - [x] Replace image while preserving attributes.
 - [x] Optional `srcset`/`sizes` and lazy loading. _(`srcset`/`sizes` round-trip and copy from file
       items; inserted images default to `loading="lazy"` with `imageLoading` opt-out)_
@@ -784,7 +784,7 @@ Playwright coverage.
 - [x] Image toolbar with size, align, link, replace, delete. _(align, alt, caption, link, replace
       and delete ship; size buttons missing because handles already cover resizing)_
 
-**File manager (`@edit2/file-manager`)**
+**File manager (`@tedditor/file-manager`)**
 
 - [x] `FileManagerAdapter` types and runtime validation.
 - [x] Default upload adapter with configurable endpoint, headers, field name and response mapping.
@@ -820,7 +820,7 @@ Playwright coverage.
 
 **Goal:** The two areas where most editors feel clumsy.
 
-**Tables (`@edit2/table`)**
+**Tables (`@tedditor/table`)**
 
 - [x] Table schema + `prosemirror-tables` integration.
 - [x] Insert-table grid picker (hover to choose rows/columns).
@@ -864,7 +864,7 @@ Playwright coverage.
 
 **Goal:** A source editor developers actually want to use.
 
-**Core source mode (`@edit2/source-code`)**
+**Core source mode (`@tedditor/source-code`)**
 
 - [x] Mode toggle with serialize/parse/apply flow.
 - [x] CodeMirror 6 setup: history, search, bracket matching, folding, multiple selections.
@@ -888,7 +888,7 @@ Playwright coverage.
 - [x] Theme token hints.
 - [x] Optional "insert breakpoint block" command.
 
-**Optional Monaco adapter (`@edit2/monaco`)**
+**Optional Monaco adapter (`@tedditor/monaco`)**
 
 - [ ] Same `SourceCodeEditorAdapter` interface.
 - [ ] Worker setup documented; lazy-loaded.
@@ -910,25 +910,25 @@ Playwright coverage.
 
 **Goal:** Framework-native ergonomics with one shared implementation.
 
-- [x] `<edit2-editor>` custom element:
+- [x] `<tedditor-editor>` custom element:
   - [x] Attributes and properties (`value`, `config`, `readonly`, `name`, `placeholder`).
-  - [x] `edit2:*` DOM CustomEvents with typed `detail`.
+  - [x] `tedditor:*` DOM CustomEvents with typed `detail`.
   - [x] Form-associated custom element via `ElementInternals`.
   - [x] SSR-safe import and `connectedCallback` guards.
   - [x] CDN/IIFE build for `<script type="module">` usage.
-- [x] React wrapper (`@edit2/react`):
+- [x] React wrapper (`@tedditor/react`):
   - [x] Controlled/uncontrolled `value`, `onChange`, `onReady`, `ref` imperative API.
   - [ ] StrictMode double-mount safe; config updates without recreating the editor.
     - StrictMode is covered by element mount/unmount tests. Appearance/config changes still remount
       the editor and preserve content; in-place option updates arrive with `setOptions()` in Phase 6.
   - [x] SSR placeholder; no `window` access at import.
-- [x] Vue wrapper (`@edit2/vue`):
+- [x] Vue wrapper (`@tedditor/vue`):
   - [x] `v-model`, `defineExpose`, config watchers, `onBeforeUnmount` cleanup.
   - [x] SSR/Nuxt-safe.
-- [x] Angular wrapper (`@edit2/angular`):
+- [x] Angular wrapper (`@tedditor/angular`):
   - [x] Standalone component, `ControlValueAccessor`, validators.
   - [x] `NgZone.runOutsideAngular` for typing performance.
-  - [x] `provideEdit2()` global config; SSR-safe.
+  - [x] `provideTedditor()` global config; SSR-safe.
 - [x] Shared conformance suite run against all wrappers.
   - `test/wrapper-conformance.ts` runs the same document, config, change-forwarding, read-only and
     teardown assertions against the custom element, React, Vue and Angular adapters.
@@ -943,7 +943,7 @@ Playwright coverage.
 
 ### Phase 6 — Extensibility, i18n, Theming & Accessibility (Weeks 14–15)
 
-**Goal:** Make Edit2 a platform, not a fixed feature set.
+**Goal:** Make Tedditor a platform, not a fixed feature set.
 
 **Plugin API**
 
@@ -966,7 +966,7 @@ Playwright coverage.
 
 **i18n & RTL**
 
-- [ ] Message catalogs and locale registration (`@edit2/i18n`).
+- [ ] Message catalogs and locale registration (`@tedditor/i18n`).
 - [ ] Lazy-loaded locales; English default.
 - [ ] RTL layout and logical-property audit.
 - [ ] Documentation for community translations.
@@ -1033,9 +1033,9 @@ Playwright coverage.
 
 ### Phase 9 — v1.1 Docs/Wiki Preset (2–3 weeks after 1.0)
 
-**Goal:** Make Edit2 excellent for documentation and knowledge bases without bloating the default preset.
+**Goal:** Make Tedditor excellent for documentation and knowledge bases without bloating the default preset.
 
-- [ ] `@edit2/preset-docs` package.
+- [ ] `@tedditor/preset-docs` package.
 - [ ] Heading anchors, linkable headings and auto-generated table of contents.
 - [ ] Code blocks with language picker, syntax highlighting, copy button and line numbers.
 - [ ] Markdown import/export and Markdown paste rules.
@@ -1052,7 +1052,7 @@ Playwright coverage.
 
 **Goal:** A real email-template builder, not a rich-text editor with a different label.
 
-- [ ] `@edit2/preset-email` with a constrained schema: section, columns, text, image, button, divider, spacer, social links.
+- [ ] `@tedditor/preset-email` with a constrained schema: section, columns, text, image, button, divider, spacer, social links.
 - [ ] Table-based layout renderer and inline-CSS output.
 - [ ] Email-safe HTML exporter plus plain-text version.
 - [ ] Compatibility linter: unsupported CSS, missing `alt`, width overflow, Outlook/Gmail warnings.
@@ -1165,7 +1165,7 @@ Initial targets to validate, not promises:
 
 ## 8. Release, Versioning & Governance
 
-- **Versioning:** SemVer; `@edit2/*` packages versioned together in a fixed Changesets group.
+- **Versioning:** SemVer; `@tedditor/*` packages versioned together in a fixed Changesets group.
 - **Pre-1.0:** `0.x` with documented breaking changes between minors.
 - **Dist-tags:** `next` for prereleases, `latest` for stable.
 - **Release flow:** Changesets → CI → npm provenance → GitHub release → docs deploy.
@@ -1210,7 +1210,7 @@ Initial targets to validate, not promises:
 6. **Source-mode scope:** HTML fragment only, or full HTML document editing? Recommendation: fragment by default, full document as an option.
 7. **Licensing/funding:** pure MIT + sponsors (recommended) or open-core?
 8. **Browser baseline:** modern evergreen (recommended) or legacy support?
-9. **Name:** confirm `Edit2` is acceptable after a trademark check.
+9. **Name:** confirm `Tedditor` is acceptable after a trademark check.
 
 ---
 
@@ -1219,7 +1219,7 @@ Initial targets to validate, not promises:
 **Day 1**
 
 - Confirm the decisions above and freeze the v1 scope.
-- Reserve `edit2` on npm, the `@edit2` scope, GitHub org and domain.
+- Reserve `tedditor` on npm, the `@tedditor` scope, GitHub org and domain.
 - Create the repo with MIT license and community files.
 
 **Day 2–3**

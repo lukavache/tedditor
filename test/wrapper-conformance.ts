@@ -1,23 +1,23 @@
-import type { Edit2Config, Edit2Editor } from '@edit2/dom';
+import type { TedditorConfig, TedditorEditor } from '@tedditor/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /** Common mount options accepted by every wrapper conformance adapter. */
 export interface ConformanceMountOptions {
   html?: string;
   readOnly?: boolean;
-  config?: Partial<Edit2Config>;
+  config?: Partial<TedditorConfig>;
   ariaLabel?: string;
   onChange?: (html: string) => void;
-  onReady?: (editor: Edit2Editor) => void;
+  onReady?: (editor: TedditorEditor) => void;
 }
 
 export interface ConformanceHandle {
   /** Container the wrapper renders into. */
   root: HTMLElement;
-  /** The underlying `<edit2-editor>` host. */
+  /** The underlying `<tedditor-editor>` host. */
   element: HTMLElement & {
     value: string;
-    getEditor(): Edit2Editor | null;
+    getEditor(): TedditorEditor | null;
   };
   setValue(html: string): Promise<void> | void;
   setReadOnly(readOnly: boolean): Promise<void> | void;
@@ -30,7 +30,7 @@ export interface ConformanceAdapter {
 }
 
 async function waitForEditor(element: HTMLElement): Promise<void> {
-  await vi.waitFor(() => expect(element.querySelector('.e2-prosemirror')).not.toBeNull());
+  await vi.waitFor(() => expect(element.querySelector('.td-prosemirror')).not.toBeNull());
 }
 
 /**
@@ -63,7 +63,7 @@ export function runWrapperConformanceSuite(adapter: ConformanceAdapter): void {
 
       expect(handle.element.value).toBe('<p>Hello conformance</p>');
       expect(handle.element.getAttribute('aria-label')).toBe('Conformance editor');
-      expect(handle.element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+      expect(handle.element.querySelector('.td-editor')?.getAttribute('data-theme')).toBe('dark');
     });
 
     it('updates the document through the wrapper', async () => {
@@ -76,13 +76,13 @@ export function runWrapperConformanceSuite(adapter: ConformanceAdapter): void {
       expect(handle.element.textContent).toContain('Second');
     });
 
-    it('forwards edit2:change through the wrapper API', async () => {
+    it('forwards tedditor:change through the wrapper API', async () => {
       const onChange = vi.fn();
       const handle = await mount({ html: '<p>Before</p>', onChange });
       await waitForEditor(handle.element);
 
       handle.element.dispatchEvent(
-        new CustomEvent('edit2:change', {
+        new CustomEvent('tedditor:change', {
           detail: { html: '<p>After</p>', json: {} },
           bubbles: true,
           composed: true,
@@ -109,8 +109,8 @@ export function runWrapperConformanceSuite(adapter: ConformanceAdapter): void {
       await handle.unmount();
       open.splice(open.indexOf(handle), 1);
 
-      expect(handle.root.querySelector('.e2-prosemirror')).toBeNull();
-      expect(handle.element.querySelector('.e2-prosemirror')).toBeNull();
+      expect(handle.root.querySelector('.td-prosemirror')).toBeNull();
+      expect(handle.element.querySelector('.td-prosemirror')).toBeNull();
     });
   });
 }

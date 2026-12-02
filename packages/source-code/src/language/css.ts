@@ -11,7 +11,7 @@ import { type BreakpointMap, resolveBreakpoints } from './breakpoints';
 import { offsetAt } from './offsets';
 import { customPropertyWord, THEME_TOKENS } from './tokens';
 
-const DOCUMENT_URI = 'file:///edit2-source.css';
+const DOCUMENT_URI = 'file:///tedditor-source.css';
 const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
 const CUSTOM_PROPERTY = /--[\w-]+\s*:/g;
 
@@ -84,7 +84,7 @@ function customPropertyItems(blockText: string, offset: number): CompletionItem[
   const items: CompletionItem[] = THEME_TOKENS.map((token) => ({
     label: token.name,
     kind: CompletionItemKind.Variable,
-    detail: 'Edit2 theme token',
+    detail: 'Tedditor theme token',
     documentation: token.description,
     insertText: token.name,
   }));
@@ -121,7 +121,7 @@ function breakpointItems(
     label: `(min-width: ${width}px)`,
     kind: CompletionItemKind.Snippet,
     detail: `${name} breakpoint`,
-    documentation: `Edit2 ${name} breakpoint at ${width}px.`,
+    documentation: `Tedditor ${name} breakpoint at ${width}px.`,
     insertText: `(min-width: ${width}px)`,
   }));
 }

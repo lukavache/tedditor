@@ -12,17 +12,17 @@ export * as commands from './commands';
 export { type CsvParseOptions, parseCsv } from './csv';
 export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
 export {
-  Edit2Emitter,
-  type Edit2EventMap,
   type SelectionInfo,
+  TedditorEmitter,
+  type TedditorEventMap,
   type Unsubscribe,
 } from './events';
 export {
   assertPlugin,
   createPluginRegistry,
   definePlugin,
-  type Edit2Command,
-  type Edit2Plugin,
+  type TedditorCommand,
+  type TedditorPlugin,
 } from './plugin';
 export { buildPlugins } from './plugins';
 export { sanitizeHtml } from './sanitize';
@@ -98,4 +98,4 @@ export {
   resolveBreakpoints,
 } from './spacing-box';
 export { createEditorState } from './state';
-export type { ChangePayload, Edit2Error } from './types';
+export type { ChangePayload, TedditorError } from './types';

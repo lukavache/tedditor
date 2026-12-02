@@ -214,9 +214,9 @@ importers:
 
   apps/playground:
     dependencies:
-      edit2:
+      tedditor:
         specifier: workspace:*
-        version: link:../../packages/edit2
+        version: link:../../packages/tedditor
     devDependencies:
       typescript:
         specifier: ^5.9.3
@@ -239,13 +239,13 @@ importers:
       '@angular/platform-browser':
         specifier: ^21.2.26
         version: 21.2.26(@angular/common@21.2.26(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))
-      '@edit2/angular':
+      '@tedditor/angular':
         specifier: workspace:*
         version: link:../../packages/angular
-      '@edit2/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
       rxjs:
@@ -273,13 +273,13 @@ importers:
 
   examples/react:
     dependencies:
-      '@edit2/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
-      '@edit2/react':
+      '@tedditor/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -307,13 +307,13 @@ importers:
 
   examples/vue:
     dependencies:
-      '@edit2/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../../packages/dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../../packages/file-manager
-      '@edit2/vue':
+      '@tedditor/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       vue:
@@ -335,10 +335,10 @@ importers:
 
   packages/angular:
     dependencies:
-      '@edit2/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
       tslib:
@@ -421,13 +421,13 @@ importers:
 
   packages/dom:
     dependencies:
-      '@edit2/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
-      '@edit2/source-code':
+      '@tedditor/source-code':
         specifier: workspace:*
         version: link:../source-code
       prosemirror-model:
@@ -456,28 +456,9 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/edit2:
-    dependencies:
-      '@edit2/core':
-        specifier: workspace:*
-        version: link:../core
-      '@edit2/dom':
-        specifier: workspace:*
-        version: link:../dom
-      '@edit2/file-manager':
-        specifier: workspace:*
-        version: link:../file-manager
-    devDependencies:
-      tsup:
-        specifier: ^8.5.1
-        version: 8.5.1(postcss@8.5.33)(supports-color@7.2.0)(typescript@5.9.3)(yaml@2.9.1)
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
   packages/file-manager:
     dependencies:
-      '@edit2/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -490,13 +471,13 @@ importers:
 
   packages/react:
     dependencies:
-      '@edit2/core':
+      '@tedditor/core':
         specifier: workspace:*
         version: link:../core
-      '@edit2/dom':
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
     devDependencies:
@@ -574,12 +555,31 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/vue:
+  packages/tedditor:
     dependencies:
-      '@edit2/dom':
+      '@tedditor/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tedditor/dom':
         specifier: workspace:*
         version: link:../dom
-      '@edit2/file-manager':
+      '@tedditor/file-manager':
+        specifier: workspace:*
+        version: link:../file-manager
+    devDependencies:
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(postcss@8.5.33)(supports-color@7.2.0)(typescript@5.9.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  packages/vue:
+    dependencies:
+      '@tedditor/dom':
+        specifier: workspace:*
+        version: link:../dom
+      '@tedditor/file-manager':
         specifier: workspace:*
         version: link:../file-manager
     devDependencies:

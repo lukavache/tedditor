@@ -4,9 +4,9 @@ import {
   commands,
   normalizeTextColor,
   schema,
-} from '@edit2/core';
+} from '@tedditor/core';
 import type { EditorState } from 'prosemirror-state';
-import type { Edit2Editor } from './editor';
+import type { TedditorEditor } from './editor';
 import { createSpacingPopover, type SpacingPopoverHandle } from './spacing-popover';
 import { createTablePicker, type TablePickerHandle } from './table-picker';
 
@@ -318,7 +318,7 @@ export function isCommandActive(state: EditorState, command: ToolbarCommand): bo
   }
 }
 
-function applySelect(editor: Edit2Editor, name: ToolbarSelectName, value: string): void {
+function applySelect(editor: TedditorEditor, name: ToolbarSelectName, value: string): void {
   switch (name) {
     case 'align':
       editor.setAlignment(value ? (value as AlignmentValue) : null);
@@ -336,13 +336,17 @@ function applySelect(editor: Edit2Editor, name: ToolbarSelectName, value: string
  * Applies a live color-picker value without focusing the editor. Focusing on every `input` event can
  * dismiss the native color dialog before the user finishes picking.
  */
-function applyCustomColor(editor: Edit2Editor, name: 'color' | 'highlight', value: string): void {
+function applyCustomColor(
+  editor: TedditorEditor,
+  name: 'color' | 'highlight',
+  value: string,
+): void {
   const color = normalizeTextColor(value);
   const command = name === 'color' ? commands.setTextColor(color) : commands.setHighlight(color);
   command(editor.state, editor.view.dispatch, editor.view);
 }
 
-function selectValue(editor: Edit2Editor, name: ToolbarSelectName): string {
+function selectValue(editor: TedditorEditor, name: ToolbarSelectName): string {
   switch (name) {
     case 'align':
       return editor.getAlignment() ?? '';
@@ -365,12 +369,16 @@ function inputHex(value: string): string | null {
   return `#${hex.slice(0, 6)}`;
 }
 
-function colorInputValue(editor: Edit2Editor, name: 'color' | 'highlight', value: string): string {
+function colorInputValue(
+  editor: TedditorEditor,
+  name: 'color' | 'highlight',
+  value: string,
+): string {
   const direct = value ? inputHex(value) : null;
   if (direct) return direct;
 
   if (value && typeof getComputedStyle === 'function') {
-    const property = name === 'color' ? `--e2-color-${value}` : `--e2-highlight-${value}`;
+    const property = name === 'color' ? `--td-color-${value}` : `--td-highlight-${value}`;
     const resolved = inputHex(getComputedStyle(editor.root).getPropertyValue(property).trim());
     if (resolved) return resolved;
   }
@@ -406,19 +414,19 @@ const COLLAPSE_WIDTH = 560;
 
 const FOCUSABLE = 'button, select, input';
 
-export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolbar {
+export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Toolbar {
   const element = document.createElement('div');
-  element.className = 'e2-toolbar';
+  element.className = 'td-toolbar';
   element.setAttribute('role', 'toolbar');
   element.setAttribute('aria-label', 'Formatting');
 
   const row = document.createElement('div');
-  row.className = 'e2-toolbar-row';
+  row.className = 'td-toolbar-row';
   element.append(row);
 
   const more = document.createElement('button');
   more.type = 'button';
-  more.className = 'e2-button e2-toolbar-more';
+  more.className = 'td-button td-toolbar-more';
   more.textContent = '⋯';
   more.title = 'More formatting';
   more.setAttribute('aria-label', 'More formatting');
@@ -428,7 +436,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
   element.append(more);
 
   const overflow = document.createElement('div');
-  overflow.className = 'e2-toolbar-overflow';
+  overflow.className = 'td-toolbar-overflow';
   overflow.setAttribute('role', 'group');
   overflow.setAttribute('aria-label', 'More formatting');
   overflow.hidden = true;
@@ -444,7 +452,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
   for (const item of items) {
     if (item === '|') {
       const separator = document.createElement('span');
-      separator.className = 'e2-toolbar-separator';
+      separator.className = 'td-toolbar-separator';
       separator.setAttribute('aria-hidden', 'true');
       row.append(separator);
       entries.push({ element: separator, separator: true });
@@ -457,11 +465,11 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     if (typeof normalized === 'object') {
       const config = SELECTS[normalized.name];
       const wrapper = document.createElement('span');
-      wrapper.className = 'e2-color-control';
+      wrapper.className = 'td-color-control';
       wrapper.dataset.selectControl = normalized.name;
 
       const select = document.createElement('select');
-      select.className = 'e2-select';
+      select.className = 'td-select';
       select.dataset.select = normalized.name;
       select.setAttribute('aria-label', config.label);
       select.title = config.label;
@@ -483,7 +491,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
         const colorName = normalized.name;
         const input = document.createElement('input');
         input.type = 'color';
-        input.className = 'e2-color-input';
+        input.className = 'td-color-input';
         input.dataset.colorInput = colorName;
         input.setAttribute('aria-label', `Custom ${config.label.toLowerCase()}`);
         input.title = `Custom ${config.label.toLowerCase()}`;
@@ -504,7 +512,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     const config = BUTTONS[normalized];
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'e2-button';
+    button.className = 'td-button';
     button.dataset.command = normalized;
     button.title = config.title;
     button.setAttribute('aria-label', config.title);
@@ -609,7 +617,7 @@ export function createToolbar(editor: Edit2Editor, items: ToolbarItem[]): Toolba
     for (const entry of entries) row.append(entry.element);
 
     const collapsed = row.clientWidth < COLLAPSE_WIDTH;
-    element.classList.toggle('e2-toolbar--collapsed', collapsed);
+    element.classList.toggle('td-toolbar--collapsed', collapsed);
 
     if (!collapsed) {
       closeOverflow();

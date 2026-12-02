@@ -1,15 +1,15 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Edit2Editor } from '../src';
+import { TedditorEditor } from '../src';
 
-describe('@edit2/react', () => {
+describe('@tedditor/react', () => {
   it('registers the custom element', () => {
-    expect(customElements.get('edit2-editor')).toBeTruthy();
+    expect(customElements.get('tedditor-editor')).toBeTruthy();
   });
 
   it('renders the custom element with mapped attributes', () => {
     const html = renderToStaticMarkup(
-      <Edit2Editor
+      <TedditorEditor
         defaultValue="<p>Hi</p>"
         toolbar="minimal"
         theme="dark"
@@ -18,7 +18,7 @@ describe('@edit2/react', () => {
       />,
     );
 
-    expect(html).toContain('<edit2-editor');
+    expect(html).toContain('<tedditor-editor');
     expect(html).toContain('toolbar="minimal"');
     expect(html).toContain('theme="dark"');
     expect(html).toContain('name="content"');
@@ -27,20 +27,20 @@ describe('@edit2/react', () => {
   });
 
   it('maps toolbar={false} to none and forwards read-only', () => {
-    const html = renderToStaticMarkup(<Edit2Editor toolbar={false} readOnly />);
+    const html = renderToStaticMarkup(<TedditorEditor toolbar={false} readOnly />);
 
     expect(html).toContain('toolbar="none"');
     expect(html).toContain('readonly');
   });
 
   it('disables source mode through the attribute', () => {
-    const html = renderToStaticMarkup(<Edit2Editor sourceMode={false} />);
+    const html = renderToStaticMarkup(<TedditorEditor sourceMode={false} />);
 
     expect(html).toContain('source-mode="false"');
   });
 
   it('enables the source split preview through the attribute', () => {
-    const html = renderToStaticMarkup(<Edit2Editor sourcePreview />);
+    const html = renderToStaticMarkup(<TedditorEditor sourcePreview />);
 
     expect(html).toContain('source-preview="true"');
   });

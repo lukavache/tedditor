@@ -1,34 +1,34 @@
-import type { FileManagerAdapter } from '@edit2/file-manager';
+import type { FileManagerAdapter } from '@tedditor/file-manager';
 import {
   createEditor,
-  type Edit2Config,
-  type Edit2Editor,
-  type Edit2SelectionInfo,
+  type TedditorConfig,
+  type TedditorEditor,
+  type TedditorSelectionInfo,
 } from './editor';
 import type { ToolbarItem } from './toolbar';
 
-type Theme = NonNullable<Edit2Config['theme']>;
+type Theme = NonNullable<TedditorConfig['theme']>;
 
-export interface Edit2ElementChangeDetail {
+export interface TedditorElementChangeDetail {
   html: string;
   json: Record<string, unknown>;
 }
 
-export interface Edit2ElementReadyDetail {
-  editor: Edit2Editor;
+export interface TedditorElementReadyDetail {
+  editor: TedditorEditor;
 }
 
-export type Edit2ElementSelectionDetail = Edit2SelectionInfo;
+export type TedditorElementSelectionDetail = TedditorSelectionInfo;
 
-export interface Edit2ElementEventMap {
-  'edit2:change': Edit2ElementChangeDetail;
-  'edit2:ready': Edit2ElementReadyDetail;
-  'edit2:selection': Edit2ElementSelectionDetail;
-  'edit2:focus': undefined;
-  'edit2:blur': undefined;
+export interface TedditorElementEventMap {
+  'tedditor:change': TedditorElementChangeDetail;
+  'tedditor:ready': TedditorElementReadyDetail;
+  'tedditor:selection': TedditorElementSelectionDetail;
+  'tedditor:focus': undefined;
+  'tedditor:blur': undefined;
 }
 
-export type Edit2ElementEventName = keyof Edit2ElementEventMap;
+export type TedditorElementEventName = keyof TedditorElementEventMap;
 
 const OBSERVED_ATTRIBUTES = [
   'value',
@@ -52,7 +52,7 @@ const OBSERVED_ATTRIBUTES = [
   'name',
 ];
 
-function parseToolbar(value: string | null): Edit2Config['toolbar'] | undefined {
+function parseToolbar(value: string | null): TedditorConfig['toolbar'] | undefined {
   if (value == null) return undefined;
   if (value === '' || value === 'full') return 'full';
   if (value === 'minimal') return 'minimal';
@@ -79,33 +79,33 @@ function parseTheme(value: string | null): Theme | undefined {
   return value === 'dark' || value === 'auto' ? value : 'light';
 }
 
-function parseImageLoading(value: string | null): Edit2Config['imageLoading'] {
+function parseImageLoading(value: string | null): TedditorConfig['imageLoading'] {
   if (value === 'false' || value === 'none') return false;
   if (value === 'eager') return 'eager';
   if (value === 'lazy') return 'lazy';
   return undefined;
 }
 
-function parseBreakpoints(value: string | null): Edit2Config['breakpoints'] {
+function parseBreakpoints(value: string | null): TedditorConfig['breakpoints'] {
   if (!value) return undefined;
 
   try {
     const parsed: unknown = JSON.parse(value);
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Edit2Config['breakpoints'])
+      ? (parsed as TedditorConfig['breakpoints'])
       : undefined;
   } catch {
     return undefined;
   }
 }
 
-function parseConfig(value: string | null): Partial<Edit2Config> | null {
+function parseConfig(value: string | null): Partial<TedditorConfig> | null {
   if (!value) return null;
 
   try {
     const parsed: unknown = JSON.parse(value);
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Partial<Edit2Config>)
+      ? (parsed as Partial<TedditorConfig>)
       : null;
   } catch {
     return null;
@@ -129,25 +129,25 @@ const HTMLElementBase: typeof HTMLElement =
   typeof HTMLElement === 'undefined' ? (class {} as unknown as typeof HTMLElement) : HTMLElement;
 
 /**
- * Form-associated custom element that mounts an Edit2 editor in its light DOM.
+ * Form-associated custom element that mounts an Tedditor editor in its light DOM.
  *
  * - `value` attribute sets the initial HTML; the `value` property is always current.
- * - Dispatches `edit2:change` (`detail: { html, json }`) and `edit2:ready`
+ * - Dispatches `tedditor:change` (`detail: { html, json }`) and `tedditor:ready`
  *   (`detail: { editor }`), both bubbling and composed.
  * - Participates in forms through `ElementInternals` when the browser supports it.
  */
-export class Edit2EditorElement extends HTMLElementBase {
+export class TedditorEditorElement extends HTMLElementBase {
   static formAssociated = true;
   static readonly observedAttributes = OBSERVED_ATTRIBUTES;
 
   private internals: ElementInternals | null = null;
-  private editor: Edit2Editor | null = null;
+  private editor: TedditorEditor | null = null;
   private initialHtml = '';
   private lastValue = '';
   private mountContent: string | null = null;
   private mounting = false;
   private fileManager: FileManagerAdapter | null = null;
-  private configValue: Partial<Edit2Config> | null = null;
+  private configValue: Partial<TedditorConfig> | null = null;
 
   constructor() {
     super();
@@ -159,11 +159,11 @@ export class Edit2EditorElement extends HTMLElementBase {
     }
   }
 
-  get config(): Partial<Edit2Config> | null {
+  get config(): Partial<TedditorConfig> | null {
     return this.configValue;
   }
 
-  set config(next: Partial<Edit2Config> | null) {
+  set config(next: Partial<TedditorConfig> | null) {
     this.configValue = next;
     if (this.isConnected && this.editor) this.remount();
   }
@@ -214,7 +214,7 @@ export class Edit2EditorElement extends HTMLElementBase {
     this.toggleAttribute('required', value);
   }
 
-  getEditor(): Edit2Editor | null {
+  getEditor(): TedditorEditor | null {
     return this.editor;
   }
 
@@ -332,15 +332,15 @@ export class Edit2EditorElement extends HTMLElementBase {
         breakpoints: parseBreakpoints(this.getAttribute('breakpoints')) ?? base?.breakpoints,
         fileManager: this.fileManager ?? base?.fileManager,
         onChange: ({ html }) => this.handleChange(html),
-        onSelection: (selection) => this.emit('edit2:selection', selection),
-        onFocus: () => this.emit('edit2:focus', undefined),
-        onBlur: () => this.emit('edit2:blur', undefined),
+        onSelection: (selection) => this.emit('tedditor:selection', selection),
+        onFocus: () => this.emit('tedditor:focus', undefined),
+        onBlur: () => this.emit('tedditor:blur', undefined),
         onReady: (editor) => {
           this.syncFormValue(editor.getHTML());
-          // Deferred so framework wrappers can attach `edit2:ready` listeners after mount.
+          // Deferred so framework wrappers can attach `tedditor:ready` listeners after mount.
           setTimeout(() => {
             if (this.editor !== editor) return;
-            this.emit('edit2:ready', { editor });
+            this.emit('tedditor:ready', { editor });
           }, 0);
         },
       });
@@ -371,10 +371,13 @@ export class Edit2EditorElement extends HTMLElementBase {
   private handleChange(html: string): void {
     this.lastValue = html;
     this.syncFormValue(html);
-    this.emit('edit2:change', { html, json: this.editor?.getJSON() ?? {} });
+    this.emit('tedditor:change', { html, json: this.editor?.getJSON() ?? {} });
   }
 
-  private emit<K extends Edit2ElementEventName>(name: K, detail: Edit2ElementEventMap[K]): void {
+  private emit<K extends TedditorElementEventName>(
+    name: K,
+    detail: TedditorElementEventMap[K],
+  ): void {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
@@ -399,13 +402,15 @@ export class Edit2EditorElement extends HTMLElementBase {
  * Defines the custom element. Safe to call more than once, with custom tag names, and in SSR.
  * Returns the registered constructor, or `null` when the environment has no custom elements.
  */
-export function defineEdit2Element(tagName = 'edit2-editor'): typeof Edit2EditorElement | null {
+export function defineTedditorElement(
+  tagName = 'tedditor-editor',
+): typeof TedditorEditorElement | null {
   if (typeof customElements === 'undefined') return null;
 
   const existing = customElements.get(tagName);
-  if (existing) return existing as typeof Edit2EditorElement;
+  if (existing) return existing as typeof TedditorEditorElement;
 
-  const ElementConstructor = class extends Edit2EditorElement {};
+  const ElementConstructor = class extends TedditorEditorElement {};
   customElements.define(tagName, ElementConstructor);
 
   return ElementConstructor;

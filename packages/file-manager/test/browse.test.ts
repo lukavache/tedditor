@@ -31,12 +31,12 @@ function createAdapter(overrides: Partial<FileManagerAdapter> = {}): FileManager
 }
 
 function cards(modal: ReturnType<typeof createBrowseModal>): HTMLButtonElement[] {
-  return [...modal.element.querySelectorAll<HTMLButtonElement>('.e2-browse__card')];
+  return [...modal.element.querySelectorAll<HTMLButtonElement>('.td-browse__card')];
 }
 
 afterEach(() => {
   document.body.replaceChildren();
-  document.documentElement.classList.remove('e2-browse-open');
+  document.documentElement.classList.remove('td-browse-open');
 });
 
 describe('createBrowseModal', () => {
@@ -59,7 +59,7 @@ describe('createBrowseModal', () => {
 
     await expect(promise).resolves.toEqual([CAT]);
     expect(modal.element.hidden).toBe(true);
-    expect(document.documentElement.classList.contains('e2-browse-open')).toBe(false);
+    expect(document.documentElement.classList.contains('td-browse-open')).toBe(false);
     expect(adapter.list).toHaveBeenCalledWith({ kind: 'image', limit: 24, query: '' });
 
     modal.destroy();
@@ -73,7 +73,7 @@ describe('createBrowseModal', () => {
 
     cards(modal)[0]?.click();
     cards(modal)[1]?.click();
-    expect(modal.element.querySelector<HTMLElement>('.e2-browse__count')?.textContent).toBe(
+    expect(modal.element.querySelector<HTMLElement>('.td-browse__count')?.textContent).toBe(
       '2 selected',
     );
 
@@ -104,10 +104,10 @@ describe('createBrowseModal', () => {
     const promise = modal.open();
 
     await vi.waitFor(() =>
-      expect(modal.element.querySelector<HTMLElement>('.e2-browse__empty')?.hidden).toBe(false),
+      expect(modal.element.querySelector<HTMLElement>('.td-browse__empty')?.hidden).toBe(false),
     );
     expect(
-      modal.element.querySelector<HTMLElement>('.e2-browse__empty-text')?.textContent,
+      modal.element.querySelector<HTMLElement>('.td-browse__empty-text')?.textContent,
     ).toContain('No images yet');
 
     modal.close();
@@ -148,7 +148,7 @@ describe('createBrowseModal', () => {
 
     await vi.waitFor(() => expect(cards(modal)).toHaveLength(1));
 
-    const more = modal.element.querySelector<HTMLButtonElement>('.e2-browse__more');
+    const more = modal.element.querySelector<HTMLButtonElement>('.td-browse__more');
     expect(more?.hidden).toBe(false);
     more?.click();
 
@@ -180,10 +180,10 @@ describe('createBrowseModal', () => {
     const promise = modal.open();
 
     await vi.waitFor(() =>
-      expect(modal.element.querySelector<HTMLElement>('.e2-browse__empty')?.hidden).toBe(false),
+      expect(modal.element.querySelector<HTMLElement>('.td-browse__empty')?.hidden).toBe(false),
     );
 
-    const input = modal.element.querySelector<HTMLInputElement>('.e2-file-input');
+    const input = modal.element.querySelector<HTMLInputElement>('.td-file-input');
     if (!input) throw new Error('File input is missing.');
 
     const file = new File(['x'], 'new.png', { type: 'image/png' });
@@ -213,16 +213,16 @@ describe('createBrowseModal', () => {
     const promise = modal.open();
 
     await vi.waitFor(() =>
-      expect(modal.element.querySelector<HTMLButtonElement>('.e2-browse__retry')?.hidden).toBe(
+      expect(modal.element.querySelector<HTMLButtonElement>('.td-browse__retry')?.hidden).toBe(
         false,
       ),
     );
     expect(onError).toHaveBeenCalledOnce();
-    expect(modal.element.querySelector<HTMLElement>('.e2-browse__status')?.textContent).toBe(
+    expect(modal.element.querySelector<HTMLElement>('.td-browse__status')?.textContent).toBe(
       'Could not load files.',
     );
 
-    modal.element.querySelector<HTMLButtonElement>('.e2-browse__retry')?.click();
+    modal.element.querySelector<HTMLButtonElement>('.td-browse__retry')?.click();
     await vi.waitFor(() => expect(cards(modal)).toHaveLength(1));
 
     modal.close();

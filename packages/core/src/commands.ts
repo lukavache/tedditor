@@ -277,7 +277,7 @@ export const insertHardBreak: Command = (state, dispatch) => {
 
 /**
  * Sets a spacing token on every selected block, or on the block at the cursor.
- * Spacing is stored on the node and serialized as `data-e2-spacing`.
+ * Spacing is stored on the node and serialized as `data-td-spacing`.
  */
 export function setSpacing(spacing: SpacingValue | null): Command {
   return (state, dispatch) => {

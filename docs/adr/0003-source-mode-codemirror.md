@@ -18,7 +18,7 @@ Use **CodeMirror 6** as the default source editor, with:
   diagnostics.
 - `@emmetio/codemirror6-plugin` for Emmet.
 - A Web Worker for document formatting.
-- An optional `@edit2/monaco` adapter behind the same interface.
+- An optional `@tedditor/monaco` adapter behind the same interface.
 
 ## Consequences
 
@@ -29,8 +29,8 @@ Use **CodeMirror 6** as the default source editor, with:
 
 ## Phase 0 spike results
 
-- `@edit2/source-code` exists with `createSourceEditor()`, a `SourceEditor` interface and a
-  theme driven by Edit2 CSS variables. `@edit2/dom` loads it with `import()` only when the user
+- `@tedditor/source-code` exists with `createSourceEditor()`, a `SourceEditor` interface and a
+  theme driven by Tedditor CSS variables. `@tedditor/dom` loads it with `import()` only when the user
   first toggles source mode, and exposes `editor.toggleSourceMode()`.
 - Entering source mode formats the HTML in a Web Worker and focuses CodeMirror. The formatter is a
   dependency-free function whose source is posted to a Blob worker, so the same code runs in the
@@ -40,8 +40,8 @@ Use **CodeMirror 6** as the default source editor, with:
   popup first.
 - The source header shows a lossy-markup warning when applying would drop elements, attributes or
   text the sanitizer removes. The check is conservative and runs on a debounce.
-- Completion and hover work for HTML tags/attributes, class names used in the document, Edit2
-  `--e2-*` theme tokens, custom properties and CSS inside `<style>` blocks. `@media` completion
+- Completion and hover work for HTML tags/attributes, class names used in the document, Tedditor
+  `--td-*` theme tokens, custom properties and CSS inside `<style>` blocks. `@media` completion
   lists the configured breakpoints, and `Shift-Alt-b` inserts a breakpoint block. Emmet expands
   with Tab for HTML and CSS.
 - `sourcePreview: true` adds a split pane with a sandboxed iframe (`sandbox=""`), so the preview

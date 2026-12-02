@@ -11,7 +11,7 @@ export function createPlaceholderPlugin(text: string): Plugin {
         if (doc.childCount === 1 && firstChild?.isTextblock && firstChild.content.size === 0) {
           return DecorationSet.create(doc, [
             Decoration.node(0, firstChild.nodeSize, {
-              class: 'e2-is-empty',
+              class: 'td-is-empty',
               'data-placeholder': text,
             }),
           ]);

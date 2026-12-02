@@ -1,4 +1,4 @@
-import { commands } from '@edit2/core';
+import { commands } from '@tedditor/core';
 
 /** Table commands shared by the floating toolbar and the right-click menu. */
 export const TABLE_COMMANDS = {

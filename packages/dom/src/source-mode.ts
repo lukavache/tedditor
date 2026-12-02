@@ -1,4 +1,4 @@
-import { sanitizeHtml } from '@edit2/core';
+import { sanitizeHtml } from '@tedditor/core';
 
 /** Lists each element and its attribute names so sanitizer changes are easy to spot. */
 function collectSignatures(element: Element, lines: string[]): void {

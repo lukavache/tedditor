@@ -1,8 +1,8 @@
 import { TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { createEditor, type Edit2Editor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 
-function mount(html = '<p>Intro</p>'): Edit2Editor {
+function mount(html = '<p>Intro</p>'): TedditorEditor {
   const container = document.createElement('div');
   container.innerHTML = '<div id="editor"></div>';
   document.body.append(container);
@@ -10,9 +10,9 @@ function mount(html = '<p>Intro</p>'): Edit2Editor {
   return createEditor({ target: container, content: html });
 }
 
-function tableButton(editor: Edit2Editor): HTMLButtonElement {
+function tableButton(editor: TedditorEditor): HTMLButtonElement {
   const button = editor.root.querySelector<HTMLButtonElement>(
-    '.e2-toolbar-row button[data-command="table"]',
+    '.td-toolbar-row button[data-command="table"]',
   );
 
   if (!button) throw new Error('missing table button');
@@ -24,11 +24,11 @@ describe('table picker', () => {
     const editor = mount();
     tableButton(editor).click();
 
-    const picker = editor.root.querySelector<HTMLElement>('.e2-table-picker');
+    const picker = editor.root.querySelector<HTMLElement>('.td-table-picker');
     expect(picker?.hidden).toBe(false);
 
     const cell = picker?.querySelector<HTMLButtonElement>(
-      '.e2-table-picker__cell[data-row="3"][data-column="4"]',
+      '.td-table-picker__cell[data-row="3"][data-column="4"]',
     );
     cell?.click();
 
@@ -43,7 +43,7 @@ describe('table picker', () => {
     const editor = mount();
     tableButton(editor).click();
 
-    const picker = editor.root.querySelector<HTMLElement>('.e2-table-picker');
+    const picker = editor.root.querySelector<HTMLElement>('.td-table-picker');
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 
     expect(picker?.hidden).toBe(true);
@@ -55,8 +55,8 @@ describe('table picker', () => {
     const editor = mount();
     tableButton(editor).click();
 
-    const picker = editor.root.querySelector<HTMLElement>('.e2-table-picker');
-    const first = picker?.querySelector<HTMLButtonElement>('.e2-table-picker__cell');
+    const picker = editor.root.querySelector<HTMLElement>('.td-table-picker');
+    const first = picker?.querySelector<HTMLButtonElement>('.td-table-picker__cell');
     first?.focus();
 
     first?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
@@ -72,8 +72,8 @@ describe('table picker', () => {
     const editor = mount();
     tableButton(editor).click();
 
-    const picker = editor.root.querySelector<HTMLElement>('.e2-table-picker');
-    expect(picker?.querySelector('.e2-table-picker__import')).not.toBeNull();
+    const picker = editor.root.querySelector<HTMLElement>('.td-table-picker');
+    expect(picker?.querySelector('.td-table-picker__import')).not.toBeNull();
 
     editor.destroy();
   });
@@ -82,7 +82,7 @@ describe('table picker', () => {
 describe('table toolbar', () => {
   it('shows floating table actions while the cursor is inside a table', () => {
     const editor = mount();
-    const toolbar = editor.root.querySelector<HTMLElement>('.e2-table-toolbar');
+    const toolbar = editor.root.querySelector<HTMLElement>('.td-table-toolbar');
     expect(toolbar?.hidden).toBe(true);
 
     editor.insertTable({ rows: 2, cols: 2 });
@@ -103,7 +103,7 @@ describe('table toolbar', () => {
     editor.insertTable({ rows: 2, cols: 2 });
 
     const button = editor.root.querySelector<HTMLButtonElement>(
-      '.e2-table-toolbar [data-table-command="addRowAfter"]',
+      '.td-table-toolbar [data-table-command="addRowAfter"]',
     );
     button?.click();
 
@@ -117,29 +117,29 @@ describe('table toolbar', () => {
     editor.insertTable({ rows: 2, cols: 2 });
 
     editor.root
-      .querySelector<HTMLButtonElement>('.e2-table-toolbar [data-cell-align="center"]')
+      .querySelector<HTMLButtonElement>('.td-table-toolbar [data-cell-align="center"]')
       ?.click();
-    expect(editor.getHTML()).toContain('data-e2-cell-align="center"');
+    expect(editor.getHTML()).toContain('data-td-cell-align="center"');
 
     const background = editor.root.querySelector<HTMLSelectElement>(
-      '.e2-table-toolbar [data-cell-bg]',
+      '.td-table-toolbar [data-cell-bg]',
     );
     expect(background?.value).toBe('');
     if (background) {
       background.value = 'blue';
       background.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    expect(editor.getHTML()).toContain('data-e2-cell-bg="blue"');
+    expect(editor.getHTML()).toContain('data-td-cell-bg="blue"');
 
     const border = editor.root.querySelector<HTMLSelectElement>(
-      '.e2-table-toolbar [data-cell-border]',
+      '.td-table-toolbar [data-cell-border]',
     );
     expect(border?.value).toBe('');
     if (border) {
       border.value = 'strong';
       border.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    expect(editor.getHTML()).toContain('data-e2-cell-border="strong"');
+    expect(editor.getHTML()).toContain('data-td-cell-border="strong"');
 
     editor.destroy();
   });
@@ -149,10 +149,10 @@ describe('table toolbar', () => {
     editor.insertTable({ rows: 2, cols: 2 });
 
     editor.root
-      .querySelector<HTMLButtonElement>('.e2-table-toolbar [data-table-command="caption"]')
+      .querySelector<HTMLButtonElement>('.td-table-toolbar [data-table-command="caption"]')
       ?.click();
 
-    const dialog = editor.root.querySelector<HTMLElement>('.e2-table-caption-dialog');
+    const dialog = editor.root.querySelector<HTMLElement>('.td-table-caption-dialog');
     expect(dialog).not.toBeNull();
 
     const input = dialog?.querySelector<HTMLInputElement>('input[name="caption"]');
@@ -161,7 +161,7 @@ describe('table toolbar', () => {
 
     expect(editor.getHTML()).toContain('<caption>Quarterly revenue</caption>');
     expect(editor.getTableCaption()).toBe('Quarterly revenue');
-    expect(editor.root.querySelector('.e2-table-caption-dialog')).toBeNull();
+    expect(editor.root.querySelector('.td-table-caption-dialog')).toBeNull();
 
     editor.destroy();
   });
@@ -172,10 +172,10 @@ describe('table toolbar', () => {
     editor.setTableCaption('Temporary');
 
     editor.root
-      .querySelector<HTMLButtonElement>('.e2-table-toolbar [data-table-command="caption"]')
+      .querySelector<HTMLButtonElement>('.td-table-toolbar [data-table-command="caption"]')
       ?.click();
     editor.root
-      .querySelector<HTMLButtonElement>('.e2-table-caption-dialog [data-action="remove"]')
+      .querySelector<HTMLButtonElement>('.td-table-caption-dialog [data-action="remove"]')
       ?.click();
 
     expect(editor.getHTML()).not.toContain('<caption>');
@@ -194,7 +194,7 @@ describe('table toolbar', () => {
     });
 
     editor.insertTable({ rows: 2, cols: 2 });
-    expect(editor.root.querySelector('.e2-table-toolbar')).toBeNull();
+    expect(editor.root.querySelector('.td-table-toolbar')).toBeNull();
 
     editor.destroy();
   });
@@ -205,12 +205,12 @@ describe('table context menu', () => {
     const editor = mount();
     editor.insertTable({ rows: 2, cols: 2 });
 
-    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    const cell = editor.root.querySelector<HTMLElement>('.td-prosemirror td');
     cell?.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
     );
 
-    const menu = editor.root.querySelector<HTMLElement>('.e2-table-context-menu');
+    const menu = editor.root.querySelector<HTMLElement>('.td-table-context-menu');
     expect(menu?.hidden).toBe(false);
 
     menu?.querySelector<HTMLButtonElement>('[data-table-command="addRowAfter"]')?.click();
@@ -225,12 +225,12 @@ describe('table context menu', () => {
     const editor = mount();
     editor.insertTable({ rows: 2, cols: 2 });
 
-    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    const cell = editor.root.querySelector<HTMLElement>('.td-prosemirror td');
     cell?.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
     );
 
-    const menu = editor.root.querySelector<HTMLElement>('.e2-table-context-menu');
+    const menu = editor.root.querySelector<HTMLElement>('.td-table-context-menu');
     menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
     expect(menu?.hidden).toBe(true);
@@ -248,12 +248,12 @@ describe('table context menu', () => {
     });
 
     editor.insertTable({ rows: 2, cols: 2 });
-    const cell = editor.root.querySelector<HTMLElement>('.e2-prosemirror td');
+    const cell = editor.root.querySelector<HTMLElement>('.td-prosemirror td');
     cell?.dispatchEvent(
       new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 12 }),
     );
 
-    expect(editor.root.querySelector('.e2-table-context-menu')).toBeNull();
+    expect(editor.root.querySelector('.td-table-context-menu')).toBeNull();
 
     editor.destroy();
   });
@@ -270,10 +270,10 @@ describe('table cell attributes', () => {
     expect(editor.setTableCellBorder('strong')).toBe(true);
 
     const html = editor.getHTML();
-    expect(html).toContain('data-e2-cell-align="center"');
-    expect(html).toContain('data-e2-cell-valign="bottom"');
-    expect(html).toContain('data-e2-cell-bg="yellow"');
-    expect(html).toContain('data-e2-cell-border="strong"');
+    expect(html).toContain('data-td-cell-align="center"');
+    expect(html).toContain('data-td-cell-valign="bottom"');
+    expect(html).toContain('data-td-cell-bg="yellow"');
+    expect(html).toContain('data-td-cell-border="strong"');
 
     editor.destroy();
   });
@@ -283,7 +283,7 @@ describe('table cell attributes', () => {
     editor.insertTable({ rows: 2, cols: 3 });
 
     expect(editor.toggleTableStyle('striped')).toBe(true);
-    expect(editor.getHTML()).toContain('data-e2-striped="true"');
+    expect(editor.getHTML()).toContain('data-td-striped="true"');
 
     expect(editor.distributeTableColumns()).toBe(true);
     expect(editor.getHTML().match(/data-colwidth="120"/g)).toHaveLength(6);

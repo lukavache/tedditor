@@ -1,11 +1,11 @@
 # Support
 
-Thanks for using Edit2.
+Thanks for using Tedditor.
 
 ## Where to get help
 
 - **Questions and usage help:** GitHub Discussions (once the repository is public).
-- **Bug reports:** GitHub Issues. Include the Edit2 version, browser, a minimal reproduction and
+- **Bug reports:** GitHub Issues. Include the Tedditor version, browser, a minimal reproduction and
   the actual vs expected output.
 - **Feature requests:** GitHub Issues with the problem you are trying to solve, not only the
   proposed API.
@@ -13,7 +13,7 @@ Thanks for using Edit2.
 
 ## What to include in a bug report
 
-- Edit2 version and package (`edit2`, `@edit2/core`, `@edit2/dom`, …)
+- Tedditor version and package (`tedditor`, `@tedditor/core`, `@tedditor/dom`, …)
 - Host framework and version, if any
 - Browser and OS
 - Configuration (toolbar, plugins, file-manager adapter)

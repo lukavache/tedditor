@@ -35,13 +35,13 @@ describe('images', () => {
   });
 
   it('round-trips image alignment', () => {
-    const html = '<p><img src="/uploads/cat.png" alt="" data-e2-align="center"></p>';
+    const html = '<p><img src="/uploads/cat.png" alt="" data-td-align="center"></p>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
 
   it('round-trips image floats', () => {
-    const html = '<p><img src="/uploads/cat.png" alt="" data-e2-float="left"></p>';
+    const html = '<p><img src="/uploads/cat.png" alt="" data-td-float="left"></p>';
 
     expect(serializeHtml(parseHtml(html))).toBe(html);
   });
@@ -104,7 +104,7 @@ describe('images', () => {
     const result = applyCommand(selected, commands.updateImage({ float: 'right' }));
 
     expect(result.changed).toBe(true);
-    expect(serializeHtml(result.state.doc)).toContain('data-e2-float="right"');
+    expect(serializeHtml(result.state.doc)).toContain('data-td-float="right"');
   });
 
   it('inserts an image at the cursor', () => {

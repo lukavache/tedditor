@@ -1,18 +1,18 @@
 ---
 
-"@edit2/core": minor
-"@edit2/dom": minor
-"edit2": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"tedditor": minor
 ---
 
 Add Phase 1 formatting, link and form features.
 
 Marks: superscript and subscript nodes, a named text-color palette and a named highlight palette,
-all serialized as semantic tags or `data-e2-color`/`data-e2-highlight` attributes with theme-aware
+all serialized as semantic tags or `data-td-color`/`data-td-highlight` attributes with theme-aware
 stylesheet tokens.
 
-Blocks: horizontal alignment (`left`, `center`, `right`, `justify`) serialized as `data-e2-align`,
-and task lists with checked state stored as `data-e2-checked`. Task items render a native checkbox
+Blocks: horizontal alignment (`left`, `center`, `right`, `justify`) serialized as `data-td-align`,
+and task lists with checked state stored as `data-td-checked`. Task items render a native checkbox
 node view and participate in list keyboard handling.
 
 Commands and API: `setAlignment`/`getAlignment`, `setTextColor`/`getTextColor`,
@@ -43,11 +43,11 @@ with the `bubbleMenu` and `sourceMode` config options or the matching element at
 Paste: Word and Google Docs inline `font-weight`, `font-style` and `text-decoration` styles now map
 to strong, em, underline and strikethrough marks, numeric weights such as `700` are recognised, and
 the Google Docs `font-weight: normal` wrapper no longer boldens whole pasted documents. A fixture
-suite covers Word, Google Docs, unsafe HTML, tables, lists and Edit2 attributes.
+suite covers Word, Google Docs, unsafe HTML, tables, lists and Tedditor attributes.
 
-Forms and events: `<edit2-editor>` gains `required` constraint validation through `ElementInternals`
-and re-emits `edit2:selection`, `edit2:focus` and `edit2:blur`. `createEditor()` gains `onSelection`,
+Forms and events: `<tedditor-editor>` gains `required` constraint validation through `ElementInternals`
+and re-emits `tedditor:selection`, `tedditor:focus` and `tedditor:blur`. `createEditor()` gains `onSelection`,
 `onFocus` and `onBlur` callbacks.
 
-Sanitizer: the allowlist now covers `span`, `sup`, `sub`, `data-e2-align`, `data-e2-color`,
-`data-e2-highlight`, `data-e2-task-list` and `data-e2-checked`.
+Sanitizer: the allowlist now covers `span`, `sup`, `sub`, `data-td-align`, `data-td-color`,
+`data-td-highlight`, `data-td-task-list` and `data-td-checked`.

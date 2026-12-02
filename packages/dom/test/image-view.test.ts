@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type Edit2Editor } from '../src';
+import { createEditor, type TedditorEditor } from '../src';
 import { resizedImageSize } from '../src/image-view';
 
 let container: HTMLElement;
 
-function mount(content: string): Edit2Editor {
+function mount(content: string): TedditorEditor {
   return createEditor({ target: container, content });
 }
 
@@ -81,21 +81,21 @@ describe('resizedImageSize', () => {
 describe('image node view', () => {
   it('renders four resize handles around the image', () => {
     const editor = mount(IMAGE);
-    const wrapper = container.querySelector<HTMLElement>('.e2-image');
+    const wrapper = container.querySelector<HTMLElement>('.td-image');
 
     expect(wrapper).not.toBeNull();
-    expect(wrapper?.querySelector('img.e2-image__img')?.getAttribute('src')).toBe(
+    expect(wrapper?.querySelector('img.td-image__img')?.getAttribute('src')).toBe(
       'https://cdn.example.test/a.png',
     );
-    expect(wrapper?.querySelectorAll('.e2-image__handle')).toHaveLength(4);
+    expect(wrapper?.querySelectorAll('.td-image__handle')).toHaveLength(4);
 
     editor.destroy();
   });
 
   it('applies a pointer drag as width and height attributes', () => {
     const editor = mount(IMAGE);
-    const img = container.querySelector<HTMLImageElement>('.e2-image__img');
-    const handle = container.querySelector<HTMLElement>('.e2-image__handle--se');
+    const img = container.querySelector<HTMLImageElement>('.td-image__img');
+    const handle = container.querySelector<HTMLElement>('.td-image__handle--se');
 
     expect(img && handle).toBeTruthy();
     vi.spyOn(img as HTMLImageElement, 'getBoundingClientRect').mockReturnValue({
@@ -117,15 +117,15 @@ describe('image node view', () => {
     expect(editor.getHTML()).toContain(
       '<img src="https://cdn.example.test/a.png" alt="A" width="250" height="125">',
     );
-    expect(container.querySelector('.e2-image__badge')?.textContent).toBe('250 × 125');
+    expect(container.querySelector('.td-image__badge')?.textContent).toBe('250 × 125');
 
     editor.destroy();
   });
 
   it('restores the rendered size when the drag is cancelled', () => {
     const editor = mount(IMAGE);
-    const img = container.querySelector<HTMLImageElement>('.e2-image__img');
-    const handle = container.querySelector<HTMLElement>('.e2-image__handle--se');
+    const img = container.querySelector<HTMLImageElement>('.td-image__img');
+    const handle = container.querySelector<HTMLElement>('.td-image__handle--se');
 
     vi.spyOn(img as HTMLImageElement, 'getBoundingClientRect').mockReturnValue({
       width: 200,
@@ -144,7 +144,7 @@ describe('image node view', () => {
     window.dispatchEvent(pointerEvent('pointercancel', 250, 125));
 
     expect(editor.getHTML()).toContain('width="200" height="100"');
-    expect(document.documentElement.classList.contains('e2-image-resizing')).toBe(false);
+    expect(document.documentElement.classList.contains('td-image-resizing')).toBe(false);
 
     editor.destroy();
   });

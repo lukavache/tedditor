@@ -1,9 +1,9 @@
 ---
 
-"@edit2/core": minor
-"@edit2/dom": minor
-"@edit2/file-manager": minor
-"edit2": minor
+"@tedditor/core": minor
+"@tedditor/dom": minor
+"@tedditor/file-manager": minor
+"tedditor": minor
 ---
 
 Add responsive images and native lazy loading.

@@ -45,7 +45,7 @@ function normalizeList(result: FileListResult): ListPage {
   if (!result || typeof result !== 'object' || !Array.isArray(result.items)) {
     throw new FileManagerError(
       'invalid-response',
-      'Edit2: list() must resolve with an array or { items, nextCursor }.',
+      'Tedditor: list() must resolve with an array or { items, nextCursor }.',
     );
   }
 
@@ -88,39 +88,39 @@ function focusableIn(element: HTMLElement): HTMLElement[] {
 }
 
 const TEMPLATE = `
-  <div class="e2-browse__backdrop" data-action="backdrop"></div>
-  <section class="e2-browse__panel" role="dialog" aria-modal="true" aria-labelledby="e2-browse-title">
-    <header class="e2-browse__header">
-      <h2 class="e2-browse__title" id="e2-browse-title">Choose a file</h2>
-      <button type="button" class="e2-browse__close" data-action="cancel" aria-label="Close">
+  <div class="td-browse__backdrop" data-action="backdrop"></div>
+  <section class="td-browse__panel" role="dialog" aria-modal="true" aria-labelledby="td-browse-title">
+    <header class="td-browse__header">
+      <h2 class="td-browse__title" id="td-browse-title">Choose a file</h2>
+      <button type="button" class="td-browse__close" data-action="cancel" aria-label="Close">
         <span aria-hidden="true">&times;</span>
       </button>
     </header>
-    <div class="e2-browse__toolbar">
-      <label class="e2-browse__search">
-        <span class="e2-browse__sr-only">Search files</span>
+    <div class="td-browse__toolbar">
+      <label class="td-browse__search">
+        <span class="td-browse__sr-only">Search files</span>
         <input type="search" name="query" autocomplete="off" placeholder="Search files" />
       </label>
-      <button type="button" class="e2-button e2-browse__upload">Upload</button>
+      <button type="button" class="td-button td-browse__upload">Upload</button>
     </div>
-    <p class="e2-browse__status" role="status" aria-live="polite"></p>
-    <div class="e2-browse__scroll">
-      <div class="e2-browse__grid" role="group" aria-label="Files"></div>
-      <div class="e2-browse__empty" hidden>
-        <p class="e2-browse__empty-text">No files yet.</p>
-        <button type="button" class="e2-button e2-browse__retry" hidden>Try again</button>
+    <p class="td-browse__status" role="status" aria-live="polite"></p>
+    <div class="td-browse__scroll">
+      <div class="td-browse__grid" role="group" aria-label="Files"></div>
+      <div class="td-browse__empty" hidden>
+        <p class="td-browse__empty-text">No files yet.</p>
+        <button type="button" class="td-button td-browse__retry" hidden>Try again</button>
       </div>
-      <button type="button" class="e2-button e2-browse__more" hidden>Load more</button>
+      <button type="button" class="td-button td-browse__more" hidden>Load more</button>
     </div>
-    <footer class="e2-browse__footer">
-      <span class="e2-browse__count" aria-live="polite"></span>
-      <span class="e2-browse__spacer"></span>
-      <button type="button" class="e2-button" data-action="cancel">Cancel</button>
-      <button type="button" class="e2-button e2-button--primary" data-action="confirm" disabled>
+    <footer class="td-browse__footer">
+      <span class="td-browse__count" aria-live="polite"></span>
+      <span class="td-browse__spacer"></span>
+      <button type="button" class="td-button" data-action="cancel">Cancel</button>
+      <button type="button" class="td-button td-button--primary" data-action="confirm" disabled>
         Insert
       </button>
     </footer>
-    <input class="e2-file-input" type="file" hidden />
+    <input class="td-file-input" type="file" hidden />
   </section>
 `;
 
@@ -128,17 +128,17 @@ let openDialogs = 0;
 
 function lockScroll(): void {
   openDialogs += 1;
-  if (openDialogs === 1) document.documentElement.classList.add('e2-browse-open');
+  if (openDialogs === 1) document.documentElement.classList.add('td-browse-open');
 }
 
 function unlockScroll(): void {
   openDialogs = Math.max(0, openDialogs - 1);
-  if (openDialogs === 0) document.documentElement.classList.remove('e2-browse-open');
+  if (openDialogs === 0) document.documentElement.classList.remove('td-browse-open');
 }
 
 /**
  * An accessible media browser built on the `list()` and `upload()` adapter methods. Hosts with an
- * existing media library should implement `browse()` instead; Edit2 then skips this modal.
+ * existing media library should implement `browse()` instead; Tedditor then skips this modal.
  */
 export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandle {
   const { adapter } = options;
@@ -148,28 +148,28 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
   const root = options.root ?? document.body;
 
   const element = document.createElement('div');
-  element.className = 'e2-browse';
+  element.className = 'td-browse';
   element.hidden = true;
   element.innerHTML = TEMPLATE;
 
-  const title = element.querySelector<HTMLElement>('.e2-browse__title') as HTMLElement;
+  const title = element.querySelector<HTMLElement>('.td-browse__title') as HTMLElement;
   const search = element.querySelector<HTMLInputElement>('input[name="query"]') as HTMLInputElement;
-  const uploadButton = element.querySelector<HTMLButtonElement>('.e2-browse__upload')!;
-  const fileInput = element.querySelector<HTMLInputElement>('.e2-file-input') as HTMLInputElement;
-  const status = element.querySelector<HTMLElement>('.e2-browse__status') as HTMLElement;
-  const grid = element.querySelector<HTMLElement>('.e2-browse__grid') as HTMLElement;
-  const empty = element.querySelector<HTMLElement>('.e2-browse__empty') as HTMLElement;
-  const emptyText = element.querySelector<HTMLElement>('.e2-browse__empty-text') as HTMLElement;
-  const retry = element.querySelector<HTMLButtonElement>('.e2-browse__retry') as HTMLButtonElement;
-  const more = element.querySelector<HTMLButtonElement>('.e2-browse__more') as HTMLButtonElement;
-  const count = element.querySelector<HTMLElement>('.e2-browse__count') as HTMLElement;
+  const uploadButton = element.querySelector<HTMLButtonElement>('.td-browse__upload')!;
+  const fileInput = element.querySelector<HTMLInputElement>('.td-file-input') as HTMLInputElement;
+  const status = element.querySelector<HTMLElement>('.td-browse__status') as HTMLElement;
+  const grid = element.querySelector<HTMLElement>('.td-browse__grid') as HTMLElement;
+  const empty = element.querySelector<HTMLElement>('.td-browse__empty') as HTMLElement;
+  const emptyText = element.querySelector<HTMLElement>('.td-browse__empty-text') as HTMLElement;
+  const retry = element.querySelector<HTMLButtonElement>('.td-browse__retry') as HTMLButtonElement;
+  const more = element.querySelector<HTMLButtonElement>('.td-browse__more') as HTMLButtonElement;
+  const count = element.querySelector<HTMLElement>('.td-browse__count') as HTMLElement;
   const confirm = element.querySelector<HTMLButtonElement>('[data-action="confirm"]')!;
-  const panel = element.querySelector<HTMLElement>('.e2-browse__panel') as HTMLElement;
+  const panel = element.querySelector<HTMLElement>('.td-browse__panel') as HTMLElement;
 
   title.textContent = options.title ?? (kind === 'image' ? 'Choose an image' : 'Choose a file');
 
   // Unique label per dialog so multiple editors on one page remain valid.
-  const titleId = `e2-browse-title-${Math.random().toString(36).slice(2, 9)}`;
+  const titleId = `td-browse-title-${Math.random().toString(36).slice(2, 9)}`;
   title.id = titleId;
   panel.setAttribute('aria-labelledby', titleId);
 
@@ -226,23 +226,23 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
   }
 
   function updateSelection(): void {
-    for (const card of grid.querySelectorAll<HTMLButtonElement>('.e2-browse__card')) {
+    for (const card of grid.querySelectorAll<HTMLButtonElement>('.td-browse__card')) {
       const active = selected.has(card.dataset.fileId ?? '');
       card.setAttribute('aria-pressed', String(active));
-      card.classList.toggle('e2-browse__card--selected', active);
+      card.classList.toggle('td-browse__card--selected', active);
     }
   }
 
   function createCard(item: FileItem): HTMLButtonElement {
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'e2-browse__card';
+    card.className = 'td-browse__card';
     card.dataset.fileId = item.id;
     card.setAttribute('aria-pressed', 'false');
     card.title = item.name;
 
     const thumb = document.createElement('span');
-    thumb.className = 'e2-browse__thumb';
+    thumb.className = 'td-browse__thumb';
 
     if (isImage(item)) {
       const img = document.createElement('img');
@@ -259,11 +259,11 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
     }
 
     const name = document.createElement('span');
-    name.className = 'e2-browse__name';
+    name.className = 'td-browse__name';
     name.textContent = item.name;
 
     const meta = document.createElement('span');
-    meta.className = 'e2-browse__meta';
+    meta.className = 'td-browse__meta';
     const size = formatSize(item.size);
     meta.textContent = size || item.mime;
 
@@ -376,7 +376,7 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
             ? error
             : new FileManagerError(
                 'upload-failed',
-                `Edit2: could not upload "${file.name}".`,
+                `Tedditor: could not upload "${file.name}".`,
                 error,
               ),
         );
@@ -502,16 +502,16 @@ export function createBrowseModal(options: BrowseModalOptions): BrowseModalHandl
   panel.addEventListener('dragover', (event) => {
     if (!adapter.upload) return;
     event.preventDefault();
-    panel.classList.add('e2-browse__panel--dragging');
+    panel.classList.add('td-browse__panel--dragging');
   });
   panel.addEventListener('dragleave', (event) => {
     if (event.target !== panel) return;
-    panel.classList.remove('e2-browse__panel--dragging');
+    panel.classList.remove('td-browse__panel--dragging');
   });
   panel.addEventListener('drop', (event) => {
     if (!adapter.upload) return;
     event.preventDefault();
-    panel.classList.remove('e2-browse__panel--dragging');
+    panel.classList.remove('td-browse__panel--dragging');
     void uploadFiles([...(event.dataTransfer?.files ?? [])]);
   });
 

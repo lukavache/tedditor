@@ -1,5 +1,5 @@
 {
-  "name": "edit2",
+  "name": "tedditor",
   "version": "0.0.0",
   "description": "Open-source, framework-agnostic rich text editor for CMS and admin panels.",
   "license": "MIT",
@@ -7,8 +7,8 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "unpkg": "./dist/edit2.global.js",
-  "jsdelivr": "./dist/edit2.global.js",
+  "unpkg": "./dist/tedditor.global.js",
+  "jsdelivr": "./dist/tedditor.global.js",
   "exports": {
     ".": {
       "import": {
@@ -35,9 +35,9 @@
     "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"
   },
   "dependencies": {
-    "@edit2/core": "workspace:*",
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*"
+    "@tedditor/core": "workspace:*",
+    "@tedditor/dom": "workspace:*",
+    "@tedditor/file-manager": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

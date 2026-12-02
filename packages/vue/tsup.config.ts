@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   treeshake: true,
-  external: ['@edit2/dom', '@edit2/file-manager', 'vue'],
+  external: ['@tedditor/dom', '@tedditor/file-manager', 'vue'],
 });

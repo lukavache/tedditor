@@ -46,7 +46,7 @@ import {
 } from './language/html';
 import { rangeToOffsets, severityFromDiagnostic } from './language/offsets';
 import { themeTokenAt } from './language/tokens';
-import { edit2SourceTheme } from './theme';
+import { tedditorSourceTheme } from './theme';
 import type { SourceEditor, SourceEditorOptions } from './types';
 
 function documentation(item: CompletionItem): string | undefined {
@@ -203,30 +203,30 @@ function diagnosticsSource(view: EditorView) {
 
 export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   const host = document.createElement('div');
-  host.className = 'e2-source-editor';
+  host.className = 'td-source-editor';
   const readOnly = new Compartment();
 
   const topbar = document.createElement('div');
-  topbar.className = 'e2-source-topbar';
+  topbar.className = 'td-source-topbar';
 
   const title = document.createElement('span');
-  title.className = 'e2-source-topbar__title';
+  title.className = 'td-source-topbar__title';
   title.textContent = 'HTML';
 
   const warning = document.createElement('p');
-  warning.className = 'e2-source-warning';
+  warning.className = 'td-source-warning';
   warning.setAttribute('role', 'status');
   warning.textContent =
     "Some markup isn't supported by the rich text editor and will be removed on apply.";
   warning.hidden = true;
 
   const spacer = document.createElement('span');
-  spacer.className = 'e2-source-topbar__spacer';
+  spacer.className = 'td-source-topbar__spacer';
 
   const makeButton = (label: string, action: string): HTMLButtonElement => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'e2-button';
+    button.className = 'td-button';
     button.dataset.sourceAction = action;
     button.textContent = label;
     return button;
@@ -246,7 +246,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   cancelButton.title = 'Discard changes (Escape)';
 
   const applyButton = makeButton('Apply', 'apply');
-  applyButton.classList.add('e2-button--primary');
+  applyButton.classList.add('td-button--primary');
   applyButton.title = 'Apply HTML (Mod+Enter)';
 
   const topbarItems = [formatButton, breakpointButton];
@@ -254,19 +254,19 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   topbar.append(title, warning, spacer, ...topbarItems, cancelButton, applyButton);
 
   const editorHost = document.createElement('div');
-  editorHost.className = 'e2-source-code';
+  editorHost.className = 'td-source-code';
 
   const body = document.createElement('div');
-  body.className = 'e2-source-body';
+  body.className = 'td-source-body';
   body.append(editorHost);
 
   let previewFrame: HTMLIFrameElement | null = null;
   if (options.preview) {
     previewFrame = document.createElement('iframe');
-    previewFrame.className = 'e2-source-preview';
+    previewFrame.className = 'td-source-preview';
     previewFrame.title = 'HTML preview';
     previewFrame.setAttribute('sandbox', '');
-    body.classList.add('e2-source-body--split');
+    body.classList.add('td-source-body--split');
     body.append(previewFrame);
   }
 
@@ -313,7 +313,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
         pos,
         create: () => {
           const dom = document.createElement('div');
-          dom.className = 'e2-source-hover';
+          dom.className = 'td-source-hover';
           dom.textContent = content;
           return { dom };
         },
@@ -324,7 +324,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
     search({ top: true }),
     html({ autoCloseTags: true, matchClosingTags: true }),
     syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-    edit2SourceTheme,
+    tedditorSourceTheme,
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({
       'aria-label': options.ariaLabel ?? 'HTML source',
@@ -453,7 +453,7 @@ export function createSourceEditor(options: SourceEditorOptions): SourceEditor {
   applyButton.addEventListener('click', () => options.onApply?.(view.state.doc.toString()));
 
   previewButton.addEventListener('click', () => {
-    const hidden = body.classList.toggle('e2-source-body--preview-hidden');
+    const hidden = body.classList.toggle('td-source-body--preview-hidden');
     previewButton.setAttribute('aria-pressed', hidden ? 'false' : 'true');
   });
 

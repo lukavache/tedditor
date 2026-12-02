@@ -11,7 +11,7 @@ export function assertFileManagerAdapter(value: unknown): asserts value is FileM
   if (!value || typeof value !== 'object') {
     throw new FileManagerError(
       'invalid-adapter',
-      'Edit2: fileManager must be an object implementing at least one adapter method.',
+      'Tedditor: fileManager must be an object implementing at least one adapter method.',
     );
   }
 
@@ -21,7 +21,7 @@ export function assertFileManagerAdapter(value: unknown): asserts value is FileM
   if (implemented.length === 0) {
     throw new FileManagerError(
       'invalid-adapter',
-      'Edit2: fileManager needs at least one of upload(), browse() or list().',
+      'Tedditor: fileManager needs at least one of upload(), browse() or list().',
     );
   }
 
@@ -29,7 +29,7 @@ export function assertFileManagerAdapter(value: unknown): asserts value is FileM
     if (typeof adapter[method] !== 'function') {
       throw new FileManagerError(
         'invalid-adapter',
-        `Edit2: fileManager.${method} must be a function.`,
+        `Tedditor: fileManager.${method} must be a function.`,
       );
     }
   }

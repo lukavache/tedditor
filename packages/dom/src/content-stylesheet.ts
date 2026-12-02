@@ -11,7 +11,7 @@ import {
   normalizeTextColor,
   PADDING_ATTR,
   parseBoxSpacing,
-} from '@edit2/core';
+} from '@tedditor/core';
 import type { Node as PMNode } from 'prosemirror-model';
 
 const PROPERTIES = {
@@ -38,14 +38,14 @@ function rules(scope: string, attribute: string, kind: 'margin' | 'padding', val
     .map((value) => {
       const body = declarations(kind, value);
       if (!body) return '';
-      return `[data-e2-instance="${scope}"] [${attribute}="${value}"] { ${body} }`;
+      return `[data-td-instance="${scope}"] [${attribute}="${value}"] { ${body} }`;
     })
     .filter(Boolean)
     .join('\n');
 }
 
 function widthRule(scope: string, value: string): string {
-  const selector = `[data-e2-instance="${scope}"] [${BLOCK_WIDTH_ATTR}="${value}"]`;
+  const selector = `[data-td-instance="${scope}"] [${BLOCK_WIDTH_ATTR}="${value}"]`;
 
   if (value === 'full') return `${selector} { width: 100%; }`;
 
@@ -71,7 +71,7 @@ function customColorRules(
     .map((value) => {
       const color = normalizeTextColor(value);
       if (!color?.startsWith('#')) return '';
-      return `[data-e2-instance="${scope}"] [${attribute}="${color}"] { ${property}: ${color}; }`;
+      return `[data-td-instance="${scope}"] [${attribute}="${color}"] { ${property}: ${color}; }`;
     })
     .filter(Boolean)
     .join('\n');
@@ -85,7 +85,7 @@ function indent(css: string): string {
 }
 
 function wrapBreakpoint(minWidth: number, css: string): string {
-  const container = `@container e2-content (min-width: ${minWidth}px) {\n${indent(css)}\n}`;
+  const container = `@container td-content (min-width: ${minWidth}px) {\n${indent(css)}\n}`;
   const fallback = `@supports not (container-type: inline-size) {\n  @media (min-width: ${minWidth}px) {\n${indent(css)}\n  }\n}`;
 
   return `${container}\n${fallback}`;
@@ -134,11 +134,11 @@ export class ContentStyleSheet {
     nonce?: string | null,
   ) {
     instanceCounter += 1;
-    this.scope = `e2-${instanceCounter}`;
-    root.dataset.e2Instance = this.scope;
+    this.scope = `td-${instanceCounter}`;
+    root.dataset.tdInstance = this.scope;
 
     this.style = document.createElement('style');
-    this.style.dataset.e2Spacing = '';
+    this.style.dataset.tdSpacing = '';
     if (nonce) this.style.nonce = nonce;
     root.append(this.style);
   }

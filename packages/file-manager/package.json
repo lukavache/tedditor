@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/file-manager",
+  "name": "@tedditor/file-manager",
   "version": "0.0.0",
-  "description": "File-manager adapter contract and default upload adapter for Edit2.",
+  "description": "File-manager adapter contract and default upload adapter for Tedditor.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -33,7 +33,7 @@
     "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"
   },
   "dependencies": {
-    "@edit2/core": "workspace:*"
+    "@tedditor/core": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.5.1",

@@ -1,23 +1,23 @@
 [
   {
-    "name": "@edit2/core (ESM)",
+    "name": "@tedditor/core (ESM)",
     "path": "packages/core/dist/index.js",
     "limit": "90 kB"
   },
   {
-    "name": "@edit2/dom (ESM, lazy source mode excluded)",
+    "name": "@tedditor/dom (ESM, lazy source mode excluded)",
     "path": "packages/dom/dist/index.js",
-    "ignore": ["@edit2/source-code"],
+    "ignore": ["@tedditor/source-code"],
     "limit": "111 kB"
   },
   {
-    "name": "edit2 (meta, ESM, lazy source mode excluded)",
-    "path": "packages/edit2/dist/index.js",
-    "ignore": ["@edit2/source-code"],
+    "name": "tedditor (meta, ESM, lazy source mode excluded)",
+    "path": "packages/tedditor/dist/index.js",
+    "ignore": ["@tedditor/source-code"],
     "limit": "112 kB"
   },
   {
-    "name": "@edit2/source-code (lazy chunk)",
+    "name": "@tedditor/source-code (lazy chunk)",
     "path": "packages/source-code/dist/index.js",
     "limit": "420 kB"
   }

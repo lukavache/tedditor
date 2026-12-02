@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Edit2Emitter } from '../src/events';
+import { TedditorEmitter } from '../src/events';
 import { createPluginRegistry, definePlugin } from '../src/plugin';
 
 interface Events {
@@ -7,9 +7,9 @@ interface Events {
   change: { html: string };
 }
 
-describe('Edit2Emitter', () => {
+describe('TedditorEmitter', () => {
   it('delivers payloads and supports unsubscribe', () => {
-    const emitter = new Edit2Emitter<Events>();
+    const emitter = new TedditorEmitter<Events>();
     const change = vi.fn();
     const unsubscribe = emitter.on('change', change);
 
@@ -23,7 +23,7 @@ describe('Edit2Emitter', () => {
   });
 
   it('supports once and void payloads', () => {
-    const emitter = new Edit2Emitter<Events>();
+    const emitter = new TedditorEmitter<Events>();
     const ready = vi.fn();
 
     emitter.once('ready', ready);
@@ -34,7 +34,7 @@ describe('Edit2Emitter', () => {
   });
 
   it('clears every listener', () => {
-    const emitter = new Edit2Emitter<Events>();
+    const emitter = new TedditorEmitter<Events>();
 
     emitter.on('ready', vi.fn());
     emitter.on('change', vi.fn());

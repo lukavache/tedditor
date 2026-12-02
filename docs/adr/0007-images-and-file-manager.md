@@ -25,12 +25,12 @@ The base schema gets an `image` node:
   changed instead of relying on a numeric position.
 
 A block `figure`/`figcaption` node, alignment, an alt-text prompt and link-wrapping belong to the
-future `@edit2/image` package. Corner-handle resizing is part of this spike. The plugin API does not
-exist yet, so the inline node lives in `@edit2/core` and its interactive view in `@edit2/dom`.
+future `@tedditor/image` package. Corner-handle resizing is part of this spike. The plugin API does not
+exist yet, so the inline node lives in `@tedditor/core` and its interactive view in `@tedditor/dom`.
 
 ### File manager
 
-`@edit2/file-manager` defines the host-facing contract:
+`@tedditor/file-manager` defines the host-facing contract:
 
 ```ts
 interface FileManagerAdapter {
@@ -59,11 +59,11 @@ interface FileManagerAdapter {
 1. The toolbar image button (or a drop/paste) produces `File` objects.
 2. `insertImageFile()` inserts a local `blob:` preview immediately when the browser supports object
    URLs, so the image appears before the upload finishes.
-3. The adapter uploads with progress callbacks. The editor emits `edit2:upload-start`,
-   `edit2:upload-progress`, `edit2:upload-success` and `edit2:upload-error` on its root.
+3. The adapter uploads with progress callbacks. The editor emits `tedditor:upload-start`,
+   `tedditor:upload-progress`, `tedditor:upload-success` and `tedditor:upload-error` on its root.
 4. `commands.updateImage(attrs, uploadId)` swaps the preview for the stored URL and applies
    `alt`, `width` and `height` from the adapter.
-5. On failure the preview is removed, `onError` runs and `edit2:upload-error` fires. The document is
+5. On failure the preview is removed, `onError` runs and `tedditor:upload-error` fires. The document is
    never left with a broken image node.
 6. Without an adapter, the file is read as a data URL. This keeps the playground and offline
    prototypes working, at the cost of large HTML.
@@ -73,7 +73,7 @@ testable with Playwright's file chooser.
 
 ### Editing interactions
 
-`@edit2/dom` registers an `image` node view rather than relying on the raw `toDOM` output:
+`@tedditor/dom` registers an `image` node view rather than relying on the raw `toDOM` output:
 
 - Hovering or selecting the image reveals four 10 px corner handles. Handles use diagonal
   `nwse-resize` / `nesw-resize` cursors; the body uses `grab` and switches to `grabbing` while
@@ -103,7 +103,7 @@ testable with Playwright's file chooser.
 
 ## Open work
 
-- `@edit2/image`: figure/caption, alignment, alt-text prompt, replace, image toolbar and advanced
+- `@tedditor/image`: figure/caption, alignment, alt-text prompt, replace, image toolbar and advanced
   resizing (edge handles, free aspect ratio, numeric input).
 - Browse modal, attachment/link picker and `browse()` handoff demo.
 - Example adapters for local Express, S3 presigned URLs and Cloudinary.

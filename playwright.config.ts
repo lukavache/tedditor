@@ -32,7 +32,7 @@ export default defineConfig({
     launchOptions: isRoot ? { args: ['--no-sandbox'] } : undefined,
   },
   webServer: {
-    command: 'pnpm --filter @edit2/playground dev:test',
+    command: 'pnpm --filter @tedditor/playground dev:test',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

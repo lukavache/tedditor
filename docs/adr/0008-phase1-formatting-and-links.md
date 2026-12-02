@@ -18,19 +18,19 @@ Two constraints dominate:
 
 ## Decision
 
-**Alignment** is a `data-e2-align` attribute on paragraphs and headings with values `left | center |
+**Alignment** is a `data-td-align` attribute on paragraphs and headings with values `left | center |
 right | justify | null`. It is rendered by the stylesheet, not by inline `text-align`.
 
 **Colours** use a fixed named palette (`red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`)
-stored as `data-e2-color` and `data-e2-highlight` on `<span>`. The stylesheet maps names to
+stored as `data-td-color` and `data-td-highlight` on `<span>`. The stylesheet maps names to
 theme-aware CSS variables, including separate dark-theme values. Arbitrary hex/RGB input is rejected
 by the schema rather than sanitised into a style attribute. A custom palette can be layered on top
 with CSS variables until a token-registration API exists.
 
 **Superscript and subscript** are ordinary marks serialized as `<sup>` and `<sub>`.
 
-**Task lists** are first-class nodes: `task_list` (`ul[data-e2-task-list]`) contains `task_item`
-(`li[data-e2-checked]`). A task item stores `checked` and owns a paragraph, like `list_item`. The
+**Task lists** are first-class nodes: `task_list` (`ul[data-td-task-list]`) contains `task_item`
+(`li[data-td-checked]`). A task item stores `checked` and owns a paragraph, like `list_item`. The
 editor renders it through a node view with a native checkbox outside `contentDOM`, so the checkbox is
 not serialized and does not become editable content. The task item types are passed to
 `splitListItem`, `liftListItem` and `sinkListItem`, so Enter/Tab behave like other lists.
@@ -49,7 +49,7 @@ through `setFormValue`.
 
 ## Consequences
 
-- New `data-e2-*` attributes and `<span>`/`<sup>`/`<sub>` are additive changes to the sanitizer
+- New `data-td-*` attributes and `<span>`/`<sup>`/`<sub>` are additive changes to the sanitizer
   allowlist and the HTML contract.
 - Theme support is a stylesheet concern; source mode shows the same compact, readable attributes as
   spacing.

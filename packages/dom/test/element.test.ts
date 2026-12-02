@@ -1,17 +1,17 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineEdit2Element, type Edit2EditorElement } from '../src';
+import { defineTedditorElement, type TedditorEditorElement } from '../src';
 
 let counter = 0;
 
-function createElement(tag: string): Edit2EditorElement {
-  return document.createElement(tag) as Edit2EditorElement;
+function createElement(tag: string): TedditorEditorElement {
+  return document.createElement(tag) as TedditorEditorElement;
 }
 
 function defineTag(): string {
   counter += 1;
-  const tag = `edit2-test-${counter}`;
-  defineEdit2Element(tag);
+  const tag = `tedditor-test-${counter}`;
+  defineTedditorElement(tag);
   return tag;
 }
 
@@ -19,7 +19,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('edit2-editor element', () => {
+describe('tedditor-editor element', () => {
   it('mounts an editor from its light DOM and exposes the value', () => {
     const tag = defineTag();
     const element = createElement(tag);
@@ -27,7 +27,7 @@ describe('edit2-editor element', () => {
     document.body.append(element);
 
     expect(element.getEditor()).not.toBeNull();
-    expect(element.querySelector('.e2-prosemirror')).not.toBeNull();
+    expect(element.querySelector('.td-prosemirror')).not.toBeNull();
     expect(element.value).toBe('<p>Hello</p>');
   });
 
@@ -51,11 +51,11 @@ describe('edit2-editor element', () => {
     expect(element.value).toBe('<h2>Updated</h2>');
   });
 
-  it('dispatches edit2:change with the serialized HTML', () => {
+  it('dispatches tedditor:change with the serialized HTML', () => {
     const tag = defineTag();
     const element = createElement(tag);
     const events: CustomEvent<{ html: string }>[] = [];
-    element.addEventListener('edit2:change', (event) => {
+    element.addEventListener('tedditor:change', (event) => {
       events.push(event as CustomEvent<{ html: string }>);
     });
     document.body.append(element);
@@ -67,11 +67,11 @@ describe('edit2-editor element', () => {
     expect(events[0]?.bubbles).toBe(true);
   });
 
-  it('dispatches edit2:ready with the editor', async () => {
+  it('dispatches tedditor:ready with the editor', async () => {
     const tag = defineTag();
     const element = createElement(tag);
     const ready: unknown[] = [];
-    element.addEventListener('edit2:ready', (event) => {
+    element.addEventListener('tedditor:ready', (event) => {
       ready.push((event as CustomEvent<{ editor: unknown }>).detail.editor);
     });
     document.body.append(element);
@@ -102,7 +102,7 @@ describe('edit2-editor element', () => {
     element.setAttribute('placeholder', 'Type here');
 
     expect(element.value).toBe('<p>Keep me</p>');
-    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+    expect(element.querySelector('.td-editor')?.getAttribute('data-theme')).toBe('dark');
   });
 
   it('restores initial content on form reset', () => {
@@ -137,7 +137,7 @@ describe('edit2-editor element', () => {
     element.config = { theme: 'dark', toolbar: 'minimal' };
     document.body.append(element);
 
-    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+    expect(element.querySelector('.td-editor')?.getAttribute('data-theme')).toBe('dark');
     expect(element.value).toBe('<p>Config</p>');
   });
 
@@ -147,7 +147,7 @@ describe('edit2-editor element', () => {
     element.setAttribute('config', '{"theme":"dark"}');
     document.body.append(element);
 
-    expect(element.querySelector('.e2-editor')?.getAttribute('data-theme')).toBe('dark');
+    expect(element.querySelector('.td-editor')?.getAttribute('data-theme')).toBe('dark');
   });
 
   it('exposes the disabled state through readOnly', () => {
@@ -165,7 +165,7 @@ describe('edit2-editor element', () => {
     const element = createElement(tag);
     element.innerHTML = '<p>Select me</p>';
     const selections: unknown[] = [];
-    element.addEventListener('edit2:selection', (event) => {
+    element.addEventListener('tedditor:selection', (event) => {
       selections.push((event as CustomEvent).detail);
     });
     document.body.append(element);

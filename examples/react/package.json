@@ -1,5 +1,5 @@
 {
-  "name": "@edit2/example-react",
+  "name": "@tedditor/example-react",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@edit2/dom": "workspace:*",
-    "@edit2/file-manager": "workspace:*",
-    "@edit2/react": "workspace:*",
+    "@tedditor/dom": "workspace:*",
+    "@tedditor/file-manager": "workspace:*",
+    "@tedditor/react": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

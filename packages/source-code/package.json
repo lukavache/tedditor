@@ -1,7 +1,7 @@
 {
-  "name": "@edit2/source-code",
+  "name": "@tedditor/source-code",
   "version": "0.0.0",
-  "description": "CodeMirror-based source mode with IDE features for Edit2.",
+  "description": "CodeMirror-based source mode with IDE features for Tedditor.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
