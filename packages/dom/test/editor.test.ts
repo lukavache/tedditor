@@ -1,6 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, type TedditorEditor } from '../src';
+import { autosave, createEditor, type TedditorEditor, wordCount } from '../src';
 
 let container: HTMLElement;
 
@@ -379,6 +379,270 @@ describe('command chains and plugins', () => {
       (button) => button.getAttribute('data-command'),
     );
     expect(buttons).toEqual(['bold', 'italic']);
+
+    editor.destroy();
+  });
+});
+
+describe('plugin lifecycle, slots and reference plugins', () => {
+  it('runs setup with merged options and cleans up on destroy', () => {
+    const setup = vi.fn();
+    const cleanup = vi.fn();
+
+    const editor = mount({
+      plugins: [
+        {
+          name: 'lifecycle',
+          options: { greeting: 'Hi', count: 1 },
+          setup(context, options) {
+            setup(context.plugin, options);
+            return cleanup;
+          },
+        },
+      ],
+    });
+
+    expect(setup).toHaveBeenCalledWith('lifecycle', { greeting: 'Hi', count: 1 });
+    expect(cleanup).not.toHaveBeenCalled();
+
+    editor.destroy();
+
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds custom toolbar buttons and render slots', () => {
+    const run = vi.fn();
+    const editor = mount({
+      toolbar: ['bold'],
+      plugins: [
+        {
+          name: 'custom-toolbar',
+          toolbarStart: [
+            {
+              type: 'button',
+              name: 'hello',
+              title: 'Say hello',
+              label: 'Hello',
+              isActive: () => true,
+              run,
+            },
+          ],
+          toolbar: [
+            {
+              type: 'render',
+              name: 'badge',
+              render() {
+                const badge = document.createElement('span');
+                badge.className = 'custom-badge';
+                badge.textContent = 'Beta';
+                return badge;
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    const button = container.querySelector<HTMLButtonElement>(
+      '.td-toolbar button[data-command="hello"]',
+    );
+    expect(button?.textContent).toBe('Hello');
+    expect(button?.getAttribute('aria-pressed')).toBe('true');
+
+    button?.click();
+    expect(run).toHaveBeenCalledWith(editor);
+
+    const badge = container.querySelector<HTMLElement>('.td-toolbar [data-slot="badge"]');
+    expect(badge?.textContent).toBe('Beta');
+
+    editor.destroy();
+  });
+
+  it('renders plugin status-bar contributions with word counts', () => {
+    const editor = mount({
+      content: '<p>Hello world</p>',
+      plugins: [
+        {
+          name: 'words',
+          statusBar: [
+            (instance) => {
+              const element = document.createElement('span');
+              element.className = 'word-count';
+              const handle = {
+                element,
+                update() {
+                  element.textContent = String(instance.getText().trim().split(/\s+/).length);
+                },
+              };
+              handle.update();
+              return handle;
+            },
+          ],
+        },
+      ],
+    });
+
+    const statusBar = container.querySelector('.td-statusbar');
+    expect(statusBar?.textContent).toContain('2');
+
+    editor.view.dispatch(editor.state.tr.insertText(' again', 6));
+    expect(container.querySelector('.td-statusbar')?.textContent).toContain('3');
+
+    editor.destroy();
+  });
+
+  it('ships a word-count reference plugin', () => {
+    const editor = mount({ content: '<p>Hello world</p>', plugins: [wordCount()] });
+
+    expect(container.querySelector('.td-statusbar')?.textContent).toBe('2 words · 10 characters');
+
+    editor.destroy();
+  });
+
+  it('supports autosave after edits settle', () => {
+    vi.useFakeTimers();
+
+    try {
+      const onSave = vi.fn();
+      const editor = mount({ plugins: [autosave({ delay: 100, onSave })] });
+
+      editor.view.dispatch(editor.state.tr.insertText('!', 1));
+      expect(onSave).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(100);
+      expect(onSave).toHaveBeenCalledWith('<p>!Hello</p>');
+
+      editor.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('disables the status bar when asked', () => {
+    const editor = mount({ plugins: [wordCount()], statusBar: false });
+
+    expect(container.querySelector('.td-statusbar')).toBeNull();
+
+    editor.destroy();
+  });
+});
+
+describe('runtime configuration', () => {
+  it('switches theme, class names and aria labels through setOptions', () => {
+    const editor = mount({ theme: 'light', classNames: { root: 'first-root' } });
+
+    editor.setOptions({
+      theme: 'dark',
+      classNames: { root: 'second-root', content: 'second-content' },
+      ariaLabel: 'Article body',
+    });
+
+    expect(editor.root.dataset.theme).toBe('dark');
+    expect(editor.root.classList.contains('first-root')).toBe(false);
+    expect(editor.root.classList.contains('second-root')).toBe(true);
+    expect(container.querySelector('.td-content')?.classList.contains('second-content')).toBe(true);
+    expect(container.querySelector('.td-prosemirror')?.getAttribute('aria-label')).toBe(
+      'Article body',
+    );
+
+    editor.destroy();
+  });
+
+  it('rebuilds the toolbar and direction when the locale changes', () => {
+    const editor = mount({
+      i18n: { locale: 'de', messages: { 'toolbar.ariaLabel': 'Formatierung' } },
+    });
+
+    expect(container.querySelector('.td-toolbar')?.getAttribute('aria-label')).toBe('Formatierung');
+
+    editor.setOptions({ i18n: { locale: 'ar' } });
+
+    expect(editor.root.getAttribute('dir')).toBe('rtl');
+    expect(container.querySelector('.td-toolbar')?.getAttribute('aria-label')).toBe('Formatting');
+
+    editor.destroy();
+  });
+
+  it('rejects immutable keys in setOptions', () => {
+    const editor = mount();
+
+    expect(() => editor.setOptions({ target: document.body })).toThrow(/cannot change "target"/);
+    expect(() => editor.setOptions({ content: '<p>Nope</p>' })).toThrow(/use setContent/);
+    expect(() => editor.setOptions({ plugins: [] })).toThrow(/cannot change "plugins"/);
+
+    editor.destroy();
+  });
+
+  it('overrides default keyboard shortcuts', () => {
+    const editor = mount({ shortcuts: { 'Mod-b': 'italic' } });
+
+    selectAll(editor);
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'b',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+
+    expect(editor.getHTML()).toBe('<p><em>Hello</em></p>');
+
+    editor.destroy();
+  });
+
+  it('toggles the source toggle when sourceMode changes', () => {
+    const editor = mount({ toolbar: ['bold', 'source'] });
+
+    expect(container.querySelector('button[data-command="source"]')).not.toBeNull();
+
+    editor.setOptions({ sourceMode: false });
+
+    expect(container.querySelector('button[data-command="source"]')).toBeNull();
+
+    editor.destroy();
+  });
+});
+
+describe('content helpers and announcements', () => {
+  it('reads plain text and replaces the document', () => {
+    const editor = mount({ content: '<h2>Title</h2><p>Body text</p>' });
+
+    expect(editor.getText()).toBe('Title\n\nBody text');
+
+    editor.setContent('<p>Replaced</p>');
+    expect(editor.getHTML()).toBe('<p>Replaced</p>');
+    expect(editor.getText()).toBe('Replaced');
+
+    editor.destroy();
+  });
+
+  it('inserts inline content at the selection', () => {
+    const editor = mount();
+
+    editor.insertContent('<strong>Hi</strong>');
+
+    expect(editor.getHTML()).toBe('<p><strong>Hi</strong>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('refuses to insert content while read-only', () => {
+    const editor = mount({ readOnly: true });
+
+    expect(editor.insertContent('<p>Nope</p>')).toBe(false);
+    expect(editor.getHTML()).toBe('<p>Hello</p>');
+
+    editor.destroy();
+  });
+
+  it('announces messages through the polite live region', async () => {
+    const editor = mount();
+
+    editor.announce('Saved');
+    await Promise.resolve();
+
+    expect(container.querySelector('.td-announcer')?.textContent).toBe('Saved');
 
     editor.destroy();
   });

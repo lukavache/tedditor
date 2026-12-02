@@ -8,13 +8,18 @@
     "name": "@tedditor/dom (ESM, lazy source mode excluded)",
     "path": "packages/dom/dist/index.js",
     "ignore": ["@tedditor/source-code"],
-    "limit": "111 kB"
+    "limit": "114 kB"
   },
   {
     "name": "tedditor (meta, ESM, lazy source mode excluded)",
     "path": "packages/tedditor/dist/index.js",
     "ignore": ["@tedditor/source-code"],
-    "limit": "112 kB"
+    "limit": "115 kB"
+  },
+  {
+    "name": "@tedditor/i18n (ESM)",
+    "path": "packages/i18n/dist/index.js",
+    "limit": "12 kB"
   },
   {
     "name": "@tedditor/source-code (lazy chunk)",
