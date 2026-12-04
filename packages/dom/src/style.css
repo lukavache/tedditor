@@ -93,7 +93,6 @@
     display: flex;
     flex-direction: column;
     min-height: 16rem;
-    overflow: hidden;
     color: var(--td-color-text);
     background: var(--td-color-bg);
     border: 1px solid var(--td-color-border);
@@ -125,7 +124,8 @@
   }
 
   .td-toolbar {
-    position: relative;
+    position: sticky;
+    inset-block-start: 0;
     z-index: 5;
     display: flex;
     align-items: center;
@@ -133,6 +133,8 @@
     padding: var(--td-space-2);
     background: var(--td-color-surface);
     border-bottom: 1px solid var(--td-color-border);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
   }
 
   .td-toolbar-row {
@@ -2029,6 +2031,8 @@
     line-height: 1.4;
     background: var(--td-color-surface);
     border-block-start: 1px solid var(--td-color-border);
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
   }
 
   .td-statusbar__item {
@@ -2036,6 +2040,83 @@
     align-items: center;
     gap: var(--td-space-1);
     white-space: nowrap;
+  }
+}
+
+@layer td.components {
+  /*
+   * Mobile and touch pass.
+   *
+   * The toolbar sticks to the top of the scrolling container (or the viewport when the page
+   * scrolls); the content area handles momentum scrolling and keeps wide tables inside the
+   * editor. These rules cover the remaining touch concerns: larger targets, no tap highlight,
+   * comfortable scroll padding for the virtual keyboard, and a viewport cap when a host stretches
+   * the editor to the full screen.
+   */
+  .td-content {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--td-space-4);
+  }
+
+  .td-content .td-prosemirror {
+    scroll-margin-block: var(--td-space-4);
+  }
+
+  @supports (height: 100dvh) {
+    .td-editor {
+      max-height: 100dvh;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .td-content {
+      padding: var(--td-space-4);
+    }
+
+    .td-editor {
+      min-height: 14rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .td-editor {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .td-button,
+    .td-toolbar-more,
+    .td-table-toolbar__button,
+    .td-image-toolbar__button,
+    .td-menu-button,
+    .td-emoji-button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .td-select,
+    .td-color-input,
+    .td-input {
+      min-height: 2.75rem;
+    }
+
+    .td-button,
+    .td-select,
+    .td-color-input,
+    .td-slash-menu__item,
+    .td-mention-menu__item,
+    .td-table-context-menu__item,
+    .td-toolbar-more {
+      touch-action: manipulation;
+    }
+
+    .td-toolbar {
+      padding-block: var(--td-space-1);
+    }
+
+    .td-toolbar-separator {
+      height: 1.75rem;
+    }
   }
 }
 

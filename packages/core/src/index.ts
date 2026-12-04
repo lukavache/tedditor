@@ -10,7 +10,12 @@ export type {
 } from './commands';
 export * as commands from './commands';
 export { type CsvParseOptions, parseCsv } from './csv';
-export { normalizeFigureHtml, parseHtml, serializeHtml } from './document';
+export {
+  normalizeFigureHtml,
+  normalizePastedHtml,
+  parseHtml,
+  serializeHtml,
+} from './document';
 export {
   type SelectionInfo,
   TedditorEmitter,

@@ -985,7 +985,9 @@ Playwright coverage.
 - [x] ARIA toolbar, menus, dialogs, tooltips and live announcements.
 - [x] Focus trap/restore for dialogs.
 - [x] Visible focus, reduced motion, forced-colors support.
-- [ ] `axe` tests in Playwright; manual NVDA/VoiceOver pass. _(axe suite added; manual assistive-tech pass pending)_
+- [x] `axe` tests in Playwright.
+- [x] Manual VoiceOver smoke test on macOS. _(Maintainer reported that the flows they tried read well. Full checklist coverage was not recorded.)_
+- [ ] Manual NVDA pass on Windows.
 - [x] Documented accessibility conformance.
 
 **Deliverables:** `0.8.0-rc.1`.
@@ -998,20 +1000,34 @@ Playwright coverage.
 
 **Goal:** Production confidence and a frozen API.
 
-- [ ] API freeze candidate; semver and deprecation policy published.
-- [ ] Browser matrix: Chrome/Edge, Firefox, Safari, iOS Safari, Android Chrome.
-- [ ] Mobile pass: virtual keyboard, sticky toolbar, touch selection, larger targets.
-- [ ] IME/composition tests (Japanese, Korean, Chinese), emoji and combining characters.
-- [ ] Paste corpus expanded: Word, Google Docs, Excel, Notion, web pages, malformed HTML.
-- [ ] XSS/sanitizer fuzz tests (`fast-check`) and security review.
-- [ ] CSP/Trusted Types documentation and verification.
-- [ ] Performance benchmarks: 1 MB document, 5k blocks, 100 tables; input latency and memory after destroy.
-- [ ] Bundle budgets verified for core, full preset and lazy chunks.
-- [ ] Dependency/license audit, SBOM and third-party notices.
-- [ ] Docs coverage audit; every public API documented.
-- [ ] Migration guides from Jodit, TinyMCE, CKEditor 5 and Tiptap.
+- [x] API freeze candidate; semver and deprecation policy published. (`docs/api-stability.md`)
+- [x] Browser matrix: Chrome/Edge, Firefox, Safari, iOS Safari, Android Chrome. _(Automated
+      smoke/mobile projects are in `playwright.config.ts`; the manual device pass is documented in
+      `docs/browser-support.md`.)_
+- [x] Mobile pass: virtual keyboard, sticky toolbar, touch selection, larger targets. _(Sticky
+      toolbar, 44px touch targets, scroll padding, momentum scrolling and CJK/emoji input are in
+      place; the real-device keyboard pass remains in `docs/browser-support.md`.)_
+- [x] IME/composition tests (Japanese, Korean, Chinese), emoji and combining characters. (`e2e/ime.spec.ts`)
+- [x] Paste corpus expanded: Word, Google Docs, Excel, Notion, web pages, malformed HTML.
+      (`packages/core/test/paste.test.ts`; Word lists now become real lists.)
+- [x] XSS/sanitizer fuzz tests (`fast-check`) and security review. (`packages/core/test/sanitize-fuzz.test.ts`, `docs/security.md`)
+- [x] CSP/Trusted Types documentation and verification. (`docs/security.md`, nonce test in `packages/dom/test/spacing.test.ts`)
+- [x] Performance benchmarks: 1 MB document, 5k blocks, 100 tables.
+      (`packages/core/bench/document.bench.ts`, `pnpm bench`, `docs/performance.md`)
+- [x] Browser input-latency and memory-after-destroy benchmark.
+      (`e2e/performance.spec.ts`, `pnpm bench:browser`, `docs/performance.md`)
+- [x] Bundle budgets verified for core, full preset and lazy chunks. (`.size-limit.json` now also
+      covers file-manager, React, Vue and the CDN IIFE.)
+- [x] Dependency/license audit, SBOM and third-party notices. (`scripts/license-audit.mjs`)
+- [x] Docs coverage audit; every public API documented. _(Link/coverage audit, per-package READMEs
+      and a generated TypeDoc reference from every package entry point. `pnpm docs:check` validates
+      the API docs with warnings treated as errors.)_
+- [x] Migration guides from Jodit, TinyMCE, CKEditor 5 and Tiptap. (`docs/migrations/`)
+- [x] Version and publish plan: first public release is `0.1.0-beta.0`, not the plan milestone
+      `1.0.0-rc.2`. (`docs/releasing.md`, `docs/adr/0010-first-public-version.md`)
+- [ ] Publish the first beta. _(Blocked on npm credentials and merging the release version PR; no
+      package has been published.)_
 - [ ] Open beta feedback period; triage and fix blockers.
-- [ ] Publish `1.0.0-rc.2`.
 
 **Exit criteria:** no release-blocking bugs; all quality gates green; docs complete; security and accessibility sign-off.
 
@@ -1021,10 +1037,13 @@ Playwright coverage.
 
 - [ ] Publish `1.0.0` for core, dom, table, image, file-manager, source-code, themes, i18n, preset, React, Vue and Angular.
 - [ ] npm provenance, signed tags, GitHub release notes.
-- [ ] Deploy docs, playground and comparison pages.
-- [ ] Publish launch article and short demo video/GIFs.
+- [ ] Deploy docs, playground and comparison pages. _(Comparison page and launch docs are drafted in
+      `apps/playground/compare.html` and `docs/launch.md`; deployment still needs hosting access.)_
+- [ ] Publish launch article and short demo video/GIFs. _(Article outline and demo script are in
+      `docs/launch.md`.)_
 - [ ] Post in relevant communities (framework forums, Reddit, Hacker News, dev.to) with honest positioning.
-- [ ] Open roadmap discussions and "good first issue" backlog.
+- [ ] Open roadmap discussions and "good first issue" backlog. _(Backlog drafted in
+      `docs/good-first-issues.md`; GitHub issues still need to be opened.)_
 - [ ] Post-launch: collaboration (Yjs), comments, track changes, AI plugin, DOCX import/export, email preset, math/diagrams.
 
 **Exit criteria:** installs work from npm in all four examples; docs live; support channels open; no known critical issues.

@@ -4,6 +4,7 @@
     "includes": [
       "**",
       "!**/dist",
+      "!**/.artifacts",
       "!**/node_modules",
       "!**/coverage",
       "!**/.turbo",

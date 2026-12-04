@@ -3,6 +3,23 @@
   "version": "0.0.0",
   "description": "Angular standalone component for the Tedditor custom element.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukavache/tedditor.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/lukavache/tedditor#readme",
+  "bugs": {
+    "url": "https://github.com/lukavache/tedditor/issues"
+  },
+  "author": "Tedditor contributors",
+  "keywords": [
+    "angular",
+    "rich-text-editor",
+    "editor",
+    "web-component",
+    "cms"
+  ],
   "type": "module",
   "main": "./dist/fesm2022/tedditor-angular.mjs",
   "module": "./dist/fesm2022/tedditor-angular.mjs",
@@ -49,5 +66,8 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

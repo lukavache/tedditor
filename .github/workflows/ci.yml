@@ -28,6 +28,8 @@ jobs:
       - run: pnpm build
       - run: pnpm check:packages
       - run: pnpm size
+      - run: pnpm docs:check
+      - run: pnpm audit:licenses
 
   e2e:
     name: Playwright
@@ -45,7 +47,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e
 
   visual:

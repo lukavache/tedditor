@@ -71,8 +71,107 @@ export function normalizeFigureHtml(html: string): string {
   return parsed.body.innerHTML;
 }
 
+interface WordListInfo {
+  level: number;
+  ordered: boolean;
+}
+
+function wordListInfo(element: Element): WordListInfo | null {
+  const style = element.getAttribute('style') ?? '';
+  const match = /mso-list\s*:[^;]*?level(\d+)/i.exec(style);
+  if (!match) return null;
+
+  const marker = Array.from(element.querySelectorAll('span')).find((span) =>
+    /mso-list\s*:\s*ignore/i.test(span.getAttribute('style') ?? ''),
+  );
+  const markerText = marker?.textContent?.trim() ?? '';
+  const ordered = /^(?:\(?\d+[.)]|[a-z][.)]|\(?[ivxlcdm]{1,5}[.)])$/i.test(markerText);
+
+  return {
+    level: Number.parseInt(match[1] ?? '1', 10) || 1,
+    ordered,
+  };
+}
+
+function stripWordListMarker(element: Element): void {
+  const marker = Array.from(element.querySelectorAll('span')).find((span) =>
+    /mso-list\s*:\s*ignore/i.test(span.getAttribute('style') ?? ''),
+  );
+
+  if (marker) {
+    marker.remove();
+    return;
+  }
+
+  // Some exporters put the marker directly in the paragraph instead of an ignore span.
+  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const first = walker.nextNode();
+  if (first?.textContent) {
+    first.textContent = first.textContent.replace(/^\s*(?:[·•‣▪◦§]|\d+[.)])\s*/, '');
+  }
+}
+
+/**
+ * Word and some other exporters represent lists as sibling `<p>` elements with `mso-list` styles.
+ * Turn those runs into real `<ul>`/`<ol>` markup before ProseMirror parses the clipboard.
+ */
+function normalizeWordLists(root: ParentNode): void {
+  const children = Array.from(root.children);
+  let index = 0;
+
+  while (index < children.length) {
+    const info = wordListInfo(children[index] as Element);
+    if (!info) {
+      index += 1;
+      continue;
+    }
+
+    const document = (root as Element).ownerDocument ?? (root as Document);
+    const list = document.createElement(info.ordered ? 'ol' : 'ul');
+    children[index]?.before(list);
+
+    const stack: Array<{ level: number; list: Element }> = [{ level: info.level, list }];
+
+    while (index < children.length) {
+      const child = children[index] as Element;
+      const current = wordListInfo(child);
+      if (!current || current.level < info.level) break;
+
+      while (stack.length > 1 && current.level < stack[stack.length - 1]!.level) {
+        stack.pop();
+      }
+
+      let target = stack[stack.length - 1]!;
+      if (current.level > target.level) {
+        const nested = document.createElement(current.ordered ? 'ol' : 'ul');
+        const lastItem = target.list.lastElementChild;
+        (lastItem ?? target.list).append(nested);
+        target = { level: current.level, list: nested };
+        stack.push(target);
+      }
+
+      const item = document.createElement('li');
+      stripWordListMarker(child);
+      while (child.firstChild) item.append(child.firstChild);
+      target.list.append(item);
+      child.remove();
+      index += 1;
+    }
+  }
+}
+
+/** Normalizes Word lists and loose figures in pasted HTML. */
+export function normalizePastedHtml(html: string): string {
+  if (!/mso-list|<figure[\s>]/i.test(html)) return html;
+
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  normalizeWordLists(parsed.body);
+  normalizeFigures(parsed.body);
+  return parsed.body.innerHTML;
+}
+
 export function parseHtml(html: string): ProseMirrorNode {
-  const sanitized = sanitizeHtml(html);
+  const sanitized = sanitizeHtml(normalizePastedHtml(html));
   const parsed = new DOMParser().parseFromString(sanitized || '<p></p>', 'text/html');
   normalizeFigures(parsed.body);
   return ProseMirrorDOMParser.fromSchema(schema).parse(parsed.body);

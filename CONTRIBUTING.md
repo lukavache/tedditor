@@ -84,6 +84,11 @@ under the project's MIT license.
 Record significant decisions in `docs/adr/`. Keep ADRs short: context, decision,
 consequences.
 
+## Good first issues
+
+Start with [docs/good-first-issues.md](./docs/good-first-issues.md). Open an issue before starting
+so work is not duplicated.
+
 ## Security
 
 Do not open public issues for vulnerabilities. See [SECURITY.md](./SECURITY.md).

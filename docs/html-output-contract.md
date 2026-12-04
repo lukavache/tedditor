@@ -162,6 +162,15 @@ structures survive, including `font-weight` (keyword or numeric 600+), `font-sty
 protocol checks. Holding Shift while pasting inserts the plain-text clipboard flavour, for example
 when pasting from another editor with unwanted markup.
 
+`normalizePastedHtml()` runs the Word list and loose-figure normalization used by paste before the
+sanitizer. It is exported for hosts that collect clipboard HTML themselves and then call
+`parseHtml()`. `normalizeFigureHtml()` is the narrower figure-only helper. Normalize before
+sanitizing: Word marks lists with `style="mso-list:…"`, and the allowlist removes inline styles.
+
+Word lists become real `<ul>`/`<ol>` structures with nested levels. Word ordered lists become
+`<ol>`; bullet lists become `<ul>`. The `mso-list` marker span is removed, so the stored HTML does
+not contain bullet characters or Word metadata.
+
 Typing a URL or email address followed by a space turns it into a link with the autolink input rule.
 `www.` addresses gain an `https://` scheme and email addresses become `mailto:` links. Autolinking is
 disabled inside code blocks.
