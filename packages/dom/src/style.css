@@ -2069,7 +2069,7 @@
     }
   }
 
-  @media (max-width: 40rem) {
+  @media (max-width: 40rem) and (pointer: coarse) {
     .td-content {
       padding: var(--td-space-4);
     }
