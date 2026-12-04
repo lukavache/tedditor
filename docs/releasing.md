@@ -48,11 +48,11 @@ pnpm test:e2e
 Verify the result in a clean directory:
 
 ```sh
-npm view tedditor
-npm pack tedditor --dry-run
+npm view tedditor@0.1.0-beta.0
+npm pack tedditor@0.1.0-beta.0 --dry-run
 mkdir /tmp/tedditor-smoke && cd /tmp/tedditor-smoke
 npm init -y
-npm install tedditor
+npm install tedditor@0.1.0-beta.0
 node -e "import('tedditor').then((m) => console.log(Object.keys(m).length))"
 ```
 
