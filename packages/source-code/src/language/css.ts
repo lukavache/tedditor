@@ -1,12 +1,11 @@
 import {
   type CompletionItem,
-  CompletionItemKind,
   getCSSLanguageService,
   type Hover,
   type Stylesheet,
 } from 'vscode-css-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import type { Diagnostic } from 'vscode-languageserver-types';
+import { CompletionItemKind, type Diagnostic } from 'vscode-languageserver-types';
 import { type BreakpointMap, resolveBreakpoints } from './breakpoints';
 import { offsetAt } from './offsets';
 import { customPropertyWord, THEME_TOKENS } from './tokens';

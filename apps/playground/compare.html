@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6f1" />
+    <meta
+      name="description"
+      content="An honest comparison of Tedditor with Tiptap, CKEditor 5, TinyMCE and Jodit, including where another editor may be a better fit."
+    />
+    <title>Tedditor · Compare</title>
+
+    <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png?v=2" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tedditor" />
+    <meta property="og:title" content="Tedditor · Compare" />
+    <meta
+      property="og:description"
+      content="Where Tedditor fits, where it does not, and when Tiptap, CKEditor 5, TinyMCE or Jodit may be the better choice."
+    />
+    <meta property="og:image" content="/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/brand/og-image.png" />
+
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('tedditor-theme-v2');
+          document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+    <style>
+      /* Paint the right canvas before the stylesheet arrives so neither theme flashes. */
+      html {
+        color-scheme: light;
+        background-color: #faf6f1;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        background-color: #140e09;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/demo.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#comparison">Skip to the comparison</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="Tedditor home">
+          <img
+            class="brand-logo brand-logo--light"
+            src="/brand/logo.png"
+            alt="Tedditor"
+            width="796"
+            height="214"
+          />
+          <img
+            class="brand-logo brand-logo--dark"
+            src="/brand/logo-dark.png"
+            alt=""
+            width="812"
+            height="230"
+            aria-hidden="true"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/#playground">Playground</a>
+          <a class="nav-link" href="/element.html">Custom element</a>
+          <a class="nav-link" href="/#features">Features</a>
+          <a class="nav-link" href="/compare.html" aria-current="page">Compare</a>
+          <a class="nav-link" href="/pricing.html">Pricing</a>
+          <a
+            class="nav-cta"
+            href="https://github.com/lukavache/tedditor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+            <svg viewBox="0 0 16 16" aria-hidden="true" width="12" height="12">
+              <path
+                d="M4 12 12 4M6 4h6v6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            aria-pressed="false"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <path
+                d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="comparison" tabindex="-1">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <h1 id="hero-title">Compare <span class="accent">without the marketing.</span></h1>
+        <p class="lede">
+          Tedditor is not the right editor for every project. Here is where it fits, where another
+          editor may be better, and what is still on the roadmap.
+        </p>
+      </section>
+
+      <section class="playground shell" aria-labelledby="table-title">
+        <div class="section-head section-head--split">
+          <h2 id="table-title">At a glance</h2>
+          <p>Last reviewed December 2026. Verify licenses and commercial terms with each project.</p>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <caption class="visually-hidden">
+              Comparison of Tedditor, Tiptap, CKEditor 5, TinyMCE and Jodit
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Editor</th>
+                <th scope="col">License</th>
+                <th scope="col">Model</th>
+                <th scope="col">A good fit when</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="compare-name">Tedditor</span></th>
+                <td>MIT</td>
+                <td>Batteries-included, ProseMirror</td>
+                <td>You want clean HTML, built-in images/tables/source mode and no paid tiers.</td>
+              </tr>
+              <tr>
+                <th scope="row">Tiptap</th>
+                <td>MIT core; paid Pro extensions</td>
+                <td>Headless ProseMirror toolkit</td>
+                <td>You are building your own editor UI or a product around extensibility.</td>
+              </tr>
+              <tr>
+                <th scope="row">CKEditor 5</th>
+                <td>GPL-2.0-or-later or commercial</td>
+                <td>Batteries-included, vendor platform</td>
+                <td>
+                  You need a large vendor ecosystem, support contracts or premium features.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">TinyMCE</th>
+                <td>MIT core; paid cloud and premium add-ons</td>
+                <td>Batteries-included, vendor platform</td>
+                <td>You want a long-established editor with hosted services and add-ons.</td>
+              </tr>
+              <tr>
+                <th scope="row">Jodit</th>
+                <td>GPL-3.0</td>
+                <td>Batteries-included, smaller footprint</td>
+                <td>GPL is acceptable and you want a compact, toolbar-driven editor.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="features shell" aria-labelledby="fits-title">
+        <h2 id="fits-title">Tedditor is a good fit when…</h2>
+        <ul class="feature-grid">
+          <li class="feature">
+            <h3>The output should be yours</h3>
+            <p>
+              A documented HTML contract keeps stored content portable and reviewable instead of
+              tied to a proprietary document model.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You need the practical parts on day one</h3>
+            <p>
+              Tables, image upload, file-manager adapters, source mode, theming, i18n and framework
+              wrappers ship together.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>MIT without a paid tier</h3>
+            <p>
+              There are no feature gates, seat counts or hosted-service requirements. Every
+              published package is MIT licensed.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You are comfortable with ProseMirror</h3>
+            <p>
+              The underlying view and a typed plugin API are exposed, so you can add nodes and
+              commands without forking the core.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You want calm defaults</h3>
+            <p>
+              The toolbar, spacing tokens and themes are designed for CMS and admin panels rather
+              than for a demo page.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You want to inspect the HTML</h3>
+            <p>
+              The playground shows the serialized output live, so you can paste real content and
+              check what your database would store.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="features shell" aria-labelledby="else-title">
+        <h2 id="else-title">Choose something else when…</h2>
+        <ul class="feature-grid">
+          <li class="feature">
+            <h3>You want a fully headless toolkit</h3>
+            <p>
+              Tiptap gives you more freedom to build the entire editing surface yourself. Tedditor
+              makes more UI decisions for you.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You need vendor support</h3>
+            <p>
+              CKEditor 5 and TinyMCE have commercial offerings, support contracts and mature
+              review/compliance features that Tedditor does not.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You need real-time collaboration today</h3>
+            <p>
+              Tedditor does not ship a Yjs integration yet; it is on the post-1.0 roadmap. Pick a
+              toolkit with a collaboration product if that is a launch blocker.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You need DOCX or email export today</h3>
+            <p>
+              Those exporters are planned, not shipped. The current focus is clean HTML, images,
+              tables and source editing.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>Your project is already GPL-3.0</h3>
+            <p>
+              Jodit may fit better if you want a smaller, older codebase and GPL licensing is not a
+              constraint.
+            </p>
+          </li>
+          <li class="feature">
+            <h3>You need the smallest possible bundle</h3>
+            <p>
+              The default preset includes tables, images and the toolbar. Use the core package and
+              compose plugins if size matters more than convenience.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="playground shell" aria-labelledby="try-title">
+        <div class="section-head section-head--split">
+          <h2 id="try-title">Try it before deciding.</h2>
+          <p>The playground runs locally with no account. Paste real content and inspect the HTML.</p>
+        </div>
+        <p class="compare-actions">
+          <a class="compare-button" href="/#playground">Open the playground</a>
+          <a class="compare-link" href="https://github.com/lukavache/tedditor">
+            Read the source on GitHub
+          </a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p class="footer-copy">© 2026 Tedditor</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/#playground">Playground</a>
+          <a href="/element.html">Custom element</a>
+          <a href="/#features">Features</a>
+          <a href="/compare.html" aria-current="page">Compare</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="https://github.com/lukavache/tedditor" target="_blank" rel="noreferrer">GitHub</a>
+          <span>MIT licensed</span>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pricing.ts"></script>
+  </body>
+</html>

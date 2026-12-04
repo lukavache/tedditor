@@ -22,6 +22,29 @@
     "limit": "12 kB"
   },
   {
+    "name": "@tedditor/file-manager (ESM, core external)",
+    "path": "packages/file-manager/dist/index.js",
+    "ignore": ["@tedditor/core"],
+    "limit": "12 kB"
+  },
+  {
+    "name": "@tedditor/react (wrapper, editor external)",
+    "path": "packages/react/dist/index.js",
+    "ignore": ["@tedditor/core", "@tedditor/dom", "@tedditor/file-manager", "react", "react-dom"],
+    "limit": "12 kB"
+  },
+  {
+    "name": "@tedditor/vue (wrapper, editor external)",
+    "path": "packages/vue/dist/index.js",
+    "ignore": ["@tedditor/core", "@tedditor/dom", "@tedditor/file-manager", "vue"],
+    "limit": "12 kB"
+  },
+  {
+    "name": "tedditor (CDN IIFE, includes source mode)",
+    "path": "packages/tedditor/dist/tedditor.global.js",
+    "limit": "700 kB"
+  },
+  {
     "name": "@tedditor/source-code (lazy chunk)",
     "path": "packages/source-code/dist/index.js",
     "limit": "420 kB"

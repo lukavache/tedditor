@@ -1,11 +1,11 @@
 import { DOMParser as PMDOMParser } from 'prosemirror-model';
 import { describe, expect, it } from 'vitest';
-import { parseHtml, serializeHtml } from '../src/document';
+import { normalizePastedHtml, parseHtml, serializeHtml } from '../src/document';
 import { schema } from '../src/schema';
 
 /** Mirrors the browser clipboard path: schema parsing without the storage sanitizer. */
 function parseClipboard(html: string): string {
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  const parsed = new DOMParser().parseFromString(normalizePastedHtml(html), 'text/html');
   return serializeHtml(PMDOMParser.fromSchema(schema).parse(parsed.body));
 }
 
@@ -125,6 +125,17 @@ describe('paste fixtures', () => {
     );
   });
 
+  it('rebuilds nested and ordered Word lists', () => {
+    const html = `
+      <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span> First</p>
+      <p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">a.</span> Nested</p>
+      <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span> Second</p>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<ol><li><p>First</p><ol><li><p>Nested</p></li></ol></li><li><p>Second</p></li></ol>',
+    );
+  });
+
   it('normalizes a Word table into clean cells', () => {
     const html = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -238,5 +249,173 @@ describe('paste fixtures', () => {
 
   it('strips inline styles on the setHTML path', () => {
     expect(serializeHtml(parseHtml('<p style="font-weight:bold">Bold</p>'))).toBe('<p>Bold</p>');
+  });
+});
+
+describe('paste corpus', () => {
+  it('converts a full Word document with headings, links and a table', () => {
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+        xmlns:w="urn:schemas-microsoft-com:office:word">
+        <head>
+          <meta charset="utf-8" />
+          <style>
+            @page { margin: 2cm; }
+            p.MsoNormal { margin: 0; font-family: Calibri; }
+            h1 { font-family: Calibri Light; }
+          </style>
+        </head>
+        <body lang="EN-US">
+          <h1>Quarterly review</h1>
+          <p class="MsoNormal">Read the <a href="https://example.com/report">full report</a>.</p>
+          <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">
+            <span style="mso-list:Ignore">·<span style="font:7pt 'Times New Roman'">&nbsp;</span></span>
+            First item
+          </p>
+          <table class="MsoTableGrid" border="1" cellspacing="0" cellpadding="0">
+            <tr>
+              <td><p class="MsoNormal"><b>Region</b></p></td>
+              <td><p class="MsoNormal"><b>Revenue</b></p></td>
+            </tr>
+            <tr>
+              <td><p class="MsoNormal">EMEA</p></td>
+              <td><p class="MsoNormal"><span style="color:#FF0000">12%</span></p></td>
+            </tr>
+          </table>
+          <p class="MsoNormal"><o:p>&nbsp;</o:p></p>
+        </body>
+      </html>`;
+
+    const result = parseClipboard(html);
+
+    expect(result).toContain('<h1>Quarterly review</h1>');
+    expect(result).toContain('<a href="https://example.com/report">full report</a>');
+    expect(result).toContain('<p>First item</p>');
+    expect(result).toContain('<td><p><strong>Region</strong></p></td>');
+    expect(result).toContain('<td><p>EMEA</p></td>');
+    expect(result).not.toContain('Mso');
+    expect(result).not.toContain('<style');
+  });
+
+  it('converts a Google Docs document with comments and nested lists', () => {
+    const html = `
+      <meta charset="utf-8" />
+      <b style="font-weight:normal" id="docs-internal-guid-9f8e7d">
+        <p dir="ltr"><span style="font-size:20pt;font-weight:700">Release notes</span></p>
+        <p dir="ltr"><span style="font-weight:400">Fixed </span><span style="font-style:italic">paste</span> handling.</p>
+        <ul>
+          <li dir="ltr"><p dir="ltr"><span style="font-weight:700">Word</span></p></li>
+          <li dir="ltr"><p dir="ltr"><span>Excel</span></p></li>
+        </ul>
+        <p dir="ltr"><span class="docs-comment">Reviewer: looks good</span></p>
+      </b>`;
+
+    const result = parseClipboard(html);
+
+    expect(result).toContain('Release notes');
+    expect(result).toContain('<em>paste</em>');
+    expect(result).toContain('<li><p><strong>Word</strong></p></li>');
+    expect(result).toContain('<li><p>Excel</p></li>');
+    expect(result).not.toContain('docs-internal-guid');
+    expect(result).not.toContain('docs-comment');
+  });
+
+  it('keeps Excel spans and line breaks inside table cells', () => {
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office">
+        <body>
+          <table border="0" cellpadding="0" cellspacing="0">
+            <tr>
+              <td rowspan="2">Q1</td>
+              <td colspan="2">Revenue</td>
+            </tr>
+            <tr>
+              <td>EMEA</td>
+              <td>10<br />11</td>
+            </tr>
+          </table>
+        </body>
+      </html>`;
+
+    expect(parseClipboard(html)).toBe(
+      '<table><tbody><tr><td rowspan="2"><p>Q1</p></td><td colspan="2"><p>Revenue</p></td></tr><tr><td><p>EMEA</p></td><td><p>10<br>11</p></td></tr></tbody></table>',
+    );
+  });
+
+  it('converts a Notion page with headings, to-dos and a code block', () => {
+    const html = `
+      <meta charset="utf-8" />
+      <article>
+        <h1>Roadmap</h1>
+        <div class="notion-page-content">
+          <div class="notion-to-do">
+            <div class="notion-to-do-body">
+              <div class="notion-checkbox notion-checkbox-on"></div>
+              <div class="notion-to-do-content"><p>Ship beta</p></div>
+            </div>
+          </div>
+          <div class="notion-code-block"><pre><code>npm i tedditor</code></pre></div>
+        </div>
+      </article>`;
+
+    const result = parseClipboard(html);
+
+    expect(result).toContain('<h1>Roadmap</h1>');
+    expect(result).toContain('<p>Ship beta</p>');
+    expect(result).toContain('<pre><code>npm i tedditor</code></pre>');
+    expect(result).not.toContain('notion-');
+  });
+
+  it('strips site chrome from a pasted web page', () => {
+    const html = `
+      <!doctype html>
+      <html>
+        <head><title>Article</title><style>body { color: red; }</style></head>
+        <body>
+          <header><nav><a href="/">Home</a></nav></header>
+          <main>
+            <article>
+              <h1>How it works</h1>
+              <p>Body copy with a <a href="https://example.com/source">source</a>.</p>
+              <figure>
+                <img src="https://example.com/chart.png" alt="Chart" />
+                <figcaption>Quarterly chart</figcaption>
+              </figure>
+              <button onclick="alert(1)">Do not keep</button>
+            </article>
+          </main>
+          <iframe src="https://example.com/embed"></iframe>
+          <footer>Footer links</footer>
+          <script>window.__webPwned = true</script>
+        </body>
+      </html>`;
+
+    const result = parseClipboard(html);
+
+    expect(result).toContain('<h1>How it works</h1>');
+    expect(result).toContain('<a href="https://example.com/source">source</a>');
+    expect(result).toContain('<img src="https://example.com/chart.png" alt="Chart">');
+    expect(result).toContain('<figcaption>Quarterly chart</figcaption>');
+    expect(result).not.toContain('<script');
+    expect(result).not.toContain('<style');
+    expect(result).not.toContain('<iframe');
+    expect(result).not.toContain('<button');
+    expect(result).not.toContain('onclick');
+  });
+
+  it('repairs malformed HTML without dropping surrounding text', () => {
+    const html =
+      '<p>One<div>Two<p>Three</div><table><tr><td>A<td>B<tr><td>C<td>D</table><b><i>unclosed';
+
+    const result = parseClipboard(html);
+
+    expect(result).toContain('<p>One</p>');
+    expect(result).toContain('<p>Two</p>');
+    expect(result).toContain('<p>Three</p>');
+    expect(result).toContain('<table>');
+    expect(result).toContain('<td><p>A</p></td>');
+    expect(result).toContain('<td><p>D</p></td>');
+    expect(result).toContain('<strong><em>unclosed</em></strong>');
+    expect(result).not.toMatch(/<div|<\/?html|<\/?body/i);
   });
 });

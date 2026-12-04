@@ -22,8 +22,8 @@ import {
   isSafeUrl,
   type LinkAttrs,
   type LinkOptions,
-  normalizeFigureHtml,
   normalizeImageUrl,
+  normalizePastedHtml,
   parseHtml,
   type SelectionInfo,
   type SpacingValue,
@@ -319,7 +319,7 @@ export class TedditorEditor {
       state: createEditorState(initialHtml, plugins, leadingPlugins),
       editable: () => !this.readOnly,
       dispatchTransaction: this.dispatchTransaction,
-      transformPastedHTML: (html) => normalizeFigureHtml(html),
+      transformPastedHTML: (html) => normalizePastedHtml(html),
       handleDOMEvents: {
         drop: this.handleDrop,
         paste: this.handlePaste,

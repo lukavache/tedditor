@@ -1,13 +1,13 @@
-import {
-  type CompletionList,
-  getLanguageService,
-  type Hover,
-  type HTMLDocument,
-  TokenType,
-} from 'vscode-html-languageservice';
+import type { CompletionList, Hover, HTMLDocument } from 'vscode-html-languageservice';
+import * as htmlLanguageService from 'vscode-html-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import type { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
 import { unknownAttribute } from './attributes';
+
+// Node reads the CommonJS entry, where TokenType is exposed on module.exports.
+const { getLanguageService, TokenType } =
+  (Reflect.get(htmlLanguageService, 'default') as typeof htmlLanguageService | undefined) ??
+  htmlLanguageService;
 
 const DOCUMENT_URI = 'file:///tedditor-source.html';
 

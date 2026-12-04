@@ -10,7 +10,8 @@
   Open-source, framework-agnostic rich text editor for CMS and admin panels.
 </p>
 
-> **Status:** Phase 1 — core MVP in progress. The API is not stable yet.
+> **Status:** Phase 7 — hardening and beta. The public API is a release candidate; see the
+> [API stability policy](./docs/api-stability.md) before upgrading.
 
 Tedditor is built on ProseMirror and aims to make the hard parts of a production editor
 first-class:
@@ -22,16 +23,40 @@ first-class:
 - Typed plugins and framework wrappers
 - MIT licensed, self-hosted, no paid features
 
-See [PLAN.md](./PLAN.md) for the full product and engineering plan.
+See [PLAN.md](./PLAN.md) for the full product and engineering plan, or
+[compare Tedditor with other editors](./docs/comparison.md) before choosing.
 
-## Quick start (development)
+## Quick start
 
 ```bash
+npm install tedditor
+```
+
+```ts
+import { createEditor } from 'tedditor';
+import 'tedditor/style.css';
+
+const editor = createEditor({
+  target: '#editor',
+  content: '<p>Hello <strong>Tedditor</strong>.</p>',
+  toolbar: 'full',
+  onChange: ({ html }) => console.log(html),
+});
+```
+
+Use `@tedditor/react`, `@tedditor/vue` or `@tedditor/angular` for framework wrappers, or the
+`<tedditor-editor>` custom element from `@tedditor/dom`.
+
+### Development
+
+```bash
+corepack enable
 pnpm install
 pnpm dev
 ```
 
-Open the playground at http://localhost:5173.
+Open the playground at http://localhost:5173. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the
+full check suite.
 
 The current skeleton supports:
 
@@ -328,14 +353,26 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 
 | Package                 | Purpose                                                     |
 | ----------------------- | ----------------------------------------------------------- |
+| `packages/tedditor`     | Public meta package with ESM/CJS and the CDN IIFE bundle    |
 | `packages/core`         | Headless schema, state, commands, parsing and serialization |
 | `packages/dom`          | DOM mount, toolbar, images and editor lifecycle             |
 | `packages/file-manager` | Adapter contract, file picker and default upload adapter    |
+| `packages/i18n`         | Locale catalogs, lazy loading and translation helpers       |
 | `packages/source-code`  | CodeMirror source mode with HTML/CSS intelligence           |
 | `packages/react`        | React wrapper over `<tedditor-editor>`                      |
 | `packages/vue`          | Vue 3 wrapper over `<tedditor-editor>`                      |
 | `packages/angular`      | Angular standalone component with forms integration         |
-| `packages/tedditor`     | Public meta package with ESM/CJS and the CDN IIFE bundle    |
+
+## Quality and release docs
+
+- [API stability](./docs/api-stability.md)
+- [Generated API reference](./docs/api.md)
+- [Browser support](./docs/browser-support.md)
+- [Performance](./docs/performance.md)
+- [Security, CSP and Trusted Types](./docs/security.md)
+- [Releasing](./docs/releasing.md)
+- [Migration guides](./docs/migrations/)
+- [Accessibility](./docs/accessibility.md)
 
 ## Scripts
 
@@ -351,6 +388,11 @@ cannot code-split, so it bundles source mode too; use the ESM package if the laz
 | `pnpm typecheck`        | Type-check all packages                      |
 | `pnpm check:packages`   | `publint` + `attw` for published packages    |
 | `pnpm size`             | Check bundle budgets with `size-limit`       |
+| `pnpm bench`            | Run the document pipeline benchmarks         |
+| `pnpm bench:browser`    | Measure input latency and teardown memory    |
+| `pnpm docs:check`       | Audit READMEs, required docs and links       |
+| `pnpm audit:licenses`   | Audit licenses and write SBOM + notices      |
+| `pnpm sbom`             | Alias for the SBOM/license audit             |
 | `pnpm lint`             | Lint and format-check with Biome             |
 | `pnpm format`           | Format with Biome                            |
 

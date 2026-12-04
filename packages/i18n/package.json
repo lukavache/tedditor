@@ -3,6 +3,23 @@
   "version": "0.0.0",
   "description": "Locale catalogs and translation helpers for Tedditor.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukavache/tedditor.git",
+    "directory": "packages/i18n"
+  },
+  "homepage": "https://github.com/lukavache/tedditor#readme",
+  "bugs": {
+    "url": "https://github.com/lukavache/tedditor/issues"
+  },
+  "author": "Tedditor contributors",
+  "keywords": [
+    "i18n",
+    "localization",
+    "rich-text-editor",
+    "editor",
+    "rtl"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -35,5 +52,8 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

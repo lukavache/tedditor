@@ -13,6 +13,7 @@ export default defineConfig({
         main: resolvePath('index.html'),
         element: resolvePath('element.html'),
         pricing: resolvePath('pricing.html'),
+        compare: resolvePath('compare.html'),
       },
     },
   },

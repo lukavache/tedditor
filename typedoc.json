@@ -1,0 +1,31 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Tedditor API",
+  "entryPoints": [
+    "packages/core/src/index.ts",
+    "packages/dom/src/index.ts",
+    "packages/file-manager/src/index.ts",
+    "packages/i18n/src/index.ts",
+    "packages/source-code/src/index.ts",
+    "packages/tedditor/src/index.ts",
+    "packages/react/src/index.tsx",
+    "packages/vue/src/index.ts",
+    "packages/angular/src/public-api.ts"
+  ],
+  "out": ".artifacts/api",
+  "tsconfig": "tsconfig.base.json",
+  "readme": "none",
+  "githubPages": false,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "excludeExternals": true,
+  "skipErrorChecking": true,
+  "validation": {
+    "notDocumented": true,
+    "notExported": true,
+    "invalidLink": true
+  },
+  "navigationLinks": {
+    "GitHub": "https://github.com/lukavache/tedditor"
+  }
+}

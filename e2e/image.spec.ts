@@ -38,12 +38,12 @@ test('undoes and redoes a finished upload in a single step', async ({ page }) =>
 
   const editor = page.locator('.td-prosemirror');
   await editor.locator('p').last().click();
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('ControlOrMeta+z');
 
   await expect(editor.locator('.td-image')).toHaveCount(0);
   await expect(page.locator('#output')).not.toContainText('<img');
 
-  await page.keyboard.press('Control+Shift+z');
+  await page.keyboard.press('ControlOrMeta+Shift+z');
 
   await expect(editor.locator('.td-image')).toHaveCount(1);
   await expect(editor.locator('.td-image__img')).toHaveAttribute('src', /^data:image\/png;base64,/);

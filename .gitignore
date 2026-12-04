@@ -14,6 +14,9 @@ out-tsc/
 .vite/
 *.tsbuildinfo
 
+# Generated release artifacts (SBOM, license report)
+.artifacts/
+
 # Tooling caches
 .cache/
 .biome/
