@@ -56,8 +56,9 @@ test('inserts a table and serializes clean HTML', async ({ page }) => {
 test('sanitizes pasted HTML and never executes scripts', async ({ page }) => {
   await page.goto('/');
 
-  await page.locator('.td-prosemirror').click();
-  await page.evaluate(() => {
+  const editor = page.locator('.td-prosemirror');
+  await editor.locator(':scope > p').last().click();
+  await editor.evaluate((element) => {
     const data = new DataTransfer();
     data.setData(
       'text/html',
@@ -65,13 +66,14 @@ test('sanitizes pasted HTML and never executes scripts', async ({ page }) => {
         '<script>window.__tedditorPwned = true</script>' +
         '<a href="javascript:alert(1)">bad link</a>',
     );
-    document
-      .querySelector('.td-prosemirror')
-      ?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+    // Firefox does not reliably attach clipboard data from a synthetic event's initializer.
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    element.dispatchEvent(event);
   });
 
-  await expect(page.locator('.td-prosemirror')).toContainText('Safe');
-  await expect(page.locator('.td-prosemirror script')).toHaveCount(0);
+  await expect(editor).toContainText('Safe');
+  await expect(editor.locator('script')).toHaveCount(0);
 
   const pwned = await page.evaluate(
     () => (window as unknown as { __tedditorPwned?: boolean }).__tedditorPwned,
