@@ -92,8 +92,8 @@ controls. Below 560px it collapses trailing controls into a More menu.
 The `tedditor` package ships an IIFE bundle that registers `<tedditor-editor>` immediately:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
-<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor@0.1.0-beta.0/dist/style.css" />
+<script src="https://unpkg.com/tedditor@0.1.0-beta.0/dist/tedditor.global.js"></script>
 
 <tedditor-editor name="content" toolbar="full" aria-label="Article body">
   <p>Initial content</p>

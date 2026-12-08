@@ -4,17 +4,17 @@ Tedditor is not the right editor for every project. This page describes the trad
 you can choose quickly. Licenses and commercial terms change; verify them with each project before
 you commit.
 
-_Last reviewed: December 2026._
+_Last reviewed: December 2026._ The names identify the projects being compared; no affiliation or endorsement is implied.
 
 ## At a glance
 
-| Editor     | License                                                     | Model                                 | A good fit when                                                            |
-| ---------- | ----------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------- |
-| Tedditor   | MIT                                                         | Batteries-included, ProseMirror       | You want clean HTML, built-in images/tables/source mode and no paid tiers. |
-| Tiptap     | MIT core; paid Pro extensions                               | Headless ProseMirror toolkit          | You are building your own editor UI or a product around extensibility.     |
-| CKEditor 5 | GPL-2.0-or-later or commercial                              | Batteries-included, vendor platform   | You need a large vendor ecosystem, support contracts or premium features.  |
-| TinyMCE    | TinyMCE 7–8: GPL-2.0-or-later or commercial; TinyMCE 6: MIT | Batteries-included, vendor platform   | You want a long-established editor with hosted services and add-ons.       |
-| Jodit      | MIT core; Jodit Pro available separately                    | Batteries-included, smaller footprint | You want a compact, familiar toolbar-driven editor.                        |
+| Editor                                                                                                    | License                                                     | Model                               | A good fit when                                                            |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------- |
+| Tedditor                                                                                                  | MIT                                                         | Batteries-included, ProseMirror     | You want clean HTML, built-in images/tables/source mode and no paid tiers. |
+| [Tiptap](https://github.com/ueberdosis/tiptap)                                                            | MIT core; paid Pro extensions                               | Headless ProseMirror toolkit        | You are building your own editor UI or a product around extensibility.     |
+| [CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html) | GPL-2.0-or-later or commercial                              | Batteries-included, vendor platform | You need a large vendor ecosystem, support contracts or premium features.  |
+| [TinyMCE](https://www.tiny.cloud/docs/tinymce/latest/license-key/)                                        | TinyMCE 7–8: GPL-2.0-or-later or commercial; TinyMCE 6: MIT | Batteries-included, vendor platform | You want a long-established editor with hosted services and add-ons.       |
+| [Jodit](https://github.com/xdan/jodit)                                                                    | MIT core; Jodit Pro available separately                    | Batteries-included, toolbar-driven  | You want a compact, familiar toolbar-driven editor.                        |
 
 ## Where Tedditor is a good fit
 

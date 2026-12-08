@@ -6,7 +6,7 @@ element for [Tedditor](https://github.com/lukavache/tedditor).
 ## Install
 
 ```sh
-npm install @tedditor/dom
+npm install @tedditor/dom@beta
 ```
 
 ## Usage

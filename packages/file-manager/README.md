@@ -6,7 +6,7 @@ File-manager adapter contract, media browser, file picker and default XHR upload
 ## Install
 
 ```sh
-npm install @tedditor/file-manager
+npm install @tedditor/file-manager@beta
 ```
 
 ## Usage

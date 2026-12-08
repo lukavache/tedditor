@@ -49,7 +49,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsup && node scripts/copy-css.mjs && tsup --config tsup.cdn.config.ts",
+    "build": "tsup && node scripts/copy-css.mjs && tsup --config tsup.cdn.config.ts && node ../../scripts/bundle-notices.mjs cdn",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "check:package": "publint --strict && attw --pack . --exclude-entrypoints ./style.css"

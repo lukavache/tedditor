@@ -6,7 +6,7 @@
  *
  * Writes `.artifacts/licenses.json` and `.artifacts/sbom.spdx.json`, then fails when a dependency
  * uses a license outside the allowlist. The allowlist is intentionally conservative: permissive
- * licenses only.
+ * licenses and reviewed exceptions only.
  */
 import { spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -28,6 +28,7 @@ const ALLOWED = new Set([
   'MIT-0',
   'MIT OR Apache-2.0',
   'MPL-2.0',
+  '(MPL-2.0 OR Apache-2.0)',
   'Python-2.0',
   'Unlicense',
   '(Apache-2.0 AND BSD-3-Clause)',

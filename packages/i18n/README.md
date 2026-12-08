@@ -6,7 +6,7 @@ Locale catalogs, lazy loading and translation helpers for
 ## Install
 
 ```sh
-npm install @tedditor/i18n
+npm install @tedditor/i18n@beta
 ```
 
 ## Usage

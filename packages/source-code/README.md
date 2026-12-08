@@ -6,7 +6,7 @@ for [Tedditor](https://github.com/lukavache/tedditor).
 ## Install
 
 ```sh
-npm install @tedditor/source-code
+npm install @tedditor/source-code@beta
 ```
 
 ## Usage

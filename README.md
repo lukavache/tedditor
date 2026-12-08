@@ -28,8 +28,10 @@ See [PLAN.md](./PLAN.md) for the full product and engineering plan, or
 
 ## Quick start
 
+For the first public prerelease, use the `beta` tag rather than `latest`.
+
 ```bash
-npm install tedditor
+npm install tedditor@beta
 ```
 
 ```ts
@@ -338,8 +340,8 @@ export class ArticleBodyComponent {
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
-<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor@0.1.0-beta.0/dist/style.css" />
+<script src="https://unpkg.com/tedditor@0.1.0-beta.0/dist/tedditor.global.js"></script>
 
 <tedditor-editor name="content" toolbar="full">
   <p>Initial content</p>
