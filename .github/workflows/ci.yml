@@ -34,6 +34,10 @@ jobs:
   e2e:
     name: Playwright
     runs-on: ubuntu-latest
+    container:
+      # Match @playwright/test. The browsers and their system dependencies are preinstalled.
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
 
@@ -47,7 +51,6 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e
 
   visual:
