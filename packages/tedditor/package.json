@@ -1,6 +1,6 @@
 {
   "name": "tedditor",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Open-source, framework-agnostic rich text editor for CMS and admin panels.",
   "license": "MIT",
   "repository": {
@@ -43,7 +43,8 @@
     "./style.css": "./dist/style.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"

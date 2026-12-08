@@ -34,7 +34,7 @@ npm whoami
 pnpm changeset pre enter beta
 
 # 3. Consume the pending changesets and review every changelog and dependency bump.
-pnpm changeset version
+pnpm release:version
 git diff
 
 # 4. Run the full release gate.
@@ -45,6 +45,10 @@ pnpm test:e2e
 
 # 5. Open a PR with the version and changelog changes.
 ```
+
+For a local release, use the merged version commit. Build and pack the packages, verify the
+tarballs in clean projects, then publish those same tarballs with the npm account that owns
+the scope. Changesets reads the `beta` tag from its prerelease configuration.
 
 After publishing to npm under the `beta` tag, verify the result in a clean directory:
 

@@ -1,6 +1,6 @@
 {
   "name": "@tedditor/dom",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "DOM mount and toolbar for Tedditor.",
   "license": "MIT",
   "repository": {
@@ -39,7 +39,8 @@
     "./style.css": "./dist/style.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"
