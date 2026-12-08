@@ -12,7 +12,7 @@ CDN IIFE build.
 ## Install
 
 ```sh
-npm install tedditor
+npm install tedditor@beta
 ```
 
 ## Usage
@@ -35,8 +35,8 @@ editor.chain().focus().toggleBold().setAlignment('center').run();
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/tedditor/dist/style.css" />
-<script src="https://unpkg.com/tedditor/dist/tedditor.global.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tedditor@0.1.0-beta.0/dist/style.css" />
+<script src="https://unpkg.com/tedditor@0.1.0-beta.0/dist/tedditor.global.js"></script>
 
 <tedditor-editor name="content" toolbar="full">
   <p>Initial content</p>
@@ -53,3 +53,6 @@ The IIFE exposes the API on `window.Tedditor` and registers `<tedditor-editor>` 
 - [Theming](https://github.com/lukavache/tedditor/blob/main/docs/theming.md)
 
 MIT licensed.
+
+The standalone CDN bundle includes third-party code. Its license texts ship in
+`dist/THIRD_PARTY_NOTICES.txt`; keep them with any copy of that bundle you redistribute.

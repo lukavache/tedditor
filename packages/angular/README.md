@@ -7,7 +7,7 @@ Angular standalone component for `<tedditor-editor>` from
 ## Install
 
 ```sh
-npm install @tedditor/angular @tedditor/dom @angular/core @angular/forms
+npm install @tedditor/angular@beta @tedditor/dom@beta @angular/core @angular/forms
 ```
 
 ## Usage

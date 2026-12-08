@@ -48,7 +48,7 @@
     "check:package": "publint --strict && attw --pack ."
   },
   "dependencies": {
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.1",
     "orderedmap": "^2.1.1",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-history": "^1.5.1",

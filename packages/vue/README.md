@@ -6,7 +6,7 @@ Vue 3 wrapper for the `<tedditor-editor>` custom element from
 ## Install
 
 ```sh
-npm install @tedditor/vue @tedditor/dom vue
+npm install @tedditor/vue@beta @tedditor/dom@beta vue
 ```
 
 ## Usage

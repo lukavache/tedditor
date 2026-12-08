@@ -14,6 +14,7 @@ export default defineConfig({
         element: resolvePath('element.html'),
         pricing: resolvePath('pricing.html'),
         compare: resolvePath('compare.html'),
+        privacy: resolvePath('privacy.html'),
       },
     },
   },

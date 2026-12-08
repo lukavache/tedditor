@@ -11,7 +11,7 @@ applications should install [`tedditor`](https://www.npmjs.com/package/tedditor)
 ## Install
 
 ```sh
-npm install @tedditor/core
+npm install @tedditor/core@beta
 ```
 
 ## Usage

@@ -6,7 +6,7 @@ React wrapper for the `<tedditor-editor>` custom element from
 ## Install
 
 ```sh
-npm install @tedditor/react @tedditor/dom react react-dom
+npm install @tedditor/react@beta @tedditor/dom@beta react react-dom
 ```
 
 ## Usage

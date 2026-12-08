@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["LICENSE", "licenses/**", "scripts/bundle-notices.mjs"],
   "globalPassThroughEnv": ["PW_CHANNEL", "PW_VISUAL", "PW_PERF", "PLAYWRIGHT_IMAGE"],
   "tasks": {
     "build": {

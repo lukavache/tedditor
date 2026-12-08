@@ -5,6 +5,7 @@ export default defineConfig({
   format: ['iife'],
   globalName: 'Tedditor',
   platform: 'browser',
+  banner: { js: '/*! Tedditor (MIT) and contributors. See THIRD_PARTY_NOTICES.txt. */' },
   target: 'es2022',
   minify: true,
   sourcemap: true,

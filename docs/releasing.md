@@ -16,8 +16,9 @@ For releases in the `0.x` range:
   period.
 
 The plan's phase names (`0.7.0-beta.3`, `0.8.0-rc.1`, `1.0.0-rc.2`) are milestones, not a promise
-that every package must share that exact version. Changesets keeps the public packages aligned
-through the `fixed` group in `.changeset/config.json`.
+that every package must share that exact version. Changesets keeps the core, DOM and main packages aligned
+through the `fixed` group in `.changeset/config.json`. Other packages can version independently
+after the first beta.
 
 The first public version is **`0.1.0-beta.0`** for every published package. See
 [ADR 0010](./adr/0010-first-public-version.md) for the rationale and consequences.
@@ -25,7 +26,7 @@ The first public version is **`0.1.0-beta.0`** for every published package. See
 ## Before the first beta
 
 ```sh
-# 1. Reserve the npm names and authenticate.
+# 1. Confirm the @tedditor organization and publish access; authenticate locally.
 npm login
 npm whoami
 
@@ -45,7 +46,7 @@ pnpm test:e2e
 # 5. Open a PR with the version and changelog changes.
 ```
 
-Verify the result in a clean directory:
+After publishing to npm under the `beta` tag, verify the result in a clean directory:
 
 ```sh
 npm view tedditor@0.1.0-beta.0
@@ -66,8 +67,10 @@ For the first beta, merge the version PR with `.changeset/pre.json` in beta mode
 3. Opens or updates a version PR when changesets are pending.
 4. Publishes the versioned packages when there are no pending changesets.
 
-Required repository secret: `NPM_TOKEN`, an npm automation token with publish access to the
-`tedditor` package and the `@tedditor` scope.
+Required repository secret: `NPM_TOKEN`, a granular npm access token with publish access to the
+`tedditor` package and the `@tedditor` scope. This workflow uses token-based publishing, not
+trusted publishing. Review [npm’s direct publishing timeline](https://docs.npmjs.com/about-access-tokens/#direct-publishing-is-being-deprecated)
+before relying on it.
 
 The workflow needs `id-token: write` for provenance. Do not commit npm tokens.
 
@@ -88,7 +91,11 @@ pnpm changeset
 
 Before announcing a beta:
 
-- Install the tarball in a clean project and confirm the CDN example still loads.
+- Before publishing, pack all nine packages, inspect the tarballs and verify in clean
+  consumer projects. The main package must include `LICENSE` and `dist/THIRD_PARTY_NOTICES.txt`.
+- After publishing, verify the `beta` dist-tag for all nine packages and run the CDN example
+  using the exact published version of the JS and CSS.
 - Check `publint`, `attw` and `size-limit` output.
 - Confirm the npm page shows the package README, repository, license and keywords.
+- Review the site’s privacy notice against current hosting and analytics settings.
 - Run the accessibility smoke checklist in [accessibility.md](./accessibility.md).
