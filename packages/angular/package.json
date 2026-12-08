@@ -1,6 +1,6 @@
 {
   "name": "@tedditor/angular",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.0",
   "description": "Angular standalone component for the Tedditor custom element.",
   "license": "MIT",
   "repository": {
@@ -31,7 +31,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "scripts": {

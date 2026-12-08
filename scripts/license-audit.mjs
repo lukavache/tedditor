@@ -51,7 +51,7 @@ function runPnpm(args) {
   throw new Error('Could not run pnpm. Install pnpm or enable Corepack.');
 }
 
-const raw = runPnpm(['licenses', 'list', '--prod', '--json']);
+const raw = runPnpm(['-r', '--filter', './packages/*', 'licenses', 'list', '--prod', '--json']);
 const byLicense = JSON.parse(raw);
 const packages = [];
 
@@ -70,6 +70,9 @@ for (const [license, entries] of Object.entries(byLicense)) {
 }
 
 packages.sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+
+if (packages.length === 0)
+  throw new Error('No runtime dependencies found in the package workspaces.');
 
 const disallowed = packages.filter((pkg) => !ALLOWED.has(pkg.license));
 const counts = Object.fromEntries(
