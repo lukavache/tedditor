@@ -51,6 +51,9 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build --filter=tedditor --concurrency=2
+      - name: Allow Firefox to use the Actions container home
+        run: chown "$(id -u):$(id -g)" "$HOME"
       - run: pnpm test:e2e
 
   visual:
