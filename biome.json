@@ -36,6 +36,10 @@
   },
   "overrides": [
     {
+      "includes": [".changeset/*.md"],
+      "formatter": { "enabled": false }
+    },
+    {
       "includes": ["**/*.vue"],
       "linter": {
         "rules": {
