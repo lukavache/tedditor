@@ -1,0 +1,25 @@
+name: Toolbar Windows snapshots
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    if: github.head_ref == 'fix/toolbar-icons' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.21.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm test:visual --update-snapshots=all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolbar-windows-baselines
+          path: e2e/visual.spec.ts-snapshots/*-chromium-win32.png
+          retention-days: 1
