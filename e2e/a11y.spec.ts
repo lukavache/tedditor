@@ -32,3 +32,28 @@ test('dialog and toolbar states stay accessible', async ({ page }) => {
 
   expect(results.violations).toEqual([]);
 });
+
+test('toolbar pictograms retain distinct accessible names and keyboard activation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const toolbar = page.getByRole('toolbar').filter({ has: page.locator('.td-toolbar-row') });
+  const paths = [];
+  for (const name of ['Bullet list', 'Ordered list', 'Task list', 'Insert image', 'Insert table']) {
+    const button = toolbar.getByRole('button', { name, exact: true });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('title', name);
+    const icon = button.locator('svg[aria-hidden="true"][focusable="false"]');
+    await expect(icon).toBeVisible();
+    paths.push(await icon.locator('path').getAttribute('d'));
+  }
+  expect(new Set(paths).size).toBe(paths.length);
+
+  const link = toolbar.getByRole('button', { name: 'Insert or edit link', exact: true });
+  await link.focus();
+  await link.press('Enter');
+  await expect(page.locator('.td-link-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+});

@@ -32,7 +32,8 @@ createEditor({
 - Buttons expose pressed state through `aria-pressed` and shortcuts through `aria-keyshortcuts`.
 - Only one toolbar control is in the tab order at a time; arrow keys move between controls.
 - Table-only controls appear and disappear with the selection.
-- Visible glyphs are included in the accessible name (`H1 — Heading 1`) to satisfy WCAG 2.5.3.
+- Visible text labels are included in the accessible name (`H1 — Heading 1`) to satisfy WCAG 2.5.3.
+- Icon-only buttons use translated command names for tooltips and accessible labels.
 - The overflow menu is a labelled group with `aria-expanded` on its trigger.
 
 ## Dialogs
