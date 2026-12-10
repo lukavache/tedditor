@@ -9,6 +9,7 @@ import type { EditorState } from 'prosemirror-state';
 import type { TedditorEditor } from './editor';
 import { createSpacingPopover, type SpacingPopoverHandle } from './spacing-popover';
 import { createTablePicker, type TablePickerHandle } from './table-picker';
+import { createToolbarIcon } from './toolbar-icons';
 
 export type ToolbarCommand =
   | 'bold'
@@ -622,9 +623,15 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
     button.dataset.command = normalized;
     const name = editor.t(`command.${normalized}`);
     button.title = name;
-    // WCAG 2.5.3 wants the visible label included in the accessible name, so the glyph leads.
-    button.setAttribute('aria-label', config.label === name ? name : `${config.label} — ${name}`);
-    button.textContent = config.label;
+    const icon = createToolbarIcon(button.ownerDocument, normalized);
+    if (icon) {
+      button.setAttribute('aria-label', name);
+      button.append(icon);
+    } else {
+      // Keep any visible text in the accessible name (WCAG 2.5.3).
+      button.setAttribute('aria-label', config.label === name ? name : `${config.label} — ${name}`);
+      button.textContent = config.label;
+    }
     if (config.shortcut) button.setAttribute('aria-keyshortcuts', config.shortcut);
 
     button.addEventListener('mousedown', (event) => {

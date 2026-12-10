@@ -613,6 +613,11 @@
     cursor: pointer;
   }
 
+  .td-toolbar-icon {
+    display: block;
+    flex: none;
+  }
+
   .td-button:hover {
     background: color-mix(in srgb, var(--td-color-primary) 10%, transparent);
   }
