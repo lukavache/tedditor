@@ -36,7 +36,7 @@
   },
   "overrides": [
     {
-      "includes": [".changeset/*.md"],
+      "includes": [".changeset/**/*.md"],
       "formatter": { "enabled": false }
     },
     {
