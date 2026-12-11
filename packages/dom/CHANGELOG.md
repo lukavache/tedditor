@@ -1,5 +1,13 @@
 # @tedditor/dom
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 2f8f6de: Make the main editor toolbar easier to scan with distinct icons for lists, links, images, tables, and other common commands. Preserve translated tooltips and accessible command names.
+- @tedditor/core@0.1.0-beta.1
+  - @tedditor/file-manager@0.1.0-beta.1
+
 ## 0.1.0-beta.0
 
 ### Minor Changes
