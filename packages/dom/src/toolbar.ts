@@ -788,7 +788,10 @@ export function createToolbar(editor: TedditorEditor, items: ToolbarItem[]): Too
       return;
     }
 
-    if (control instanceof HTMLSelectElement) return;
+    // Keep vertical navigation and selection keys native to the dropdown.
+    if (control instanceof HTMLSelectElement && !['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      return;
+    }
 
     const available = focusables();
     const current = available.indexOf(control);
