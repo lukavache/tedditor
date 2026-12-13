@@ -394,6 +394,32 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   padding-block: 0 clamp(2rem, 4vw, 3rem);
 }
 
+.demo-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 4rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+
+.demo-preview .section-head {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 29rem;
+}
+
+.demo-preview video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 22rem;
+  aspect-ratio: 4 / 5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
 .card {
   /* Keep overflow visible so the editor toolbar can stick to the viewport while the page scrolls. */
   overflow: visible;
@@ -839,6 +865,10 @@ html[data-theme="dark"] .td-prosemirror [data-td-highlight] {
 }
 
 @media (max-width: 640px) {
+  .demo-preview {
+    grid-template-columns: 1fr;
+  }
+
   .feature-grid {
     grid-template-columns: 1fr;
   }
