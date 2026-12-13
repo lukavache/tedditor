@@ -21,6 +21,19 @@ test('comparison page has no detectable WCAG A/AA violations', async ({ page }) 
   expect(results.violations).toEqual([]);
 });
 
+test('playground HTML stays readable without announcing every edit', async ({ page }) => {
+  await page.goto('/');
+  const output = page.locator('#output');
+  await expect(output).toBeVisible();
+  expect(await output.evaluate((node) => node.closest('[aria-live]:not([aria-live="off"])'))).toBe(
+    null,
+  );
+
+  await page.locator('.td-prosemirror').press('End');
+  await page.keyboard.insertText('Quiet HTML output');
+  await expect(output).toContainText('Quiet HTML output');
+});
+
 test('dialog and toolbar states stay accessible', async ({ page }) => {
   await page.goto('/');
   await page.locator('.td-prosemirror td').first().click();
@@ -49,6 +62,21 @@ test('toolbar pictograms retain distinct accessible names and keyboard activatio
     paths.push(await icon.locator('path').getAttribute('d'));
   }
   expect(new Set(paths).size).toBe(paths.length);
+
+  const alignment = toolbar.getByRole('combobox', { name: 'Alignment', exact: true });
+  const textColor = toolbar.getByRole('combobox', { name: 'Text color', exact: true });
+  await alignment.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(textColor).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(alignment).toBeFocused();
+  expect(
+    await alignment.evaluate((select) =>
+      select.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      ),
+    ),
+  ).toBe(true);
 
   const link = toolbar.getByRole('button', { name: 'Insert or edit link', exact: true });
   await link.focus();
