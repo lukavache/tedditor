@@ -1659,7 +1659,32 @@ export class TedditorEditor {
     if (this.readOnly && command !== 'source') return false;
     const handled = this.execute(command);
     if (command !== 'link') this.focus();
+    if (handled) this.announceFormatting(command);
     return handled;
+  }
+
+  private announceFormatting(command: ToolbarCommand): void {
+    switch (command) {
+      case 'bold':
+      case 'italic':
+      case 'underline':
+      case 'strike':
+      case 'code':
+      case 'superscript':
+      case 'subscript':
+        this.announce(
+          this.t(this.isActive(command) ? 'editor.formattingOn' : 'editor.formattingOff', {
+            command: this.t(`command.${command}`),
+          }),
+        );
+        break;
+      case 'paragraph':
+      case 'h1':
+      case 'h2':
+      case 'h3':
+        this.announce(this.t('editor.blockApplied', { command: this.t(`command.${command}`) }));
+        break;
+    }
   }
 
   /** Tests whether a command can run against the current state without changing it. */
