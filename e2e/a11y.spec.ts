@@ -34,6 +34,35 @@ test('playground HTML stays readable without announcing every edit', async ({ pa
   await expect(output).toContainText('Quiet HTML output');
 });
 
+test('formatting toolbar announces changes when focus returns to the editor', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const editor = page.locator('.td-prosemirror');
+  const toolbar = page.locator('.td-toolbar-row');
+  const status = page.locator('.td-editor').getByRole('status');
+  await editor.getByRole('heading', { name: 'Tedditor', exact: true }).click();
+
+  for (const [command, message] of [
+    ['bold', 'Bold on'],
+    ['bold', 'Bold off'],
+    ['italic', 'Italic on'],
+    ['underline', 'Underline on'],
+    ['h3', 'Heading 3 applied'],
+  ]) {
+    await test.step(message, async () => {
+      // Allow any toolbar layout queued by the previous edit to finish before focusing a button.
+      await toolbar.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+      );
+      const button = toolbar.locator(`button[data-command="${command}"]`);
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await expect(status).toHaveText(message);
+      await expect(editor).toBeFocused();
+    });
+  }
+});
+
 test('dialog and toolbar states stay accessible', async ({ page }) => {
   await page.goto('/');
   await page.locator('.td-prosemirror td').first().click();
