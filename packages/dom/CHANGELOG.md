@@ -1,5 +1,18 @@
 # @tedditor/dom
 
+## 0.1.0-beta.2
+
+### Patch Changes
+
+- faa6356: Announce successful undo and redo actions, list and quote changes, and task checkbox updates. Use each task's text as its checkbox name.
+- 654b740: Announce formatting changes to screen readers after applying toolbar styles such as bold, italic, underline, and headings.
+- 226a98b: Keep left and right arrow navigation working across dropdowns in the editor toolbar while retaining native dropdown selection keys.
+- Updated dependencies [faa6356]
+- Updated dependencies [654b740]
+  - @tedditor/i18n@0.1.0-beta.1
+  - @tedditor/core@0.1.0-beta.2
+  - @tedditor/file-manager@0.1.0-beta.2
+
 ## 0.1.0-beta.1
 
 ### Patch Changes

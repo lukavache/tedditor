@@ -1,5 +1,12 @@
 # @tedditor/i18n
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- faa6356: Announce successful undo and redo actions, list and quote changes, and task checkbox updates. Use each task's text as its checkbox name.
+- 654b740: Announce formatting changes to screen readers after applying toolbar styles such as bold, italic, underline, and headings.
+
 ## 0.1.0-beta.0
 
 ### Minor Changes
