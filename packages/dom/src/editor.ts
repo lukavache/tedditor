@@ -314,6 +314,13 @@ export class TedditorEditor {
 
     const leadingPlugins: Plugin[] =
       Object.keys(shortcuts).length > 0 ? [createShortcutPlugin(shortcuts)] : [];
+    leadingPlugins.push(
+      createShortcutPlugin({
+        'Mod-z': () => this.run('undo'),
+        'Shift-Mod-z': () => this.run('redo'),
+        'Mod-y': () => this.run('redo'),
+      }),
+    );
 
     this.view = new EditorView(content, {
       state: createEditorState(initialHtml, plugins, leadingPlugins),
@@ -373,7 +380,12 @@ export class TedditorEditor {
               this.openImageDialog(pos);
             },
           }),
-        task_item: (node, editorView, getPos) => createTaskItemNodeView(node, editorView, getPos),
+        task_item: (node, editorView, getPos) =>
+          createTaskItemNodeView(node, editorView, getPos, {
+            label: (name) => name || this.t('editor.task'),
+            onToggle: (checked) =>
+              this.announce(this.t(checked ? 'editor.taskChecked' : 'editor.taskUnchecked')),
+          }),
         ...Object.fromEntries(
           config.plugins.flatMap((plugin) =>
             Object.entries(plugin.nodeViews ?? {}).map(([name, factory]) => [
@@ -1659,11 +1671,11 @@ export class TedditorEditor {
     if (this.readOnly && command !== 'source') return false;
     const handled = this.execute(command);
     if (command !== 'link') this.focus();
-    if (handled) this.announceFormatting(command);
+    if (handled) this.announceCommandResult(command);
     return handled;
   }
 
-  private announceFormatting(command: ToolbarCommand): void {
+  private announceCommandResult(command: ToolbarCommand): void {
     switch (command) {
       case 'bold':
       case 'italic':
@@ -1683,6 +1695,21 @@ export class TedditorEditor {
       case 'h2':
       case 'h3':
         this.announce(this.t('editor.blockApplied', { command: this.t(`command.${command}`) }));
+        break;
+      case 'bulletList':
+      case 'orderedList':
+      case 'taskList':
+      case 'blockquote':
+        this.announce(
+          this.t(this.isActive(command) ? 'editor.blockApplied' : 'editor.blockRemoved', {
+            command: this.t(`command.${command}`),
+          }),
+        );
+        break;
+      case 'undo':
+      case 'redo':
+      case 'clearFormatting':
+        this.announce(this.t(`editor.${command}Done`));
         break;
     }
   }
