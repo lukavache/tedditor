@@ -9,6 +9,7 @@ export function createTaskItemNodeView(
   node: PMNode,
   view: EditorView,
   getPos: () => number | undefined,
+  options: { label: (name: string) => string; onToggle: (checked: boolean) => void },
 ): NodeView {
   const wrapper = document.createElement('li');
   wrapper.className = 'td-task-item';
@@ -18,7 +19,7 @@ export function createTaskItemNodeView(
   checkbox.type = 'checkbox';
   checkbox.className = 'td-task-item__checkbox';
   checkbox.checked = Boolean(node.attrs.checked);
-  checkbox.setAttribute('aria-label', 'Toggle task');
+  checkbox.setAttribute('aria-label', options.label(node.firstChild?.textContent.trim() ?? ''));
   checkbox.setAttribute('contenteditable', 'false');
 
   const content = document.createElement('div');
@@ -42,6 +43,7 @@ export function createTaskItemNodeView(
       }),
     );
     view.focus();
+    options.onToggle(checkbox.checked);
   };
 
   checkbox.addEventListener('change', toggle);
@@ -56,6 +58,10 @@ export function createTaskItemNodeView(
       const checked = Boolean(nextNode.attrs.checked);
       wrapper.dataset.checked = String(checked);
       checkbox.checked = checked;
+      checkbox.setAttribute(
+        'aria-label',
+        options.label(nextNode.firstChild?.textContent.trim() ?? ''),
+      );
       return true;
     },
     stopEvent(event) {

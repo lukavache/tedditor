@@ -75,6 +75,63 @@ test('dialog and toolbar states stay accessible', async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
+test('undo and redo shortcuts announce completed history actions', async ({ page }) => {
+  await page.goto('/');
+  const editor = page.locator('.td-prosemirror');
+  const status = page.locator('.td-editor').getByRole('status');
+  const heading = editor.getByRole('heading', { name: 'Tedditor', exact: true });
+  await heading.click();
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(status).toBeEmpty();
+  await page.keyboard.insertText('History check');
+  await expect(editor).toContainText('History check');
+
+  for (const redo of ['ControlOrMeta+Shift+z', 'ControlOrMeta+y']) {
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(status).toHaveText('Change undone');
+    await expect(editor).not.toContainText('History check');
+    await page.keyboard.press(redo);
+    await expect(status).toHaveText('Change redone');
+    await expect(editor).toContainText('History check');
+  }
+  await expect(editor).toBeFocused();
+});
+
+test('list tools announce changes and expose list items and named task checkboxes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const editor = page.locator('.td-prosemirror');
+  const toolbar = page.locator('.td-toolbar-row');
+  const status = page.locator('.td-editor').getByRole('status');
+  const listText = 'An open-source, framework-agnostic';
+  const paragraph = editor.locator('p').filter({ hasText: listText });
+
+  for (const name of ['Bullet list', 'Ordered list', 'Task list']) {
+    await paragraph.click();
+    const button = toolbar.getByRole('button', { name, exact: true });
+    await button.click();
+    await expect(status).toHaveText(`${name} applied`);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    const list = editor.getByRole('list').filter({ hasText: listText });
+    await expect(list.getByRole('listitem').filter({ hasText: listText })).toBeVisible();
+    await button.click();
+    await expect(status).toHaveText(`${name} removed`);
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  }
+
+  const task = editor.getByRole('checkbox', { name: 'Link dialog', exact: true });
+  await expect(task).toBeChecked();
+  await task.press('Space');
+  await expect(task).not.toBeChecked();
+  await expect(status).toHaveText('Task unchecked');
+  await task.press('Space');
+  await expect(task).toBeChecked();
+  await expect(status).toHaveText('Task checked');
+});
+
 test('toolbar pictograms retain distinct accessible names and keyboard activation', async ({
   page,
 }) => {
@@ -82,7 +139,16 @@ test('toolbar pictograms retain distinct accessible names and keyboard activatio
   await page.goto('/');
   const toolbar = page.getByRole('toolbar').filter({ has: page.locator('.td-toolbar-row') });
   const paths = [];
-  for (const name of ['Bullet list', 'Ordered list', 'Task list', 'Insert image', 'Insert table']) {
+  for (const name of [
+    'Undo',
+    'Redo',
+    'Bullet list',
+    'Ordered list',
+    'Task list',
+    'Blockquote',
+    'Insert image',
+    'Insert table',
+  ]) {
     const button = toolbar.getByRole('button', { name, exact: true });
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute('title', name);
