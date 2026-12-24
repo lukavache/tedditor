@@ -78,6 +78,7 @@ const ALLOWED_ATTR = [
   'data-td-bordered',
   'data-td-striped',
   'data-td-compact',
+  'data-td-table-height',
   'srcset',
   'sizes',
   'loading',

@@ -37,15 +37,16 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 
 Tables and cells carry presentation attributes:
 
-| Attribute             | Values                                                       | Applies to     |
-| --------------------- | ------------------------------------------------------------ | -------------- |
-| `data-td-bordered`    | `true`                                                       | `<table>`      |
-| `data-td-striped`     | `true`                                                       | `<table>`      |
-| `data-td-compact`     | `true`                                                       | `<table>`      |
-| `data-td-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
-| `data-td-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
-| `data-td-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
-| `data-td-cell-border` | `none`, `strong`                                             | `<th>`, `<td>` |
+| Attribute              | Values                                                       | Applies to     |
+| ---------------------- | ------------------------------------------------------------ | -------------- |
+| `data-td-bordered`     | `true`                                                       | `<table>`      |
+| `data-td-striped`      | `true`                                                       | `<table>`      |
+| `data-td-compact`      | `true`                                                       | `<table>`      |
+| `data-td-table-height` | Positive height in pixels                                    | `<table>`      |
+| `data-td-cell-align`   | `left`, `center`, `right`                                    | `<th>`, `<td>` |
+| `data-td-cell-valign`  | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
+| `data-td-cell-bg`      | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+| `data-td-cell-border`  | `none`, `strong`                                             | `<th>`, `<td>` |
 
 A table may start with a plain-text `<caption>`:
 
@@ -107,6 +108,23 @@ Unlike palette tokens, custom hex colors do not change with the light/dark theme
 Links may also carry `title`, `target` and `rel`. The link dialog adds `rel="noopener noreferrer"`
 when "open in a new tab" is selected. The schema validates `href` but does not add `rel` to links
 created directly through `setLink()`; set it yourself for new-tab links created in host code.
+
+### Rendering saved content
+
+Store the value from `editor.getHTML()`. In a browser, pass that value to `renderHtml` when
+displaying the content outside the editor. The renderer sanitizes the fragment and applies
+saved table dimensions, table borders, text colors, and highlights. Import the editor stylesheet.
+
+```ts
+import { renderHtml } from 'tedditor';
+import 'tedditor/style.css';
+
+article.innerHTML = renderHtml(savedHtml);
+```
+
+`renderHtml` generates inline styles for validated custom hex colors and table dimensions.
+Use the original `getHTML()` value as the editable source. The table corner handle resizes
+the whole table. With the handle focused, use the arrow keys and hold Shift for larger steps.
 
 ### Images
 

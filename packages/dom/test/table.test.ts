@@ -284,6 +284,9 @@ describe('table cell attributes', () => {
 
     expect(editor.toggleTableStyle('striped')).toBe(true);
     expect(editor.getHTML()).toContain('data-td-striped="true"');
+    expect(editor.root.querySelector('table')?.getAttribute('data-td-striped')).toBe('true');
+    expect(editor.toggleTableStyle('bordered')).toBe(true);
+    expect(editor.root.querySelector('table')?.getAttribute('data-td-bordered')).toBe('true');
 
     expect(editor.distributeTableColumns()).toBe(true);
     expect(editor.getHTML().match(/data-colwidth="120"/g)).toHaveLength(6);

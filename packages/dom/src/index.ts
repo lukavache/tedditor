@@ -54,6 +54,7 @@ export {
   type WordCountOptions,
   wordCount,
 } from './reference-plugins';
+export { renderHtml } from './render-html';
 export {
   createSlashMenuPlugin,
   defaultSlashItems,

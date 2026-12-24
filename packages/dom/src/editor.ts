@@ -82,6 +82,7 @@ import { createStatusBar, type StatusBar } from './statusbar';
 import { createTableCaptionDialog, type TableCaptionDialogHandle } from './table-caption-dialog';
 import { createTableContextMenuPlugin } from './table-context-menu';
 import { createTableToolbarPlugin } from './table-toolbar';
+import { ResizableTableView } from './table-view';
 import { createTaskItemNodeView } from './task-item-view';
 import { createToolbar, isCommandActive, type Toolbar, type ToolbarCommand } from './toolbar';
 
@@ -364,6 +365,8 @@ export class TedditorEditor {
         },
       },
       nodeViews: {
+        table: (node, editorView, getPos) =>
+          new ResizableTableView(node, editorView, getPos, this.t('table.resize')),
         image: (node, editorView, getPos) =>
           createImageNodeView(node, editorView, getPos, {
             uploadEvents: this.root,

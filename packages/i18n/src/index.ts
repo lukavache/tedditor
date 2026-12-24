@@ -150,6 +150,7 @@ export const en: LocaleCatalog = {
     'bubble.ariaLabel': 'Text formatting',
     'image.ariaLabel': 'Image actions',
     'table.ariaLabel': 'Table actions',
+    'table.resize': 'Resize table. Use arrow keys to adjust width or height.',
 
     'slash.ariaLabel': 'Insert block',
     'slash.group.blocks': 'Blocks',
