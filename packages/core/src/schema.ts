@@ -186,6 +186,7 @@ export const CELL_ALIGN_ATTR = 'data-td-cell-align';
 export const CELL_VALIGN_ATTR = 'data-td-cell-valign';
 export const CELL_BG_ATTR = 'data-td-cell-bg';
 export const CELL_BORDER_ATTR = 'data-td-cell-border';
+export const TABLE_HEIGHT_ATTR = 'data-td-table-height';
 
 const spacingAttr = {
   default: null,
@@ -551,6 +552,7 @@ tableNodeSpecs.table = {
     striped: { default: false },
     compact: { default: false },
     caption: { default: null },
+    height: { default: null },
   },
   parseDOM: [
     {
@@ -561,12 +563,14 @@ tableNodeSpecs.table = {
         const caption = Array.from(dom.children).find(
           (child) => child.tagName.toLowerCase() === 'caption',
         );
+        const height = Number(dom.getAttribute(TABLE_HEIGHT_ATTR));
 
         return {
           bordered: dom.getAttribute('data-td-bordered') === 'true',
           striped: dom.getAttribute('data-td-striped') === 'true',
           compact: dom.getAttribute('data-td-compact') === 'true',
           caption: caption?.textContent?.trim() || null,
+          height: Number.isSafeInteger(height) && height > 0 ? height : null,
         };
       },
     },
@@ -578,6 +582,9 @@ tableNodeSpecs.table = {
     if (node.attrs.bordered) attrs['data-td-bordered'] = 'true';
     if (node.attrs.striped) attrs['data-td-striped'] = 'true';
     if (node.attrs.compact) attrs['data-td-compact'] = 'true';
+    if (Number.isSafeInteger(node.attrs.height) && node.attrs.height > 0) {
+      attrs[TABLE_HEIGHT_ATTR] = String(node.attrs.height);
+    }
 
     const caption =
       typeof node.attrs.caption === 'string' && node.attrs.caption.trim()

@@ -1,4 +1,91 @@
+import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
+
+test('custom color pickers match the dropdown height', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const controls = page.locator('.td-toolbar-row .td-color-control:has(input[type="color"])');
+  await expect(controls).toHaveCount(2);
+  for (const control of await controls.all()) {
+    await expect(control.locator('input[type="color"]')).toBeVisible();
+    expect(
+      await control.evaluate((element) => {
+        const select = element.querySelector('select')!;
+        const input = element.querySelector('input')!;
+        return input.getBoundingClientRect().height - select.getBoundingClientRect().height;
+      }),
+    ).toBe(0);
+  }
+});
+
+test('resizes a whole table at the corner and persists its dimensions', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  const table = page.locator('.td-prosemirror table');
+  const handle = page.getByRole('button', { name: /^Resize table/ });
+  await table.hover();
+  await expect(handle).toHaveCSS('opacity', '1');
+  await handle.scrollIntoViewIfNeeded();
+  const corner = (await handle.boundingBox())!;
+  const initial = (await table.boundingBox())!;
+  const x = corner.x + corner.width / 2;
+  const y = corner.y + corner.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 100, y + 50, { steps: 5 });
+  expect((await table.boundingBox())!.width).toBeLessThan(initial.width - 70);
+  await page.mouse.up();
+  expect((await table.boundingBox())!.height).toBeGreaterThan(initial.height + 35);
+  await expect(page.locator('#output')).toContainText('data-colwidth=');
+  await expect(page.locator('#output')).toContainText('data-td-table-height=');
+
+  const resizedWidth = (await table.boundingBox())!.width;
+  await handle.press('ArrowLeft');
+  expect((await table.boundingBox())!.width).toBeLessThan(resizedWidth);
+  await table.locator('td').first().click();
+  await page.keyboard.press('ControlOrMeta+z');
+  expect((await table.boundingBox())!.width).toBeCloseTo(resizedWidth, 0);
+
+  const firstColumn = table.locator('col').first();
+  const columnWidth = (await firstColumn.boundingBox())!.width;
+  const firstCell = (await table.locator('th').first().boundingBox())!;
+  const edge = firstCell.x + firstCell.width - 1;
+  const rowCenter = firstCell.y + firstCell.height / 2;
+  await page.mouse.move(edge, rowCenter);
+  await page.mouse.down();
+  await page.mouse.move(edge + 30, rowCenter, { steps: 4 });
+  await page.mouse.up();
+  expect((await firstColumn.boundingBox())!.width).toBeGreaterThan(columnWidth + 20);
+});
+
+test('saved HTML renders colors, borders and resized table dimensions', async ({ page }) => {
+  await page.goto('/');
+  const moduleUrl = `/@fs${resolve(__dirname, '../packages/tedditor/src/index.ts')}`;
+  await page.evaluate(async (url) => {
+    const { renderHtml } = await import(url);
+    const stored = `<p><span data-td-color="red">Palette</span>
+      <span data-td-color="#1255aa"><span data-td-highlight="#eeee00">Custom</span></span>
+      <span data-td-highlight="yellow">Highlight</span></p>
+      <table data-td-bordered="true" data-td-table-height="140"><tbody><tr>
+      <td data-colwidth="140" data-td-cell-border="strong"><p>Strong</p></td>
+      <td data-colwidth="120"><p>Default</p></td>
+      <td data-colwidth="120" data-td-cell-border="none"><p>Hidden</p></td>
+      </tr></tbody></table>`;
+    document.body.insertAdjacentHTML('beforeend', renderHtml(stored));
+  }, moduleUrl);
+
+  const rendered = page.locator('.td-rendered');
+  await expect(rendered.getByText('Palette')).toHaveCSS('color', 'rgb(220, 38, 38)');
+  await expect(rendered.getByText('Custom')).toHaveCSS('color', 'rgb(18, 85, 170)');
+  await expect(rendered.getByText('Custom')).toHaveCSS('background-color', 'rgb(238, 238, 0)');
+  await expect(rendered.getByText('Highlight')).toHaveCSS('background-color', 'rgb(254, 240, 138)');
+  await expect(rendered.locator('table')).toHaveCSS('border-top-width', '2px');
+  await expect(rendered.locator('table')).toHaveCSS('height', '140px');
+  await expect(rendered.locator('col').first()).toHaveCSS('width', '140px');
+  await expect(rendered.locator('td').nth(0)).toHaveCSS('border-top-width', '2px');
+  await expect(rendered.locator('td').nth(1)).toHaveCSS('border-top-width', '1px');
+  await expect(rendered.locator('td').nth(2)).toHaveCSS('border-top-style', 'hidden');
+});
 
 test('renders initial content and clean HTML output', async ({ page }) => {
   await page.goto('/');
