@@ -37,16 +37,16 @@ Status: **frozen for the 1.0 alpha** (2026-11-25). Treat this page as the compat
 
 Tables and cells carry presentation attributes:
 
-| Attribute             | Values                                                       | Applies to     |
-| --------------------- | ------------------------------------------------------------ | -------------- |
-| `data-td-bordered`    | `true`                                                       | `<table>`      |
-| `data-td-striped`     | `true`                                                       | `<table>`      |
-| `data-td-compact`     | `true`                                                       | `<table>`      |
-| `data-td-table-height` | Positive height in pixels                                   | `<table>`      |
-| `data-td-cell-align`  | `left`, `center`, `right`                                    | `<th>`, `<td>` |
-| `data-td-cell-valign` | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
-| `data-td-cell-bg`     | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
-| `data-td-cell-border` | `none`, `strong`                                             | `<th>`, `<td>` |
+| Attribute              | Values                                                       | Applies to     |
+| ---------------------- | ------------------------------------------------------------ | -------------- |
+| `data-td-bordered`     | `true`                                                       | `<table>`      |
+| `data-td-striped`      | `true`                                                       | `<table>`      |
+| `data-td-compact`      | `true`                                                       | `<table>`      |
+| `data-td-table-height` | Positive height in pixels                                    | `<table>`      |
+| `data-td-cell-align`   | `left`, `center`, `right`                                    | `<th>`, `<td>` |
+| `data-td-cell-valign`  | `top`, `middle`, `bottom`                                    | `<th>`, `<td>` |
+| `data-td-cell-bg`      | `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray` | `<th>`, `<td>` |
+| `data-td-cell-border`  | `none`, `strong`                                             | `<th>`, `<td>` |
 
 A table may start with a plain-text `<caption>`:
 
