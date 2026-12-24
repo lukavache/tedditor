@@ -1,5 +1,15 @@
 # tedditor
 
+## 0.1.0-beta.3
+
+### Patch Changes
+
+- Updated dependencies [14b1516]
+  - @tedditor/core@0.1.0-beta.3
+  - @tedditor/dom@0.1.0-beta.3
+  - @tedditor/i18n@0.1.0-beta.2
+  - @tedditor/file-manager@0.1.0-beta.3
+
 ## 0.1.0-beta.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @tedditor/core
 
+## 0.1.0-beta.3
+
+### Patch Changes
+
+- 14b1516: Align custom color pickers with toolbar dropdowns, add whole-table corner resizing, and preserve table presentation in the editor. Add `renderHtml()` for displaying saved table borders, dimensions, text colors, and highlights outside the editor.
+
 ## 0.1.0-beta.2
 
 No changes in this release.
